@@ -279,7 +279,13 @@ function progressionState(step){
   const key = exerciseKey(currentDayKey, step.title);
   const dKey = draftKey(currentDayKey, step.title);
   const drafts = readJson(PROGRESS_DRAFT_KEY, {});
-  const previous = sessionHistorySnapshot[key] || (step.legacyTitle ? sessionHistorySnapshot[exerciseKey(currentDayKey,step.legacyTitle)] : null) || null;
+  // A/B gym sessions are movable: compare to the most recent performance
+  // for the same exercise, not only the same weekday.
+  const possibleTitles=[step.title,...(step.legacyTitle?[step.legacyTitle]:[])];
+  const matches=Object.entries(sessionHistorySnapshot).filter(([storedKey])=>
+    possibleTitles.some(title=>storedKey.endsWith("::"+title)));
+  matches.sort((a,b)=>String(a[1]?.date||"").localeCompare(String(b[1]?.date||"")));
+  const previous=matches.length?matches[matches.length-1][1]:null;
   const draft = drafts[dKey] || {
     weight: previous?.weight ?? "", rir:previous?.rir??"", pain:previous?.pain??"",
     reps: Array(scheme.sets).fill("")
