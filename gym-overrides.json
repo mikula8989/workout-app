@@ -1,107 +1,369 @@
 {
-  "version": "2026-11-23-v22-gym-65-70-min",
+  "version": "v25-2026-12-03",
   "days": {
     "monday": {
       "later": "Optional Gym A when scheduled: split squat · leg extension · pull-up skill · row · back extension · bike",
       "gymPlan": {
-        "title": "Gym A — Quads + Pull-Up Skill + Back Extension",
-        "totalSec": 3870,
+        "title": "Sporto salė A – keturgalviai ir prisitraukimai",
         "steps": [
           {
-            "title": "Bike + ramp warm-up",
+            "id": "warm",
+            "title": "Dviratis ir mentiniai prisitraukimai",
+            "type": "work",
             "slotSec": 360,
-            "details": "4 min easy bike, then gradual low-load practice sets for split squat and knee extension. No exhausting warm-up."
+            "tier": "T2",
+            "mode": "timed",
+            "sets": 2,
+            "reps": "6 scapular pull-ups",
+            "workSec": 25,
+            "restSec": 30,
+            "comment": "4 min lengvo dviračio ir 2×6 mentinių prisitraukimų: tiesios rankos, nuleisk mentes, 2–3 s išlaikyk ir grįžk. Peties skausmas – mažink judesį.",
+            "details": "2 × 6 scapular pull-ups · 4 min lengvo dviračio ir 2×6 mentinių prisitraukimų: tiesios rankos, nuleisk mentes, 2–3 s išlaikyk ir grįžk. Peties skausmas – mažink judesį.",
+            "tags": [
+              "back",
+              "posture"
+            ],
+            "imageKey": "cardio_bike"
           },
           {
-            "title": "Supported Short-Stance Split Squat",
-            "slotSec": 840,
-            "details": "3 × 8–12 PER LEG · start left, match right · 2–3 RIR · short stance, mostly upright torso, front knee travels forward comfortably, 2–3 s lowering · ~90–120 s between left+right pairs · gradual load/ROM progression."
+            "id": "pull-a",
+            "title": "Asistuoti prisitraukimai – jėga",
+            "type": "work",
+            "slotSec": 420,
+            "tier": "T1",
+            "mode": "reps",
+            "sets": 3,
+            "reps": "3–5",
+            "workSec": 25,
+            "restSec": 150,
+            "comment": "Pečių pločio suėmimas, aktyvios mentės, smakras virš skersinio, 3 s leidimasis, 1–2 RIR; fiksuok asistavimą. Jei nepavyksta, 3 negatyvai × 5 s.",
+            "details": "3 × 3–5 · Pečių pločio suėmimas, aktyvios mentės, smakras virš skersinio, 3 s leidimasis, 1–2 RIR; fiksuok asistavimą. Jei nepavyksta, 3 negatyvai × 5 s.",
+            "tags": [
+              "back"
+            ],
+            "imageKey": "pullup"
           },
           {
-            "title": "Leg Extension",
+            "id": "split-gym",
+            "title": "Split Squat trumpu žingsniu su atrama",
+            "type": "work",
+            "slotSec": 660,
+            "tier": "T1",
+            "mode": "reps",
+            "sets": 3,
+            "reps": "8–12 kiekvienai kojai",
+            "workSec": 100,
+            "restSec": 120,
+            "comment": "Laikykis stovo ar TRX, trumpas žingsnis, galinis kulnas pakeltas, liemuo vertikalus, priekinis kelis pirmyn. 3 s leisk, 1 s laikyk apačioje. Kelio skausmas – mažink amplitudę.",
+            "details": "3 × 8–12 kiekvienai kojai · Laikykis stovo ar TRX, trumpas žingsnis, galinis kulnas pakeltas, liemuo vertikalus, priekinis kelis pirmyn. 3 s leisk, 1 s laikyk apačioje. Kelio skausmas – mažink amplitudę.",
+            "tags": [
+              "quads"
+            ],
+            "imageKey": "split_squat_v2"
+          },
+          {
+            "id": "legrow",
+            "title": "Supersetas: Leg Extension + Chest-Supported Row",
+            "type": "work",
             "slotSec": 480,
-            "details": "3 × 10–15 · 1–2 RIR · slow 2–3 sec eccentric and controlled knee extension · ~90 s rest. Progress clean reps then weight; do not judge by next-day soreness."
+            "tier": "T2",
+            "mode": "superset",
+            "sets": 3,
+            "reps": "3 ratai",
+            "workSec": 88,
+            "restSec": 60,
+            "transitionSec": 10,
+            "parts": [
+              {
+                "id": "leg-a",
+                "title": "Leg Extension",
+                "workSec": 48,
+                "reps": "10–15",
+                "comment": "Kelio ašis treniruoklio ašyje, tiesk 2 s, 1 s laikyk, 3 s leisk, kelio skausmo atveju trumpink amplitudę.",
+                "tags": [
+                  "quads"
+                ],
+                "imageKey": "leg_extension"
+              },
+              {
+                "id": "row",
+                "title": "Chest-Supported Row",
+                "workSec": 40,
+                "reps": "8–12",
+                "comment": "Krūtinė prie atramos, alkūnės ~45° nuo liemens, 1 s išlaikyk, 3 s leisk. 2–3 RIR.",
+                "tags": [
+                  "back",
+                  "posture"
+                ],
+                "imageKey": "chest_supported_row"
+              }
+            ],
+            "comment": "3 ratai: A pratimas → 10 s perėjimas → B pratimas → 60 s poilsis.",
+            "details": "3 ratai · A → 10 s → B → 60 s poilsis."
           },
           {
-            "title": "Negative Pull-Ups",
-            "slotSec": 450,
-            "details": "3 × 3–5 controlled 4–6-sec lowers (or 3–6 assisted FULL reps if possible) · 2–3 reps in reserve in assisted sets · avoid shoulder discomfort; track total quality reps."
-          },
-          {
-            "title": "Chest-Supported Row",
+            "id": "backface",
+            "title": "Supersetas: 45° Back Extension + TRX Face Pull",
+            "type": "work",
             "slotSec": 300,
-            "details": "2 × 8–12 · 2–3 RIR · maintain scapular pulling strength, not maximal back hypertrophy."
+            "tier": "T2",
+            "mode": "superset",
+            "sets": 2,
+            "reps": "2 ratai",
+            "workSec": 96,
+            "restSec": 45,
+            "transitionSec": 10,
+            "parts": [
+              {
+                "id": "back",
+                "title": "45° Back Extension",
+                "workSec": 48,
+                "reps": "10–15",
+                "comment": "Lenkis per klubus išlaikydamas neutralią nugarą; kelk tik iki tiesios linijos, ne į hiperekstenziją. Jei šauna į koją, nutrauk.",
+                "tags": [
+                  "back",
+                  "glutes"
+                ],
+                "imageKey": "back_extension"
+              },
+              {
+                "id": "trx",
+                "title": "TRX Face Pull",
+                "workSec": 48,
+                "reps": "10–15",
+                "comment": "TRX rankenos ties veidu, atlošk kūną, trauk rankenas prie smilkinių, alkūnės aukštai, pabaigoje švelniai išoriškai pasuk dilbius.",
+                "tags": [
+                  "posture"
+                ],
+                "imageKey": null
+              }
+            ],
+            "comment": "2 ratai: A pratimas → 10 s perėjimas → B pratimas → 45 s poilsis.",
+            "details": "2 ratai · A → 10 s → B → 45 s poilsis."
           },
           {
-            "title": "45° Back Extension",
-            "slotSec": 360,
-            "details": "2 × 10–15 · controlled 2-sec lower; hip-hinge with comfortable lumbar posture, avoid loaded hyperextension or radiating symptoms."
-          },
-          {
-            "title": "Zone 2 cardio bike",
+            "id": "bike",
+            "title": "Dviratis – 2 zona",
+            "type": "work",
             "slotSec": 900,
-            "details": "15 min steady moderate bike, conversational breathing. If legs very fatigued, reduce intensity rather than grinding."
+            "tier": "T3",
+            "mode": "timed",
+            "sets": 0,
+            "reps": "",
+            "workSec": 900,
+            "restSec": 0,
+            "comment": "15 min RPE 4–5, gali kalbėti sakiniais, pulsas individualus; ~110–130 tik orientyras.",
+            "details": "15 min RPE 4–5, gali kalbėti sakiniais, pulsas individualus; ~110–130 tik orientyras.",
+            "tags": [
+              "conditioning"
+            ],
+            "imageKey": "cardio_bike"
           },
           {
-            "title": "Equipment transitions",
-            "slotSec": 180,
-            "details": "Set up machines and drink water."
+            "id": "transition",
+            "title": "Įrangos paruošimas ir perėjimai",
+            "type": "work",
+            "slotSec": 360,
+            "tier": "T3",
+            "mode": "timed",
+            "sets": 0,
+            "reps": "",
+            "workSec": 360,
+            "restSec": 0,
+            "comment": "6 min svoriams, įrangai ir perėjimams; tai ne papildoma sunki serija.",
+            "details": "6 min svoriams, įrangai ir perėjimams; tai ne papildoma sunki serija.",
+            "tags": []
           }
-        ]
+        ],
+        "totalSec": 3480,
+        "goal": "Prisitraukimų jėga, keturgalviai ir kardio"
       }
     },
     "thursday": {
       "later": "Optional Gym B when scheduled: pull-ups · leg press · split squat · leg extension · ham curl · TRX face pull · stairs",
       "gymPlan": {
-        "title": "Gym B — Quads + Pull-Ups + TRX Face Pull",
-        "totalSec": 4050,
+        "title": "Sporto salė B – keturgalviai ir mentės",
         "steps": [
           {
-            "title": "Bike + leg-press ramp sets",
+            "id": "warm",
+            "title": "Dviratis ir mentiniai prisitraukimai",
+            "type": "work",
             "slotSec": 360,
-            "details": "4 min easy bike plus two smooth leg-press ramp sets; keep knees comfortable."
+            "tier": "T2",
+            "mode": "timed",
+            "sets": 2,
+            "reps": "6 scapular pull-ups",
+            "workSec": 25,
+            "restSec": 30,
+            "comment": "4 min lengvo dviračio ir 2×6 mentinių prisitraukimų: tiesios rankos, nuleisk mentes, 2–3 s išlaikyk ir grįžk. Peties skausmas – mažink judesį.",
+            "details": "2 × 6 scapular pull-ups · 4 min lengvo dviračio ir 2×6 mentinių prisitraukimų: tiesios rankos, nuleisk mentes, 2–3 s išlaikyk ir grįžk. Peties skausmas – mažink judesį.",
+            "tags": [
+              "back",
+              "posture"
+            ],
+            "imageKey": "cardio_bike"
           },
           {
-            "title": "Pull-Ups / Assisted Pull-Ups",
-            "slotSec": 600,
-            "details": "4 × 4–8 clean reps · 2–3 RIR · consistent full controlled range and ~2 min rest; track total clean reps and assistance used. Goal: more unassisted reps, not maximum back size."
+            "id": "pull-b",
+            "title": "Asistuoti prisitraukimai – apimtis",
+            "type": "work",
+            "slotSec": 540,
+            "tier": "T1",
+            "mode": "reps",
+            "sets": 4,
+            "reps": "5–8",
+            "workSec": 40,
+            "restSec": 120,
+            "comment": "Pečių pločio suėmimas, 3 s leidimasis be siūbavimo, 2–3 RIR; mažink asistavimą pasiekęs tikslą du kartus.",
+            "details": "4 × 5–8 · Pečių pločio suėmimas, 3 s leidimasis be siūbavimo, 2–3 RIR; mažink asistavimą pasiekęs tikslą du kartus.",
+            "tags": [
+              "back"
+            ],
+            "imageKey": "pullup"
           },
           {
-            "title": "Leg Press",
-            "slotSec": 450,
-            "details": "2 × 10–12 · 2–3 RIR · slightly lower foot placement only if heels stay planted, pelvis stable, knees/hips pain-free. Use knee-friendly depth; can substitute heel-elevated Smith squat."
-          },
-          {
-            "title": "Supported Short-Stance Split Squat",
+            "id": "split-gym",
+            "title": "Split Squat trumpu žingsniu su atrama",
+            "type": "work",
             "slotSec": 660,
-            "details": "2 × 8–12 PER LEG · 2–3 RIR · control front-knee travel and mostly upright torso; 90–120 s between pairs; start weaker side."
+            "tier": "T1",
+            "mode": "reps",
+            "sets": 3,
+            "reps": "8–12 kiekvienai kojai",
+            "workSec": 100,
+            "restSec": 120,
+            "comment": "Laikykis stovo ar TRX, trumpas žingsnis, galinis kulnas pakeltas, liemuo vertikalus, priekinis kelis pirmyn. 3 s leisk, 1 s laikyk apačioje. Kelio skausmas – mažink amplitudę.",
+            "details": "3 × 8–12 kiekvienai kojai · Laikykis stovo ar TRX, trumpas žingsnis, galinis kulnas pakeltas, liemuo vertikalus, priekinis kelis pirmyn. 3 s leisk, 1 s laikyk apačioje. Kelio skausmas – mažink amplitudę.",
+            "tags": [
+              "quads"
+            ],
+            "imageKey": "split_squat_v2"
           },
           {
+            "id": "leg-b",
             "title": "Leg Extension",
+            "type": "work",
+            "slotSec": 510,
+            "tier": "T1",
+            "mode": "reps",
+            "sets": 4,
+            "reps": "10–15",
+            "workSec": 48,
+            "restSec": 90,
+            "comment": "Kelio ašis pagal treniruoklio ašį, 2 s aukštyn, 1 s laikyk, 3 s leisk. Paskutinė serija 0–1 RIR tik jei kelias toleruoja; papildomi daliniai tik be skausmo.",
+            "details": "4 × 10–15 · Kelio ašis pagal treniruoklio ašį, 2 s aukštyn, 1 s laikyk, 3 s leisk. Paskutinė serija 0–1 RIR tik jei kelias toleruoja; papildomi daliniai tik be skausmo.",
+            "tags": [
+              "quads"
+            ],
+            "imageKey": "leg_extension"
+          },
+          {
+            "id": "faceham",
+            "title": "Supersetas: TRX Face Pull + Hamstring Curl",
+            "type": "work",
+            "slotSec": 405,
+            "tier": "T2",
+            "mode": "superset",
+            "sets": 2,
+            "reps": "2 ratai",
+            "workSec": 96,
+            "restSec": 45,
+            "transitionSec": 10,
+            "parts": [
+              {
+                "id": "trx",
+                "title": "TRX Face Pull",
+                "workSec": 48,
+                "reps": "10–15",
+                "comment": "TRX rankenos ties veidu, atlošk kūną, trauk rankenas prie smilkinių, alkūnės aukštai, pabaigoje švelniai išoriškai pasuk dilbius.",
+                "tags": [
+                  "posture"
+                ],
+                "imageKey": null,
+                "sets": 3
+              },
+              {
+                "id": "ham-curl",
+                "title": "Seated Hamstring Curl",
+                "workSec": 48,
+                "reps": "10–15",
+                "comment": "Sėdint treniruoklyje lenk kelius 2 s, 1 s išlaikyk, 3 s leisk. Skausmo atveju mažink amplitudę.",
+                "tags": [
+                  "hamstrings"
+                ],
+                "imageKey": "seated_ham_curl"
+              }
+            ],
+            "comment": "2 ratai: A pratimas → 10 s perėjimas → B pratimas → 45 s poilsis.",
+            "details": "2 ratai · A → 10 s → B → 45 s poilsis.",
+            "extraStandalone": {
+              "id": "trx",
+              "title": "TRX Face Pull",
+              "sets": 3,
+              "reps": "10–15",
+              "comment": "TRX rankenos ties veidu, atlošk kūną, trauk rankenas prie smilkinių, alkūnės aukštai, pabaigoje švelniai išoriškai pasuk dilbius.",
+              "workSec": 48,
+              "tags": [
+                "posture",
+                "shoulders"
+              ]
+            }
+          },
+          {
+            "id": "back",
+            "title": "45° nugaros tiesimas",
+            "type": "work",
+            "slotSec": 210,
+            "tier": "T2",
+            "mode": "reps",
+            "sets": 2,
+            "reps": "10–15",
+            "workSec": 48,
+            "restSec": 60,
+            "comment": "Lenkis per klubus išlaikydamas neutralią nugarą; kelk tik iki tiesios linijos, ne į hiperekstenziją. Jei šauna į koją, nutrauk.",
+            "details": "2 × 10–15 · Lenkis per klubus išlaikydamas neutralią nugarą; kelk tik iki tiesios linijos, ne į hiperekstenziją. Jei šauna į koją, nutrauk.",
+            "tags": [
+              "back",
+              "glutes",
+              "hamstrings"
+            ],
+            "imageKey": "back_extension"
+          },
+          {
+            "id": "stairs",
+            "title": "StairMaster",
+            "type": "work",
             "slotSec": 480,
-            "details": "3 × 12–15 · 1–2 RIR · 2–3 sec lower · ~90 s rest. Directly prioritize quads."
+            "tier": "T3",
+            "mode": "timed",
+            "sets": 0,
+            "reps": "",
+            "workSec": 480,
+            "restSec": 0,
+            "comment": "8 min RPE 4–5, jei skauda kelį ar kojos pervargusios, keisk lengvu dviračiu.",
+            "details": "8 min RPE 4–5, jei skauda kelį ar kojos pervargusios, keisk lengvu dviračiu.",
+            "tags": [
+              "conditioning"
+            ]
           },
           {
-            "title": "Seated Hamstring Curl",
-            "slotSec": 300,
-            "details": "2 × 10–15 · 2–3 RIR · controlled pain-free range, no abrupt increase when hamstrings sore. Maintenance, not quad work."
-          },
-          {
-            "title": "TRX Face Pull",
-            "slotSec": 420,
-            "details": "3 × 10–15 with suspension straps (TRX), pull hands toward face and rotate outward only as pain-free; 1–2 RIR, progress by changing body angle. Keep neck long, ribs controlled, allow shoulder blades to move naturally."
-          },
-          {
-            "title": "StairMaster cardio",
-            "slotSec": 600,
-            "details": "10 min easy/moderate continuous stair climbing; if heavy quad fatigue or knee discomfort, substitute low-resistance bike."
-          },
-          {
-            "title": "Equipment transitions",
-            "slotSec": 180,
-            "details": "Change machines and rest before harder sets."
+            "id": "transition",
+            "title": "Įrangos paruošimas ir perėjimai",
+            "type": "work",
+            "slotSec": 360,
+            "tier": "T3",
+            "mode": "timed",
+            "sets": 0,
+            "reps": "",
+            "workSec": 360,
+            "restSec": 0,
+            "comment": "6 min svoriams, įrangai ir perėjimams; tai ne papildoma sunki serija.",
+            "details": "6 min svoriams, įrangai ir perėjimams; tai ne papildoma sunki serija.",
+            "tags": []
           }
-        ]
+        ],
+        "totalSec": 3525,
+        "goal": "Prisitraukimų apimtis, keturgalviai, TRX ir kardio"
       }
     }
   }

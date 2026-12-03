@@ -1,837 +1,1796 @@
 {
-  "version": "2026-11-23-v22-quad-arms-posture-hipflex",
+  "version": "v25-2026-12-03",
   "defaultSessionMinutes": 25,
   "days": {
     "monday": {
-      "label": "Monday",
-      "focus": "Ab wheel + shoulder posture + energizing yoga + hamstring mobility",
+      "label": "Pirmadienis",
+      "focus": "Ab Wheel, laikysena, joga ir mobilumas",
       "equipment": [
-        "Exercise mat",
-        "Wall",
-        "Ab wheel",
-        "Optional light dumbbell",
-        "Low step or mat"
+        "Hanteliai",
+        "Guma",
+        "Ab Wheel",
+        "Jogos kilimėlis",
+        "Jogos blokai"
       ],
-      "later": null,
-      "totalSec": 1500,
+      "later": "Rekomenduojama sporto salė vakare, galima perkelti.",
+      "totalSec": 1800,
       "steps": [
         {
-          "title": "360° breathing + pelvic floor",
+          "id": "pf",
+          "title": "360° kvėpavimas ir dubens dugnas",
           "type": "work",
           "slotSec": 180,
-          "details": "5 slow 360° breaths, then 5 × 3-sec gentle pelvic-floor lifts, fully relaxing for 6–8 sec after each; no constant clenching.",
-          "setup": "Lie on your back with knees bent and feet flat. Keep a comfortable neutral low back; do not force it flat into the floor.",
-          "feel": "Lower ribs, belly and back expand on the inhale. Pelvic floor fully relaxes between contractions.",
-          "avoid": "No breath holding, hard bracing or continuous pelvic-floor clenching.",
-          "minuteCue": "Keep the breathing calm and make the relaxation phase as deliberate as the lift."
+          "tier": "T1",
+          "mode": "timed",
+          "sets": 0,
+          "reps": "",
+          "workSec": 180,
+          "restSec": 0,
+          "comment": "Gulint sulenktais keliais: 5 lėti kvėpavimai (4 s įkvėpk į šonus ir nugarą, 6 s iškvėpk) → 8 × 5 s švelnus dubens dugno pakėlimas (~30–40 % jėgos) ir 5 s pilnas atpalaidavimas → 5 trumpi 1 s sutraukimai → ramybė. Nesulaikyk kvėpavimo, nespausk sėdmenų, dozę derink su gydytoja.",
+          "details": "Gulint sulenktais keliais: 5 lėti kvėpavimai (4 s įkvėpk į šonus ir nugarą, 6 s iškvėpk) → 8 × 5 s švelnus dubens dugno pakėlimas (~30–40 % jėgos) ir 5 s pilnas atpalaidavimas → 5 trumpi 1 s sutraukimai → ramybė. Nesulaikyk kvėpavimo, nespausk sėdmenų, dozę derink su gydytoja.",
+          "segments": [
+            {
+              "name": "Kvėpavimas",
+              "sec": 50
+            },
+            {
+              "name": "Lėti susitraukimai su atpalaidavimu",
+              "sec": 80
+            },
+            {
+              "name": "Greiti sutraukimai ir ramybė",
+              "sec": 50
+            }
+          ],
+          "tags": [
+            "core",
+            "pelvic_floor"
+          ],
+          "imageKey": "breathing"
         },
         {
-          "title": "Kneeling Ab Wheel",
+          "id": "ab-wheel",
+          "title": "Ab Wheel klūpant",
           "type": "work",
-          "slotSec": 180,
-          "details": "2 × 5–8 controlled rollouts; ~45–60 sec between sets. Keep abdomen/pelvis controlled; progress range before reps.",
-          "setup": "Kneel on the mat with the wheel under the shoulders. Lightly brace, keep breathing and move from the shoulders/hips as one controlled unit.",
-          "feel": "Strong front-abdominal-wall and deep-core tension while the spine stays controlled.",
-          "avoid": "Stop or shorten range if the abdomen domes/cones, the low back pinches, pelvic/perineal symptoms increase, or you need a hard prolonged breath-hold.",
-          "minuteCue": "Reset the breath between reps; range quality matters more than distance.",
-          "progression": {
-            "sets": 2,
-            "minReps": 5,
-            "maxReps": 8
-          }
+          "slotSec": 150,
+          "tier": "T1",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "5–8",
+          "workSec": 35,
+          "restSec": 60,
+          "comment": "Kelk pilvą, dubenį truputį užriesk, lėtai 2 s riedėk pirmyn, 1 s sustok, 2 s grįžk. Neįlenk juosmens, nespausk dubens dugno. Jei šauna skausmas į koją, mažink amplitudę.",
+          "details": "2 × 5–8 · Kelk pilvą, dubenį truputį užriesk, lėtai 2 s riedėk pirmyn, 1 s sustok, 2 s grįžk. Neįlenk juosmens, nespausk dubens dugno. Jei šauna skausmas į koją, mažink amplitudę.",
+          "tags": [
+            "core"
+          ],
+          "imageKey": "ab_wheel"
         },
         {
-          "title": "REST / transition",
+          "title": "POILSIS / perėjimas",
           "type": "rest",
           "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 30,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
         },
         {
-          "title": "Turkish Get-Up",
+          "id": "getup",
+          "title": "Turkiškas atsistojimas su hanteliu",
           "type": "work",
-          "slotSec": 240,
-          "details": "1–2 slow singles per side, alternating. Unloaded or light DB. Technique quality and shoulder comfort first; roughly RPE 6.",
-          "setup": "Keep the working arm stacked and stable as you roll, post, bridge/sweep, kneel and stand. Reverse the same sequence under control.",
-          "feel": "Whole-body coordination: shoulder/scapular stability, trunk control, hips and legs working together.",
-          "avoid": "No rushing, grinding or breath holding. Do not force through right-shoulder pinching, instability or painful overhead range; reduce load/range if needed.",
-          "minuteCue": "Switch sides regularly and keep every position deliberate."
+          "slotSec": 210,
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 1,
+          "reps": "2 kiekvienai pusei",
+          "workSec": 40,
+          "restSec": 30,
+          "comment": "Lengvas hantelis tiesioje rankoje: alkūnė → delnas → klubų tiltas → koja po savimi → klūpėjimas → atsistojimas, grįžk atgal. RPE ~6, neprovokuok peties skausmo.",
+          "details": "1 × 2 kiekvienai pusei · Lengvas hantelis tiesioje rankoje: alkūnė → delnas → klubų tiltas → koja po savimi → klūpėjimas → atsistojimas, grįžk atgal. RPE ~6, neprovokuok peties skausmo.",
+          "tags": [
+            "shoulders",
+            "hips",
+            "core"
+          ],
+          "imageKey": "turkish_getup"
         },
         {
-          "title": "REST / transition",
+          "title": "POILSIS / perėjimas",
           "type": "rest",
           "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 30,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
         },
         {
-          "title": "Chin tucks",
+          "id": "chin",
+          "title": "Smakro pritraukimas gulint",
           "type": "work",
           "slotSec": 90,
-          "details": "2 × 8 controlled, keep neck long.",
-          "feel": "Gentle work deep in the front of the neck; back of the neck stays long.",
-          "avoid": "Do not jam the chin down toward the chest.",
-          "minuteCue": "Start the second controlled set."
+          "tier": "T3",
+          "mode": "reps",
+          "sets": 1,
+          "reps": "10; 5 s laikyti",
+          "workSec": 7,
+          "restSec": 2,
+          "comment": "Gulint švelniai linktelk ir pailgink sprandą („dvigubas smakras“); 5 s išlaikyk, 2 s atpalaiduok. Nekelk galvos, sustok jei dilgčioja.",
+          "details": "1 × 10; 5 s laikyti · Gulint švelniai linktelk ir pailgink sprandą („dvigubas smakras“); 5 s išlaikyk, 2 s atpalaiduok. Nekelk galvos, sustok jei dilgčioja.",
+          "tags": [
+            "posture"
+          ],
+          "imageKey": "chin_tucks"
         },
         {
-          "title": "Wall slides",
+          "id": "wall",
+          "title": "Wall Slides",
           "type": "work",
-          "slotSec": 90,
-          "details": "2 × 8 smooth pain-free overhead movement; no shoulder pinching.",
-          "avoid": "Do not compensate by strongly arching the low back or flaring the ribs.",
-          "minuteCue": "Start the second set."
+          "slotSec": 120,
+          "tier": "T3",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "8",
+          "workSec": 48,
+          "restSec": 15,
+          "comment": "Nugara ir dilbiai prie sienos, kelk 3 s ir leisk 3 s, šonkauliai žemyn, neįlenk juosmens.",
+          "details": "2 × 8 · Nugara ir dilbiai prie sienos, kelk 3 s ir leisk 3 s, šonkauliai žemyn, neįlenk juosmens.",
+          "tags": [
+            "posture",
+            "shoulders"
+          ],
+          "imageKey": "wall_slides"
         },
         {
+          "id": "ytw",
           "title": "Prone Y–T–W",
           "type": "work",
           "slotSec": 180,
-          "details": "1–2 controlled rounds × 6 per shape; move through shoulder blades, not lumbar arch.",
-          "minuteCue": "Continue the sequence; move into the next letter or second round."
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "6 kiekvienai Y/T/W",
+          "workSec": 72,
+          "restSec": 30,
+          "comment": "Gulint ant pilvo Y rankos įstrižai nykščiais aukštyn, T į šonus, W sulenktos alkūnės; kelk 2 s, 1 s laikyk, 2 s leisk. Nenulenk kaklo ar juosmens.",
+          "details": "2 × 6 kiekvienai Y/T/W · Gulint ant pilvo Y rankos įstrižai nykščiais aukštyn, T į šonus, W sulenktos alkūnės; kelk 2 s, 1 s laikyk, 2 s leisk. Nenulenk kaklo ar juosmens.",
+          "tags": [
+            "posture",
+            "shoulders"
+          ],
+          "imageKey": "prone_ytw"
         },
         {
-          "title": "REST / transition",
+          "title": "POILSIS / perėjimas",
           "type": "rest",
           "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 30,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
         },
         {
-          "title": "Yoga Flow A — front/back chain",
+          "id": "yoga-a",
+          "title": "Joga A – priekinė / užpakalinė grandinė",
           "type": "work",
           "slotSec": 180,
-          "details": "3-min energizing dynamic flow: Cat–Cow → bent-knee Downward Dog / calf pedals → low lunge with gentle overhead reach on each side → comfortable Cobra. Smooth breath, no long passive holds.",
-          "setup": "Use the whole mat. In Low Lunge the rear knee can stay down; lift both arms overhead and grow tall through the torso.",
-          "feel": "Shoulders, spine, front of hips, calves and posterior chain working together.",
-          "avoid": "Do not force Upward Dog if Cobra feels better. Avoid painful end ranges or breath holding.",
-          "minuteCue": "Alternate lead leg, keep the lunge active and overhead reach pain-free."
-        },
-        {
-          "title": "Yoga Flow B — spine + side body",
-          "type": "work",
-          "slotSec": 90,
-          "details": "90-sec gentle thoracic wake-up: Thread the Needle left/right → relaxed Puppy Pose reach, without forcing shoulder or lower back.",
-          "setup": "Move slowly between positions. In Thread the Needle rotate through the upper back rather than forcing the shoulder. In Puppy Pose keep hips roughly over knees and reach the chest forward/down only as comfortable.",
-          "feel": "Thoracic rotation, lats, side body, shoulders and spinal movement without loading the legs heavily.",
-          "avoid": "Do not force the shoulder into the floor or collapse into the low back.",
-          "minuteCue": "Move smoothly; prioritize thoracic rotation and shoulder comfort rather than forcing range."
-        },
-        {
-          "title": "REST / transition",
-          "type": "rest",
-          "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
-        },
-        {
-          "title": "Deep Squat + Overhead Reach",
-          "type": "work",
-          "slotSec": 90,
-          "details": "1½ min active squat-to-reach, pry gently and rotate upper back without forcing hip depth or overhead shoulder position.",
-          "setup": "Use a stance that lets you sit deep without pain. Let the knees track naturally over the toes and keep the whole foot connected to the floor.",
-          "feel": "Ankles, hips, adductors, upper back and shoulders opening together.",
-          "avoid": "Do not force squat depth or overhead range. Keep the movement pain-free and avoid collapsing the chest.",
-          "minuteCue": "Keep the reps slow and use each reach to grow taller through the upper back."
-        },
-        {
-          "title": "Hamstring sweeps",
-          "type": "work",
-          "slotSec": 60,
-          "details": "Gentle dynamic hinge-and-sweep with soft knee, 8–10 per leg. Do not force stretch or reproduce tingling/numbness; this is mobility maintenance, not a hard hamstring set.",
-          "setup": "Step one heel slightly forward, hinge gently at hips and sweep hands along the leg, then return upright; alternate legs.",
-          "feel": "A light posterior-thigh stretch with natural breathing.",
-          "avoid": "Do not lock the knee aggressively, round low back deeply, bounce or chase nerve-like sensations."
-        }
-      ]
-    },
-    "tuesday": {
-      "label": "Tuesday",
-      "focus": "Biceps/triceps hypertrophy + active hip-flexor strength + handstand + scapula",
-      "equipment": [
-        "Exercise mat",
-        "Wall",
-        "Dumbbells",
-        "Resistance band",
-        "Low dumbbell or rolled towel"
-      ],
-      "later": null,
-      "totalSec": 1890,
-      "steps": [
-        {
-          "title": "360° breathing + pelvic floor",
-          "type": "work",
-          "slotSec": 180,
-          "details": "5 slow 360° breaths, then 5 × 3-sec gentle pelvic-floor lifts, fully relaxing for 6–8 sec after each; no constant clenching.",
-          "setup": "Lie on your back with knees bent and feet flat. Keep a comfortable neutral low back; do not force it flat into the floor.",
-          "feel": "Lower ribs, belly and back expand on the inhale. Pelvic floor fully relaxes between contractions.",
-          "avoid": "No breath holding, hard bracing or continuous pelvic-floor clenching.",
-          "minuteCue": "Keep the breathing calm and make the relaxation phase as deliberate as the lift."
-        },
-        {
-          "title": "Band-Resisted Standing March",
-          "type": "work",
-          "slotSec": 180,
-          "details": "2 × 8–10 / side, 2-sec hold at top, light band and support; 30 sec between sides. Train controlled active hip flexion without leaning back or triggering anterior-hip cramps.",
-          "setup": "Anchor a light band securely around the lifting foot/ankle with appropriate resistance. Stand tall near a support.",
-          "feel": "Active hip flexion with level pelvis.",
-          "avoid": "No trunk lean, painful anterior hip pinch, nerve symptoms, or cramp-like grinding.",
-          "minuteCue": "Pause 2 sec at the top and lower each rep slowly.",
-          "progression": {
-            "sets": 2,
-            "minReps": 8,
-            "maxReps": 10
-          }
-        },
-        {
-          "title": "Seated Straight-Leg Lift / Compression",
-          "type": "work",
-          "slotSec": 180,
-          "details": "1 × 4–6 small straight-leg lifts / side on the floor, toes up. Place a low dumbbell or rolled towel just ahead of the ankle, lift the straight leg carefully over it, pause 2–4 sec and lower; rest 30–45 sec, stop well before high-thigh cramping.",
-          "setup": "Sit on the floor with both knees straight; palms beside thighs for light support. Place a low stable obstacle in front of one ankle, at a height you can clear without leaning back.",
-          "feel": "Working high in the front of the hip/thigh while the knee remains actively straight and pelvis stays quiet.",
-          "avoid": "Do not lean far back, jam the knee or chase cramps, sharp anterior hip pain, lumbar symptoms or tingling. Lower the obstacle if range deteriorates.",
-          "minuteCue": "Alternate legs and move the obstacle only after you can perform every clean rep.",
-          "equipment": [
-            "Exercise mat",
-            "Low dumbbell or rolled towel"
+          "tier": "T2",
+          "mode": "timed",
+          "sets": 0,
+          "reps": "",
+          "workSec": 180,
+          "restSec": 0,
+          "comment": "Cat–Cow 40 s → Downward Dog sulenktais keliais ir kulnų mynimu 45 s → Low Lunge su siekimu virš galvos po 40 s abiem pusėms → švelni Cobra su sulenktomis alkūnėmis 15 s. Jei Cobra kelia juosmens ar kojos skausmą, praleisk.",
+          "details": "Cat–Cow 40 s → Downward Dog sulenktais keliais ir kulnų mynimu 45 s → Low Lunge su siekimu virš galvos po 40 s abiem pusėms → švelni Cobra su sulenktomis alkūnėmis 15 s. Jei Cobra kelia juosmens ar kojos skausmą, praleisk.",
+          "tags": [
+            "mobility"
+          ],
+          "imageKey": "yoga_flow_a",
+          "imageReview": "Bendra flow iliustracija nėra patvirtinta kaip tikslus kiekvienos fazės / trukmės atvaizdas.",
+          "segments": [
+            {
+              "name": "Cat–Cow",
+              "sec": 40
+            },
+            {
+              "name": "Downward Dog",
+              "sec": 45
+            },
+            {
+              "name": "Low Lunge (kairė)",
+              "sec": 40
+            },
+            {
+              "name": "Low Lunge (dešinė)",
+              "sec": 40
+            },
+            {
+              "name": "Cobra",
+              "sec": 15
+            }
           ]
         },
         {
-          "title": "REST / transition",
-          "type": "rest",
-          "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
-        },
-        {
-          "title": "Handstand practice",
-          "type": "work",
-          "slotSec": 180,
-          "details": "3 min of easy wall-assisted attempts or wall lean; stop with right-shoulder pinching, abnormal head pressure or abdominal doming."
-        },
-        {
-          "title": "REST / transition",
-          "type": "rest",
-          "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
-        },
-        {
-          "title": "REST / transition",
-          "type": "rest",
-          "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
-        },
-        {
-          "title": "DB overhead triceps extension",
-          "type": "work",
-          "slotSec": 390,
-          "details": "4 × 8–15, 60–75 sec between sets, 1–2 RIR. Keep shoulder in comfortable range and breathe; if overhead shoulder pinches, substitute close-grip floor press.",
-          "progression": {
-            "sets": 4,
-            "minReps": 8,
-            "maxReps": 15
-          }
-        },
-        {
-          "title": "Alternating / supinating DB curl",
-          "type": "work",
-          "slotSec": 450,
-          "details": "4 × 8–12 / arm, 60–75 sec between sets, 1–2 RIR; no trunk swing, fully supinate. Increase weight only after all clean sets reach 12.",
-          "progression": {
-            "sets": 4,
-            "minReps": 8,
-            "maxReps": 12
-          }
-        },
-        {
-          "title": "REST / transition",
-          "type": "rest",
-          "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
-        },
-        {
-          "title": "Band External Rotation",
-          "type": "work",
-          "slotSec": 120,
-          "details": "2 × 10–15 / side with very light resistance. Slow shoulder rotation with elbows near ribs, no posterior pinching."
-        },
-        {
-          "title": "Wall slides",
+          "id": "yoga-b1",
+          "title": "Joga B1 – Thread the Needle ir Puppy",
           "type": "work",
           "slotSec": 90,
-          "details": "Serratus-focused wall slides: 2 × 6–8 gentle reaches, forearms sliding up, gently push away at top without shrugging or arching ribs.",
-          "avoid": "Do not compensate by strongly arching the low back or flaring the ribs.",
-          "minuteCue": "Start the second set."
+          "tier": "T3",
+          "mode": "timed",
+          "sets": 0,
+          "reps": "",
+          "workSec": 90,
+          "restSec": 0,
+          "comment": "Thread the Needle po 30 s kiekvienai pusei: laisva ranka slysta po atramine ranka tarp jos ir kelių, tos pusės ausis ir petys liečia kilimėlį. Puppy Pose 30 s: klubai virš kelių, rankos į priekį, krūtinė žemyn.",
+          "details": "Thread the Needle po 30 s kiekvienai pusei: laisva ranka slysta po atramine ranka tarp jos ir kelių, tos pusės ausis ir petys liečia kilimėlį. Puppy Pose 30 s: klubai virš kelių, rankos į priekį, krūtinė žemyn.",
+          "tags": [
+            "mobility",
+            "posture"
+          ],
+          "imageKey": "yoga_flow_b",
+          "imageReview": "NEATITIKIMAS: B1 schemoje nereikia Tall Kneeling Side Reach, bet bendras B paveikslas jį rodo. Senesnėje iliustracijoje Thread the Needle rankos kelias netikslus.",
+          "segments": [
+            {
+              "name": "Thread the Needle – kairė",
+              "sec": 30
+            },
+            {
+              "name": "Thread the Needle – dešinė",
+              "sec": 30
+            },
+            {
+              "name": "Puppy Pose",
+              "sec": 30
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Gilus pritūpimas + siekimas virš galvos",
+          "type": "work",
+          "slotSec": 90,
+          "tier": "T3",
+          "mode": "reps",
+          "sets": 1,
+          "reps": "6 ciklai",
+          "workSec": 90,
+          "restSec": 0,
+          "comment": "Kulnai ant žemės (jei reikia, pakišk rankšluostį), lengvai skėsk kelius alkūnėmis, su krūtinės ląstos pasukimu kelk ranką aukštyn ir keisk puses.",
+          "details": "1 × 6 ciklai · Kulnai ant žemės (jei reikia, pakišk rankšluostį), lengvai skėsk kelius alkūnėmis, su krūtinės ląstos pasukimu kelk ranką aukštyn ir keisk puses.",
+          "tags": [
+            "mobility"
+          ],
+          "imageKey": "deep_squat_reach"
+        },
+        {
+          "id": "cossack",
+          "title": "Cossack pritūpimas",
+          "type": "work",
+          "slotSec": 180,
+          "tier": "T3",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "5–6 kiekvienai pusei",
+          "workSec": 75,
+          "restSec": 20,
+          "comment": "Plati stovėsena, svirk į vieną koją, kita tiesi, kelis seka pėdą; leiskis tik iki neskausmingos amplitudės.",
+          "details": "2 × 5–6 kiekvienai pusei · Plati stovėsena, svirk į vieną koją, kita tiesi, kelis seka pėdą; leiskis tik iki neskausmingos amplitudės.",
+          "tags": [
+            "mobility",
+            "adductors"
+          ],
+          "imageKey": "cossack_squat"
+        },
+        {
+          "id": "ham-static",
+          "title": "Hamstringų tempimas gulint",
+          "type": "work",
+          "slotSec": 180,
+          "tier": "T3",
+          "mode": "timed",
+          "sets": 2,
+          "reps": "40 s kiekvienai kojai",
+          "workSec": 40,
+          "restSec": 10,
+          "comment": "Gulėk ant nugaros, rankšluostis ar diržas ant pėdos, švelniai kelk tiesią koją, kita lieka ištiesta; 4–5/10 tempimas. Sustok, jei dilgčioja ar šauna skausmas. Atvirkštinis bloko laikmatis paskirstytas po 40 s kiekvienai pusei.",
+          "details": "2 × 40 s kiekvienai kojai · Gulėk ant nugaros, rankšluostis ar diržas ant pėdos, švelniai kelk tiesią koją, kita lieka ištiesta; 4–5/10 tempimas. Sustok, jei dilgčioja ar šauna skausmas.",
+          "tags": [
+            "mobility",
+            "hamstrings"
+          ],
+          "imageReview": "Tiksliai šį gulimą tempimą vaizduojančio paveikslo atitikimas nepatikrintas."
+        },
+        {
+          "id": "sweep",
+          "title": "Hamstring Sweeps",
+          "type": "work",
+          "slotSec": 60,
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 1,
+          "reps": "8–10 kiekvienai kojai",
+          "workSec": 60,
+          "restSec": 0,
+          "comment": "Vienos kojos kulnas priešais, lenkis per klubą ir rankomis švelniai šluok link pėdos. Neutralus juosmuo, be aštraus / nervinio skausmo.",
+          "details": "1 × 8–10 kiekvienai kojai · Vienos kojos kulnas priešais, lenkis per klubą ir rankomis švelniai šluok link pėdos. Neutralus juosmuo, be aštraus / nervinio skausmo.",
+          "tags": [
+            "mobility",
+            "hamstrings"
+          ],
+          "imageKey": "hamstring_sweeps"
         }
-      ]
+      ],
+      "templateMinutes": 30
+    },
+    "tuesday": {
+      "label": "Antradienis",
+      "focus": "Bicepsai, tricepsai, klubo lenkiamieji ir handstand",
+      "equipment": [
+        "Hanteliai",
+        "Guma",
+        "Ab Wheel",
+        "Jogos kilimėlis",
+        "Jogos blokai"
+      ],
+      "later": "",
+      "totalSec": 1650,
+      "steps": [
+        {
+          "id": "pf",
+          "title": "360° kvėpavimas ir dubens dugnas",
+          "type": "work",
+          "slotSec": 180,
+          "tier": "T1",
+          "mode": "timed",
+          "sets": 0,
+          "reps": "",
+          "workSec": 180,
+          "restSec": 0,
+          "comment": "Gulint sulenktais keliais: 5 lėti kvėpavimai (4 s įkvėpk į šonus ir nugarą, 6 s iškvėpk) → 8 × 5 s švelnus dubens dugno pakėlimas (~30–40 % jėgos) ir 5 s pilnas atpalaidavimas → 5 trumpi 1 s sutraukimai → ramybė. Nesulaikyk kvėpavimo, nespausk sėdmenų, dozę derink su gydytoja.",
+          "details": "Gulint sulenktais keliais: 5 lėti kvėpavimai (4 s įkvėpk į šonus ir nugarą, 6 s iškvėpk) → 8 × 5 s švelnus dubens dugno pakėlimas (~30–40 % jėgos) ir 5 s pilnas atpalaidavimas → 5 trumpi 1 s sutraukimai → ramybė. Nesulaikyk kvėpavimo, nespausk sėdmenų, dozę derink su gydytoja.",
+          "segments": [
+            {
+              "name": "Kvėpavimas",
+              "sec": 50
+            },
+            {
+              "name": "Lėti susitraukimai su atpalaidavimu",
+              "sec": 80
+            },
+            {
+              "name": "Greiti sutraukimai ir ramybė",
+              "sec": 50
+            }
+          ],
+          "tags": [
+            "core",
+            "pelvic_floor"
+          ],
+          "imageKey": "breathing"
+        },
+        {
+          "id": "sll",
+          "title": "Tiesios kojos kėlimas sėdint per kliūtį",
+          "type": "work",
+          "slotSec": 180,
+          "tier": "T1",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "4–6 kiekvienai kojai",
+          "workSec": 60,
+          "restSec": 45,
+          "comment": "Sėdėk ant grindų, dubuo gali būti ant sulankstyto rankšluosčio, keliai tiesūs, rankos prie klubų. Iškvėpk, kelk vieną tiesią koją virš žemos kliūties, 2–4 s laikyk ir lėtai leisk. Progresuok pakartojimus → laikymą → aukštį → svorį.",
+          "details": "2 × 4–6 kiekvienai kojai · Sėdėk ant grindų, dubuo gali būti ant sulankstyto rankšluosčio, keliai tiesūs, rankos prie klubų. Iškvėpk, kelk vieną tiesią koją virš žemos kliūties, 2–4 s laikyk ir lėtai leisk. Progresuok pakartojimus → laikymą → aukštį → svorį.",
+          "tags": [
+            "hip_flexion"
+          ],
+          "imageKey": "seated_straight_leg_lift"
+        },
+        {
+          "id": "band-march",
+          "title": "Kelio kėlimas su guma",
+          "type": "work",
+          "slotSec": 180,
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "8–10 kiekvienai pusei",
+          "workSec": 80,
+          "restSec": 30,
+          "comment": "Stovėdamas ant gumos viena koja, kita kelk kelį iki klubo aukščio prieš pasipriešinimą, 2 s laikyk. Liemuo nenusvyra.",
+          "details": "2 × 8–10 kiekvienai pusei · Stovėdamas ant gumos viena koja, kita kelk kelį iki klubo aukščio prieš pasipriešinimą, 2 s laikyk. Liemuo nenusvyra.",
+          "tags": [
+            "hip_flexion"
+          ],
+          "imageKey": "band_march"
+        },
+        {
+          "title": "POILSIS / perėjimas",
+          "type": "rest",
+          "slotSec": 30,
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 30,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
+        },
+        {
+          "id": "handstand",
+          "title": "Handstand prie sienos",
+          "type": "work",
+          "slotSec": 120,
+          "tier": "T2",
+          "mode": "timed",
+          "sets": 3,
+          "reps": "20–25 s bandymai",
+          "workSec": 25,
+          "restSec": 25,
+          "comment": "Lengva praktika prie sienos, šonkauliai žemyn, kvėpuok ramiai. Peties ar riešo skausmas – sustok.",
+          "details": "3 × 20–25 s bandymai · Lengva praktika prie sienos, šonkauliai žemyn, kvėpuok ramiai. Peties ar riešo skausmas – sustok.",
+          "tags": [
+            "skill",
+            "shoulders"
+          ],
+          "imageKey": "handstand"
+        },
+        {
+          "title": "POILSIS / perėjimas",
+          "type": "rest",
+          "slotSec": 30,
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 30,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
+        },
+        {
+          "id": "arms4",
+          "title": "Supersetas: tricepsai + bicepsai",
+          "type": "work",
+          "slotSec": 570,
+          "tier": "T2",
+          "mode": "superset",
+          "sets": 4,
+          "reps": "4 ratai",
+          "workSec": 100,
+          "restSec": 45,
+          "transitionSec": 10,
+          "parts": [
+            {
+              "id": "tri-overhead",
+              "title": "Tricepsų tiesimas virš galvos",
+              "workSec": 40,
+              "sets": 4,
+              "reps": "8–15",
+              "comment": "Abiem rankomis laikyk vieną hantelį už galvos, žastai prie ausų, 3 s leisk ir tiesk alkūnes. Jei skauda petį ar alkūnę – mažink svorį.",
+              "tags": [
+                "triceps"
+              ],
+              "imageKey": "overhead_triceps"
+            },
+            {
+              "id": "strict",
+              "title": "Strict DB Curl su supinacija",
+              "workSec": 60,
+              "sets": 4,
+              "reps": "8–12 rankai",
+              "comment": "Stovėk lengvai pasviręs (~20°), alkūnė prie liemens ir šiek tiek už jo, keldamas pasuk delną į viršų, 3 s leisk, nesiūbuok.",
+              "tags": [
+                "biceps"
+              ],
+              "imageKey": "supinating_curl"
+            }
+          ],
+          "comment": "4 ratai: A pratimas → 10 s perėjimas → B pratimas → 45 s poilsis.",
+          "details": "4 ratai · A → 10 s → B → 45 s poilsis."
+        },
+        {
+          "title": "POILSIS / perėjimas",
+          "type": "rest",
+          "slotSec": 30,
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 30,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
+        },
+        {
+          "id": "er",
+          "title": "Išorinė peties rotacija su guma",
+          "type": "work",
+          "slotSec": 150,
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "10–12 kiekvienai pusei",
+          "workSec": 66,
+          "restSec": 20,
+          "comment": "Alkūnė 90° prie šonkaulių, guma pritvirtinta alkūnės aukštyje, suk dilbį į išorę nejudindamas žasto.",
+          "details": "2 × 10–12 kiekvienai pusei · Alkūnė 90° prie šonkaulių, guma pritvirtinta alkūnės aukštyje, suk dilbį į išorę nejudindamas žasto.",
+          "tags": [
+            "posture",
+            "shoulders"
+          ],
+          "imageKey": "band_external_rotation"
+        },
+        {
+          "id": "serratus",
+          "title": "Serratus Wall Slides",
+          "type": "work",
+          "slotSec": 90,
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "6–8",
+          "workSec": 35,
+          "restSec": 20,
+          "comment": "Dilbiai ant sienos, stumk į sieną, slink aukštyn, viršuje 2 s išstumk mentes pirmyn ir aukštyn, juosmens neįlenk.",
+          "details": "2 × 6–8 · Dilbiai ant sienos, stumk į sieną, slink aukštyn, viršuje 2 s išstumk mentes pirmyn ir aukštyn, juosmens neįlenk.",
+          "tags": [
+            "posture",
+            "shoulders"
+          ],
+          "imageKey": "wall_slides"
+        },
+        {
+          "id": "yoga-b1",
+          "title": "Joga B1 – Thread the Needle ir Puppy",
+          "type": "work",
+          "slotSec": 90,
+          "tier": "T3",
+          "mode": "timed",
+          "sets": 0,
+          "reps": "",
+          "workSec": 90,
+          "restSec": 0,
+          "comment": "Thread the Needle po 30 s kiekvienai pusei: laisva ranka slysta po atramine ranka tarp jos ir kelių, tos pusės ausis ir petys liečia kilimėlį. Puppy Pose 30 s: klubai virš kelių, rankos į priekį, krūtinė žemyn.",
+          "details": "Thread the Needle po 30 s kiekvienai pusei: laisva ranka slysta po atramine ranka tarp jos ir kelių, tos pusės ausis ir petys liečia kilimėlį. Puppy Pose 30 s: klubai virš kelių, rankos į priekį, krūtinė žemyn.",
+          "tags": [
+            "mobility",
+            "posture"
+          ],
+          "imageKey": "yoga_flow_b",
+          "imageReview": "NEATITIKIMAS: B1 schemoje nereikia Tall Kneeling Side Reach, bet bendras B paveikslas jį rodo. Senesnėje iliustracijoje Thread the Needle rankos kelias netikslus.",
+          "segments": [
+            {
+              "name": "Thread the Needle – kairė",
+              "sec": 30
+            },
+            {
+              "name": "Thread the Needle – dešinė",
+              "sec": 30
+            },
+            {
+              "name": "Puppy Pose",
+              "sec": 30
+            }
+          ]
+        }
+      ],
+      "templateMinutes": 27.5
     },
     "wednesday": {
-      "label": "Wednesday",
-      "focus": "Hip/adductor/lateral core strength + single-leg bridge + L-sit",
+      "label": "Trečiadienis",
+      "focus": "Pilvo presas ir klubų stabilumas",
       "equipment": [
-        "Exercise mat",
-        "Light dumbbell",
-        "Resistance band",
-        "Stable support for Copenhagen",
-        "Yoga blocks (if available)",
-        "Stable low support"
+        "Hanteliai",
+        "Guma",
+        "Ab Wheel",
+        "Jogos kilimėlis",
+        "Jogos blokai"
       ],
-      "later": null,
-      "totalSec": 1680,
+      "later": "",
+      "totalSec": 1560,
       "steps": [
         {
-          "title": "360° breathing + pelvic floor",
+          "id": "pf",
+          "title": "360° kvėpavimas ir dubens dugnas",
           "type": "work",
           "slotSec": 180,
-          "details": "5 slow 360° breaths, then 5 × 3-sec gentle pelvic-floor lifts, fully relaxing for 6–8 sec after each; no constant clenching.",
-          "setup": "Lie on your back with knees bent and feet flat. Keep a comfortable neutral low back; do not force it flat into the floor.",
-          "feel": "Lower ribs, belly and back expand on the inhale. Pelvic floor fully relaxes between contractions.",
-          "avoid": "No breath holding, hard bracing or continuous pelvic-floor clenching.",
-          "minuteCue": "Keep the breathing calm and make the relaxation phase as deliberate as the lift."
+          "tier": "T1",
+          "mode": "timed",
+          "sets": 0,
+          "reps": "",
+          "workSec": 180,
+          "restSec": 0,
+          "comment": "Gulint sulenktais keliais: 5 lėti kvėpavimai (4 s įkvėpk į šonus ir nugarą, 6 s iškvėpk) → 8 × 5 s švelnus dubens dugno pakėlimas (~30–40 % jėgos) ir 5 s pilnas atpalaidavimas → 5 trumpi 1 s sutraukimai → ramybė. Nesulaikyk kvėpavimo, nespausk sėdmenų, dozę derink su gydytoja.",
+          "details": "Gulint sulenktais keliais: 5 lėti kvėpavimai (4 s įkvėpk į šonus ir nugarą, 6 s iškvėpk) → 8 × 5 s švelnus dubens dugno pakėlimas (~30–40 % jėgos) ir 5 s pilnas atpalaidavimas → 5 trumpi 1 s sutraukimai → ramybė. Nesulaikyk kvėpavimo, nespausk sėdmenų, dozę derink su gydytoja.",
+          "segments": [
+            {
+              "name": "Kvėpavimas",
+              "sec": 50
+            },
+            {
+              "name": "Lėti susitraukimai su atpalaidavimu",
+              "sec": 80
+            },
+            {
+              "name": "Greiti sutraukimai ir ramybė",
+              "sec": 50
+            }
+          ],
+          "tags": [
+            "core",
+            "pelvic_floor"
+          ],
+          "imageKey": "breathing"
         },
         {
-          "title": "Knee-supported side plank leg raise",
-          "type": "work",
-          "slotSec": 300,
-          "details": "2 × 4–6 slow top-leg lifts/side; ~45–60 sec rest. Start bottom-knee supported; aim for pelvis control before increasing lever.",
-          "setup": "Forearm under shoulder, bottom knee supported. Lift the pelvis, then slowly raise the top leg.",
-          "feel": "Bottom-side trunk/hip supporting, top hip abducting.",
-          "avoid": "Do not let pelvis collapse or hike the hip; regress to knee-supported holds if form fails.",
-          "minuteCue": "Prioritize stable pelvis and short controlled reps."
-        },
-        {
-          "title": "REST / transition",
-          "type": "rest",
-          "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
-        },
-        {
-          "title": "Knee-supported Copenhagen plank",
-          "type": "work",
-          "slotSec": 300,
-          "details": "Two sets of 10–15-sec holds per side, upper knee on secure stable support; ~45–60 sec rest. If too hard, use side-lying adductor lifts.",
-          "setup": "Upper knee supported on a sturdy, secure surface; lower knee bent. Lift hips only as high as controlled.",
-          "feel": "Inner thigh and lateral trunk working; start with short holds.",
-          "avoid": "No maximal holds, sharp groin pain or pelvic-floor symptoms; use side-lying adduction if too hard.",
-          "minuteCue": "Switch sides and relax between holds."
-        },
-        {
-          "title": "Single-Leg Glute Bridge",
-          "type": "work",
-          "slotSec": 300,
-          "details": "2 × 8–12 / leg, 2-sec top pause, 45–60 sec rest. Push through heel, keep pelvis level and ribs quiet; add light load only when 12 smooth reps are easy.",
-          "setup": "Lie on back, one knee bent and foot flat close to body. Other leg floats; extend hip by pressing through planted foot without arching the lower back.",
-          "feel": "Mainly planted-leg glute and posterior hip with a stable pelvis.",
-          "avoid": "No excessive lumbar arch, pelvic rotation or nerve-like hamstring symptoms."
-        },
-        {
-          "title": "REST / transition",
-          "type": "rest",
-          "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
-        },
-        {
-          "title": "Bear-Plank DB Drag",
+          "id": "ab-wheel",
+          "title": "Ab Wheel klūpant",
           "type": "work",
           "slotSec": 240,
-          "details": "2 × 6 slow drags/side, knees hover briefly and hips stay still. Light DB, 2–3 RIR.",
-          "setup": "Hands under shoulders, knees under hips, toes planted. Keep the pelvis square while the free hand drags the dumbbell across.",
-          "feel": "Deep core, obliques, shoulders and hips stabilising together.",
-          "avoid": "Do not let the hips twist, low back sag or abdomen dome/cone. Put the knees down if control is lost.",
-          "minuteCue": "Move slowly; the goal is anti-rotation, not speed."
+          "tier": "T1",
+          "mode": "reps",
+          "sets": 3,
+          "reps": "5–8",
+          "workSec": 35,
+          "restSec": 60,
+          "comment": "Klūpėk, išlaikyk neįlinkusį juosmenį, riedėk 2 s pirmyn, 1 s sustok, 2 s grįžk. Progresuok amplitudę ir pakartojimus; sustok, jei skauda juosmenį ar koją.",
+          "details": "3 × 5–8 · Klūpėk, išlaikyk neįlinkusį juosmenį, riedėk 2 s pirmyn, 1 s sustok, 2 s grįžk. Progresuok amplitudę ir pakartojimus; sustok, jei skauda juosmenį ar koją.",
+          "tags": [
+            "core"
+          ],
+          "imageKey": "ab_wheel"
         },
         {
-          "title": "REST / transition",
+          "title": "POILSIS / perėjimas",
           "type": "rest",
           "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 30,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
         },
         {
-          "title": "Assisted L-sit progression on yoga blocks",
+          "id": "copenhagen",
+          "title": "Copenhagen atrama keliu",
+          "type": "work",
+          "slotSec": 180,
+          "tier": "T1",
+          "mode": "timed",
+          "sets": 2,
+          "reps": "10–20 s kiekvienai pusei",
+          "workSec": 40,
+          "restSec": 45,
+          "comment": "Šoninė atrama ant dilbio; viršutinės kojos kelias ant tvirto sofos krašto, apatinė koja žemiau. Kelk dubenį tiesia linija. Sustok, jei skauda kirkšnį.",
+          "details": "2 × 10–20 s kiekvienai pusei · Šoninė atrama ant dilbio; viršutinės kojos kelias ant tvirto sofos krašto, apatinė koja žemiau. Kelk dubenį tiesia linija. Sustok, jei skauda kirkšnį.",
+          "tags": [
+            "adductors",
+            "hips",
+            "lateral_core"
+          ],
+          "imageKey": "copenhagen_short"
+        },
+        {
+          "id": "sideleg",
+          "title": "Šoninė atrama su viršutinės kojos kėlimu",
+          "type": "work",
+          "slotSec": 180,
+          "tier": "T1",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "4–6 kiekvienai pusei",
+          "workSec": 60,
+          "restSec": 45,
+          "comment": "Apatinis kelias ir dilbis ant grindų, kūnas tiesus, kelk viršutinę koją iki klubų aukščio, išlaikyk dubenį stabilų.",
+          "details": "2 × 4–6 kiekvienai pusei · Apatinis kelias ir dilbis ant grindų, kūnas tiesus, kelk viršutinę koją iki klubų aukščio, išlaikyk dubenį stabilų.",
+          "tags": [
+            "hips",
+            "lateral_core"
+          ],
+          "imageKey": "sideplank_leg_raise"
+        },
+        {
+          "title": "POILSIS / perėjimas",
+          "type": "rest",
+          "slotSec": 30,
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 30,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
+        },
+        {
+          "id": "bridge",
+          "title": "Vienos kojos sėdmenų tiltelis",
           "type": "work",
           "slotSec": 240,
-          "details": "Three clean 8–15-sec tuck holds. Use stable yoga blocks/supports only; regress to seated tuck/hip compression if unavailable.",
-          "setup": "Blocks beside the hips, shoulders pushed down away from ears, elbows straight. Lean slightly forward as needed to get the hips light.",
-          "feel": "Triceps, shoulders, abs and hip flexors working together. The current assisted version should already feel challenging.",
-          "avoid": "Do not force both feet off the floor just because the exercise is called an L-sit. Do not hold your breath or let the shoulders collapse upward.",
-          "minuteCue": "Quality progression: support hold → one-leg tuck → toe-assisted tuck → only later full tuck."
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "8–12 kiekvienai kojai",
+          "workSec": 100,
+          "restSec": 45,
+          "comment": "Gulėk ant nugaros, viena pėda ant grindų, kita pakelta. Spausk kulną, kelk dubenį neįlenkdamas juosmens, laikyk 2 s ir lėtai leisk.",
+          "details": "2 × 8–12 kiekvienai kojai · Gulėk ant nugaros, viena pėda ant grindų, kita pakelta. Spausk kulną, kelk dubenį neįlenkdamas juosmens, laikyk 2 s ir lėtai leisk.",
+          "tags": [
+            "hips",
+            "glutes",
+            "core"
+          ],
+          "imageReview": "Ankstesnėje programoje iliustracija nebuvo patvirtinta kaip tiksliai atitinkanti pratimą."
         },
         {
-          "title": "REST / transition",
+          "id": "bear",
+          "title": "Bear-Plank su hantelio pertempimu",
+          "type": "work",
+          "slotSec": 210,
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "6 kiekvienai pusei",
+          "workSec": 60,
+          "restSec": 45,
+          "comment": "Keturpėdoje keliai 3 cm virš žemės, pertempk hantelį po savimi kita ranka, dubuo nesisuka; esant siūbavimui mažink svorį.",
+          "details": "2 × 6 kiekvienai pusei · Keturpėdoje keliai 3 cm virš žemės, pertempk hantelį po savimi kita ranka, dubuo nesisuka; esant siūbavimui mažink svorį.",
+          "tags": [
+            "core",
+            "lateral_core"
+          ],
+          "imageKey": "bear_plank_drag"
+        },
+        {
+          "title": "POILSIS / perėjimas",
           "type": "rest",
           "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 30,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
+        },
+        {
+          "id": "sweep",
+          "title": "Hamstring Sweeps",
+          "type": "work",
+          "slotSec": 60,
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 1,
+          "reps": "8–10 kiekvienai kojai",
+          "workSec": 60,
+          "restSec": 0,
+          "comment": "Vienos kojos kulnas priešais, lenkis per klubą ir rankomis švelniai šluok link pėdos. Neutralus juosmuo, be aštraus / nervinio skausmo.",
+          "details": "1 × 8–10 kiekvienai kojai · Vienos kojos kulnas priešais, lenkis per klubą ir rankomis švelniai šluok link pėdos. Neutralus juosmuo, be aštraus / nervinio skausmo.",
+          "tags": [
+            "mobility",
+            "hamstrings"
+          ],
+          "imageKey": "hamstring_sweeps"
+        },
+        {
+          "id": "yoga-a",
+          "title": "Joga A – priekinė / užpakalinė grandinė",
+          "type": "work",
+          "slotSec": 180,
+          "tier": "T2",
+          "mode": "timed",
+          "sets": 0,
+          "reps": "",
+          "workSec": 180,
+          "restSec": 0,
+          "comment": "Cat–Cow 40 s → Downward Dog sulenktais keliais ir kulnų mynimu 45 s → Low Lunge su siekimu virš galvos po 40 s abiem pusėms → švelni Cobra su sulenktomis alkūnėmis 15 s. Jei Cobra kelia juosmens ar kojos skausmą, praleisk.",
+          "details": "Cat–Cow 40 s → Downward Dog sulenktais keliais ir kulnų mynimu 45 s → Low Lunge su siekimu virš galvos po 40 s abiem pusėms → švelni Cobra su sulenktomis alkūnėmis 15 s. Jei Cobra kelia juosmens ar kojos skausmą, praleisk.",
+          "tags": [
+            "mobility"
+          ],
+          "imageKey": "yoga_flow_a",
+          "imageReview": "Bendra flow iliustracija nėra patvirtinta kaip tikslus kiekvienos fazės / trukmės atvaizdas.",
+          "segments": [
+            {
+              "name": "Cat–Cow",
+              "sec": 40
+            },
+            {
+              "name": "Downward Dog",
+              "sec": 45
+            },
+            {
+              "name": "Low Lunge (kairė)",
+              "sec": 40
+            },
+            {
+              "name": "Low Lunge (dešinė)",
+              "sec": 40
+            },
+            {
+              "name": "Cobra",
+              "sec": 15
+            }
+          ]
         }
-      ]
+      ],
+      "templateMinutes": 26
     },
     "thursday": {
-      "label": "Thursday",
-      "focus": "Ab wheel + posture + shoulder control + restorative active yoga",
+      "label": "Ketvirtadienis",
+      "focus": "Tricepsai, laikysena ir joga",
       "equipment": [
-        "Exercise mat",
-        "Wall",
-        "Ab wheel",
-        "Light dumbbell",
-        "Resistance band"
+        "Hanteliai",
+        "Guma",
+        "Ab Wheel",
+        "Jogos kilimėlis",
+        "Jogos blokai"
       ],
-      "later": null,
-      "totalSec": 1500,
+      "later": "Rekomenduojama sporto salė vakare, galima perkelti.",
+      "totalSec": 1545,
       "steps": [
         {
-          "title": "360° breathing + pelvic floor",
+          "id": "pf",
+          "title": "360° kvėpavimas ir dubens dugnas",
           "type": "work",
           "slotSec": 180,
-          "details": "5 slow 360° breaths, then 5 × 3-sec gentle pelvic-floor lifts, fully relaxing for 6–8 sec after each; no constant clenching.",
-          "setup": "Lie on your back with knees bent and feet flat. Keep a comfortable neutral low back; do not force it flat into the floor.",
-          "feel": "Lower ribs, belly and back expand on the inhale. Pelvic floor fully relaxes between contractions.",
-          "avoid": "No breath holding, hard bracing or continuous pelvic-floor clenching.",
-          "minuteCue": "Keep the breathing calm and make the relaxation phase as deliberate as the lift."
+          "tier": "T1",
+          "mode": "timed",
+          "sets": 0,
+          "reps": "",
+          "workSec": 180,
+          "restSec": 0,
+          "comment": "Gulint sulenktais keliais: 5 lėti kvėpavimai (4 s įkvėpk į šonus ir nugarą, 6 s iškvėpk) → 8 × 5 s švelnus dubens dugno pakėlimas (~30–40 % jėgos) ir 5 s pilnas atpalaidavimas → 5 trumpi 1 s sutraukimai → ramybė. Nesulaikyk kvėpavimo, nespausk sėdmenų, dozę derink su gydytoja.",
+          "details": "Gulint sulenktais keliais: 5 lėti kvėpavimai (4 s įkvėpk į šonus ir nugarą, 6 s iškvėpk) → 8 × 5 s švelnus dubens dugno pakėlimas (~30–40 % jėgos) ir 5 s pilnas atpalaidavimas → 5 trumpi 1 s sutraukimai → ramybė. Nesulaikyk kvėpavimo, nespausk sėdmenų, dozę derink su gydytoja.",
+          "segments": [
+            {
+              "name": "Kvėpavimas",
+              "sec": 50
+            },
+            {
+              "name": "Lėti susitraukimai su atpalaidavimu",
+              "sec": 80
+            },
+            {
+              "name": "Greiti sutraukimai ir ramybė",
+              "sec": 50
+            }
+          ],
+          "tags": [
+            "core",
+            "pelvic_floor"
+          ],
+          "imageKey": "breathing"
         },
         {
-          "title": "Kneeling Ab Wheel",
+          "id": "reverse",
+          "title": "Atvirkštinis preso lenkimas (Reverse Crunch)",
           "type": "work",
-          "slotSec": 180,
-          "details": "2 × 5–8 controlled rollouts, 45–60 sec rest. Keep range symptom-free; do not brace hard through pelvic symptoms.",
-          "setup": "Kneel on the mat with the wheel under the shoulders. Lightly brace, keep breathing and move from the shoulders/hips as one controlled unit.",
-          "feel": "Strong front-abdominal-wall and deep-core tension while the spine stays controlled.",
-          "avoid": "Stop or shorten range if the abdomen domes/cones, the low back pinches, pelvic/perineal symptoms increase, or you need a hard prolonged breath-hold.",
-          "minuteCue": "Reset the breath between reps; range quality matters more than distance.",
-          "progression": {
-            "sets": 2,
-            "minReps": 5,
-            "maxReps": 8
-          }
+          "slotSec": 150,
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "10–12",
+          "workSec": 48,
+          "restSec": 45,
+          "comment": "Keliai 90°, iškvėpk ir užriesk dubenį keliais cm nuo kilimėlio, laikyk 2 s, lėtai leisk. Neįsiūbuok kojų.",
+          "details": "2 × 10–12 · Keliai 90°, iškvėpk ir užriesk dubenį keliais cm nuo kilimėlio, laikyk 2 s, lėtai leisk. Neįsiūbuok kojų.",
+          "tags": [
+            "core"
+          ],
+          "imageKey": "reverse_crunch"
         },
         {
-          "title": "REST / transition",
+          "title": "POILSIS / perėjimas",
           "type": "rest",
           "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 30,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
         },
         {
-          "title": "DB Windmill",
+          "id": "floorpress",
+          "title": "Close-Grip hantelių spaudimas gulint",
           "type": "work",
-          "slotSec": 120,
-          "details": "One or two sets of 4–6 slow reps per side, bodyweight or very light DB. Hip hinge + trunk control; no forced overhead shoulder position.",
-          "setup": "Use a comfortable wider stance. Turn the feet slightly, keep the loaded arm vertical, push the hips back and slide the free hand down the inside of the leg.",
-          "feel": "Obliques, hips, hamstrings, upper-back rotation and shoulder/scapular stability working together.",
-          "avoid": "Do not chase depth or load. Stop or reduce range if the right shoulder pinches, feels unstable, or the low back takes over.",
-          "minuteCue": "Switch sides and keep the overhead arm stacked rather than drifting forward."
+          "slotSec": 285,
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 3,
+          "reps": "8–15",
+          "workSec": 45,
+          "restSec": 60,
+          "comment": "Gulėk ant grindų, hanteliai virš krūtinės arti vienas kito, alkūnės 30–45° prie šonų. Leisk iki grindų, stumk iškvėpdamas.",
+          "details": "3 × 8–15 · Gulėk ant grindų, hanteliai virš krūtinės arti vienas kito, alkūnės 30–45° prie šonų. Leisk iki grindų, stumk iškvėpdamas.",
+          "tags": [
+            "triceps"
+          ],
+          "imageKey": "floor_press"
         },
         {
-          "title": "REST / transition",
+          "title": "POILSIS / perėjimas",
           "type": "rest",
           "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 30,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
         },
         {
-          "title": "Chin tucks",
+          "id": "bandface",
+          "title": "Face Pull su guma + išorinė rotacija",
           "type": "work",
-          "slotSec": 90,
-          "details": "2 × 8, controlled.",
-          "feel": "Gentle work deep in the front of the neck; back of the neck stays long.",
-          "avoid": "Do not jam the chin down toward the chest.",
-          "minuteCue": "Start the second controlled set."
+          "slotSec": 150,
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "10–12",
+          "workSec": 48,
+          "restSec": 30,
+          "comment": "Guma veido aukštyje; trauk į veidą alkūnes aukštai, išoriškai atversk dilbius ir 2 s išlaikyk, pečių neskaudink.",
+          "details": "2 × 10–12 · Guma veido aukštyje; trauk į veidą alkūnes aukštai, išoriškai atversk dilbius ir 2 s išlaikyk, pečių neskaudink.",
+          "tags": [
+            "posture",
+            "shoulders"
+          ],
+          "imageKey": "facepull_external_rotation"
         },
         {
-          "title": "Wall slides",
+          "id": "yoga-b2",
+          "title": "Joga B2 – stuburas / šonai",
           "type": "work",
-          "slotSec": 90,
-          "details": "2 × 8 within comfortable shoulder range.",
-          "avoid": "Do not compensate by strongly arching the low back or flaring the ribs.",
-          "minuteCue": "Start the second set."
+          "slotSec": 150,
+          "tier": "T3",
+          "mode": "timed",
+          "sets": 0,
+          "reps": "",
+          "workSec": 150,
+          "restSec": 0,
+          "comment": "Cat–Cow 20 s → Thread the Needle po 30 s į abi puses (ranka slysta po atramine ranka) → Puppy 30 s → klūpimas su siekimu į šoną po 20 s į abi puses.",
+          "details": "Cat–Cow 20 s → Thread the Needle po 30 s į abi puses (ranka slysta po atramine ranka) → Puppy 30 s → klūpimas su siekimu į šoną po 20 s į abi puses.",
+          "tags": [
+            "mobility",
+            "posture"
+          ],
+          "imageKey": "yoga_flow_b",
+          "imageReview": "NEATITIKIMAS: bendrame B paveiksle neparodyta Cat–Cow fazė, Thread the Needle rankos padėtis anksčiau buvo klaidinga.",
+          "segments": [
+            {
+              "name": "Cat–Cow",
+              "sec": 20
+            },
+            {
+              "name": "Thread the Needle – kairė",
+              "sec": 30
+            },
+            {
+              "name": "Thread the Needle – dešinė",
+              "sec": 30
+            },
+            {
+              "name": "Puppy Pose",
+              "sec": 30
+            },
+            {
+              "name": "Šoninis siekimas – kairė",
+              "sec": 20
+            },
+            {
+              "name": "Šoninis siekimas – dešinė",
+              "sec": 20
+            }
+          ]
         },
         {
-          "title": "Band Face Pull + External Rotation",
+          "id": "warriorL",
+          "title": "Warrior II – kairė",
           "type": "work",
-          "slotSec": 180,
-          "details": "2 × 10–12; pull toward forehead then rotate gently, keeping ribs stable; use light band and avoid shoulder pinch."
+          "slotSec": 45,
+          "tier": "T3",
+          "mode": "timed",
+          "sets": 0,
+          "reps": "",
+          "workSec": 45,
+          "restSec": 0,
+          "comment": "Kairė koja priekyje, kelis seka pėdą, rankos horizontaliai, liemuo tiesus, lengvi pulsuojantys judesiai.",
+          "details": "Kairė koja priekyje, kelis seka pėdą, rankos horizontaliai, liemuo tiesus, lengvi pulsuojantys judesiai.",
+          "tags": [
+            "mobility"
+          ],
+          "imageKey": "warrior_ii"
         },
         {
-          "title": "REST / transition",
-          "type": "rest",
-          "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
-        },
-        {
-          "title": "90/90 hip switches",
+          "id": "warriorR",
+          "title": "Warrior II – dešinė",
           "type": "work",
-          "slotSec": 90,
-          "details": "90 sec of controlled active 90/90 hip rotations, no long passive holds.",
-          "minuteCue": "Keep switching sides smoothly."
+          "slotSec": 45,
+          "tier": "T3",
+          "mode": "timed",
+          "sets": 0,
+          "reps": "",
+          "workSec": 45,
+          "restSec": 0,
+          "comment": "Dešinė koja priekyje, kelis seka pėdą, rankos horizontaliai, liemuo tiesus, lengvi pulsuojantys judesiai.",
+          "details": "Dešinė koja priekyje, kelis seka pėdą, rankos horizontaliai, liemuo tiesus, lengvi pulsuojantys judesiai.",
+          "tags": [
+            "mobility"
+          ],
+          "imageKey": "warrior_ii"
         },
         {
+          "id": "chair",
           "title": "Chair Pose",
           "type": "work",
           "slotSec": 60,
-          "poseKey": "chair",
-          "poseLabel": "Chair Pose",
-          "details": "Two short active 20–25 sec chair holds with calm breath. No leg-burning set before gym.",
-          "avoid": "Reduce depth if the knee pinch appears."
+          "tier": "T3",
+          "mode": "timed",
+          "sets": 2,
+          "reps": "20–25 s",
+          "workSec": 25,
+          "restSec": 10,
+          "comment": "Sėdmenys atgal, nugara tiesi, rankos aukštyn, kvėpuok.",
+          "details": "2 × 20–25 s · Sėdmenys atgal, nugara tiesi, rankos aukštyn, kvėpuok.",
+          "tags": [
+            "mobility"
+          ],
+          "imageKey": "chair_pose"
         },
         {
-          "title": "Warrior II — LEFT",
-          "type": "work",
-          "slotSec": 45,
-          "poseKey": "warrior2",
-          "poseLabel": "Warrior II",
-          "poseSide": "LEFT",
-          "details": "45 sec dynamic Warrior II: gentle front-knee pulses, upper back tall, calm breath.",
-          "avoid": "Do not let the front knee collapse inward."
-        },
-        {
-          "title": "Warrior II — RIGHT",
-          "type": "work",
-          "slotSec": 45,
-          "poseKey": "warrior2",
-          "poseLabel": "Warrior II",
-          "poseSide": "RIGHT",
-          "details": "45 sec dynamic Warrior II: gentle front-knee pulses, upper back tall, calm breath.",
-          "avoid": "Do not let the front knee collapse inward."
-        },
-        {
+          "id": "goddess",
           "title": "Goddess Squat",
           "type": "work",
           "slotSec": 60,
-          "poseKey": "goddess",
-          "poseLabel": "Goddess Squat",
-          "details": "Short comfortable active Goddess holds and small controlled hip shifts, no deep fatigue.",
-          "avoid": "Stay above any depth that creates knee pinch."
+          "tier": "T3",
+          "mode": "timed",
+          "sets": 1,
+          "reps": "6 kartai arba 40 s",
+          "workSec": 40,
+          "restSec": 0,
+          "comment": "Plati stovėsena, pėdos į išorę, keliai seka pėdas, nespausk skausmingos amplitudės.",
+          "details": "1 × 6 kartai arba 40 s · Plati stovėsena, pėdos į išorę, keliai seka pėdas, nespausk skausmingos amplitudės.",
+          "tags": [
+            "mobility"
+          ],
+          "imageKey": "goddess_squat"
         },
         {
-          "title": "Yoga Flow B — spine + side body",
-          "type": "work",
-          "slotSec": 150,
-          "details": "2½-min dynamic spinal/side-body flow: Cat–Cow → Thread the Needle both sides → gentle Puppy Pose → tall kneeling reach. Wake up, do not force the shoulder.",
-          "setup": "Move slowly between positions. In Thread the Needle rotate through the upper back rather than forcing the shoulder. In Puppy Pose keep hips roughly over knees and reach the chest forward/down only as comfortable.",
-          "feel": "Thoracic rotation, lats, side body, shoulders and spinal movement without loading the legs heavily.",
-          "avoid": "Do not force the shoulder into the floor or collapse into the low back.",
-          "minuteCue": "Move smoothly; prioritize thoracic rotation and shoulder comfort rather than forcing range."
-        },
-        {
-          "title": "REST / transition",
-          "type": "rest",
-          "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
-        },
-        {
-          "title": "Open book",
+          "id": "hip90",
+          "title": "90/90 klubų perjungimai",
           "type": "work",
           "slotSec": 90,
-          "details": "90 sec easy thoracic rotation, 4–5 per side, shoulders pain-free.",
-          "minuteCue": "Change side."
+          "tier": "T3",
+          "mode": "reps",
+          "sets": 1,
+          "reps": "10 lėtų",
+          "workSec": 90,
+          "restSec": 0,
+          "comment": "Sėdėdamas sulenk abu kelius 90° ir lėtai perkelk į kitą pusę per klubų rotaciją; remkis rankomis jei reikia.",
+          "details": "1 × 10 lėtų · Sėdėdamas sulenk abu kelius 90° ir lėtai perkelk į kitą pusę per klubų rotaciją; remkis rankomis jei reikia.",
+          "tags": [
+            "mobility"
+          ],
+          "imageKey": "hip_90_90"
+        },
+        {
+          "id": "open",
+          "title": "Open Book – krūtinės rotacija",
+          "type": "work",
+          "slotSec": 90,
+          "tier": "T3",
+          "mode": "reps",
+          "sets": 1,
+          "reps": "4–5 kiekvienai pusei",
+          "workSec": 90,
+          "restSec": 0,
+          "comment": "Gulėdamas ant šono atverk viršutinę ranką priešinga kryptimi, keliai ir klubai 90°, žvilgsnis seka ranką.",
+          "details": "1 × 4–5 kiekvienai pusei · Gulėdamas ant šono atverk viršutinę ranką priešinga kryptimi, keliai ir klubai 90°, žvilgsnis seka ranką.",
+          "tags": [
+            "mobility",
+            "posture"
+          ],
+          "imageKey": "open_book"
+        },
+        {
+          "id": "ham-static",
+          "title": "Hamstringų tempimas gulint",
+          "type": "work",
+          "slotSec": 180,
+          "tier": "T3",
+          "mode": "timed",
+          "sets": 2,
+          "reps": "40 s kiekvienai kojai",
+          "workSec": 40,
+          "restSec": 10,
+          "comment": "Gulėk ant nugaros, rankšluostis ar diržas ant pėdos, švelniai kelk tiesią koją, kita lieka ištiesta; 4–5/10 tempimas. Sustok, jei dilgčioja ar šauna skausmas. Atvirkštinis bloko laikmatis paskirstytas po 40 s kiekvienai pusei.",
+          "details": "2 × 40 s kiekvienai kojai · Gulėk ant nugaros, rankšluostis ar diržas ant pėdos, švelniai kelk tiesią koją, kita lieka ištiesta; 4–5/10 tempimas. Sustok, jei dilgčioja ar šauna skausmas.",
+          "tags": [
+            "mobility",
+            "hamstrings"
+          ],
+          "imageReview": "Tiksliai šį gulimą tempimą vaizduojančio paveikslo atitikimas nepatikrintas."
         }
-      ]
+      ],
+      "templateMinutes": 25.75
     },
     "friday": {
-      "label": "Friday",
-      "focus": "Triceps hypertrophy + mandatory floor hip compression + reverse crunch",
+      "label": "Penktadienis",
+      "focus": "Klubo lenkiamieji, core ir joga",
       "equipment": [
-        "Exercise mat",
-        "Dumbbells",
-        "Stable support"
+        "Hanteliai",
+        "Guma",
+        "Ab Wheel",
+        "Jogos kilimėlis",
+        "Jogos blokai"
       ],
-      "later": null,
-      "totalSec": 1740,
+      "later": "",
+      "totalSec": 1410,
       "steps": [
         {
-          "title": "360° breathing + pelvic floor",
+          "id": "pf",
+          "title": "360° kvėpavimas ir dubens dugnas",
           "type": "work",
           "slotSec": 180,
-          "details": "5 slow 360° breaths, then 5 × 3-sec gentle pelvic-floor lifts, fully relaxing for 6–8 sec after each; no constant clenching.",
-          "setup": "Lie on your back with knees bent and feet flat. Keep a comfortable neutral low back; do not force it flat into the floor.",
-          "feel": "Lower ribs, belly and back expand on the inhale. Pelvic floor fully relaxes between contractions.",
-          "avoid": "No breath holding, hard bracing or continuous pelvic-floor clenching.",
-          "minuteCue": "Keep the breathing calm and make the relaxation phase as deliberate as the lift."
+          "tier": "T1",
+          "mode": "timed",
+          "sets": 0,
+          "reps": "",
+          "workSec": 180,
+          "restSec": 0,
+          "comment": "Gulint sulenktais keliais: 5 lėti kvėpavimai (4 s įkvėpk į šonus ir nugarą, 6 s iškvėpk) → 8 × 5 s švelnus dubens dugno pakėlimas (~30–40 % jėgos) ir 5 s pilnas atpalaidavimas → 5 trumpi 1 s sutraukimai → ramybė. Nesulaikyk kvėpavimo, nespausk sėdmenų, dozę derink su gydytoja.",
+          "details": "Gulint sulenktais keliais: 5 lėti kvėpavimai (4 s įkvėpk į šonus ir nugarą, 6 s iškvėpk) → 8 × 5 s švelnus dubens dugno pakėlimas (~30–40 % jėgos) ir 5 s pilnas atpalaidavimas → 5 trumpi 1 s sutraukimai → ramybė. Nesulaikyk kvėpavimo, nespausk sėdmenų, dozę derink su gydytoja.",
+          "segments": [
+            {
+              "name": "Kvėpavimas",
+              "sec": 50
+            },
+            {
+              "name": "Lėti susitraukimai su atpalaidavimu",
+              "sec": 80
+            },
+            {
+              "name": "Greiti sutraukimai ir ramybė",
+              "sec": 50
+            }
+          ],
+          "tags": [
+            "core",
+            "pelvic_floor"
+          ],
+          "imageKey": "breathing"
         },
         {
-          "title": "Suitcase March + Opposite Knee Drive",
+          "id": "suitcase",
+          "title": "Suitcase March su priešingo kelio kėlimu",
           "type": "work",
           "slotSec": 180,
-          "details": "Slow weighted march for 3 min, switch hand halfway. Stay upright, drive knee without side-bending; ~RPE 6.",
-          "setup": "Stand tall with ribs stacked over pelvis. Keep the dumbbell close to one thigh and lift each knee without leaning away from the weight.",
-          "feel": "Obliques, deep core, grip, hip flexors and pelvic stability working together.",
-          "avoid": "Do not side-bend, rush or hold your breath. Use a load you can control without trunk compensation.",
-          "minuteCue": "Switch the dumbbell to the other hand and keep the pelvis level."
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "8 žingsniai kiekvienai kojai",
+          "workSec": 80,
+          "restSec": 30,
+          "comment": "Hantelis vienoje rankoje, laikyk liemenį tiesų ir kelk priešingą kelį 2 s, viduryje pakeisk ranką.",
+          "details": "2 × 8 žingsniai kiekvienai kojai · Hantelis vienoje rankoje, laikyk liemenį tiesų ir kelk priešingą kelį 2 s, viduryje pakeisk ranką.",
+          "tags": [
+            "core",
+            "hip_flexion"
+          ],
+          "imageKey": "suitcase_march"
         },
         {
-          "title": "REST / transition",
+          "title": "POILSIS / perėjimas",
           "type": "rest",
           "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 30,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
         },
         {
-          "title": "Close-grip DB push-ups",
+          "id": "sll",
+          "title": "Tiesios kojos kėlimas sėdint per kliūtį",
           "type": "work",
-          "slotSec": 240,
-          "details": "3 × 8–15 with dumbbells as stable handles on non-slip floor; keep elbows comfortably close, 60–75 sec rests, 1–2 RIR. Use DB floor press if wrists/shoulder prefer it.",
-          "progression": {
-            "sets": 3,
-            "minReps": 8,
-            "maxReps": 15
-          }
+          "slotSec": 180,
+          "tier": "T1",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "4–6 kiekvienai kojai",
+          "workSec": 60,
+          "restSec": 45,
+          "comment": "Sėdėk ant grindų, dubuo gali būti ant sulankstyto rankšluosčio, keliai tiesūs, rankos prie klubų. Iškvėpk, kelk vieną tiesią koją virš žemos kliūties, 2–4 s laikyk ir lėtai leisk. Progresuok pakartojimus → laikymą → aukštį → svorį.",
+          "details": "2 × 4–6 kiekvienai kojai · Sėdėk ant grindų, dubuo gali būti ant sulankstyto rankšluosčio, keliai tiesūs, rankos prie klubų. Iškvėpk, kelk vieną tiesią koją virš žemos kliūties, 2–4 s laikyk ir lėtai leisk. Progresuok pakartojimus → laikymą → aukštį → svorį.",
+          "tags": [
+            "hip_flexion"
+          ],
+          "imageKey": "seated_straight_leg_lift"
         },
         {
-          "title": "DB Lying Triceps Extension",
-          "type": "work",
-          "slotSec": 300,
-          "details": "3 × 8–15 with dumbbells lying on a mat, upper arms mostly fixed, lower DBs toward the sides of head, extend elbows. 60–75 sec rests, 1–2 RIR; stop if elbow or shoulder hurts.",
-          "progression": {
-            "sets": 3,
-            "minReps": 8,
-            "maxReps": 15
-          },
-          "setup": "Lie flat on mat holding two DBs above shoulders, elbows slightly bent. Bend at elbows slowly and straighten without swinging shoulders.",
-          "feel": "Triceps work through controlled elbow extension; stable ribs and shoulders.",
-          "avoid": "No excessive arch, flared uncontrolled elbows, falling dumbbells or shoulder pinching."
-        },
-        {
-          "title": "REST / transition",
+          "title": "POILSIS / perėjimas",
           "type": "rest",
           "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 30,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
         },
         {
-          "title": "Seated Straight-Leg Lift / Compression",
+          "id": "reverse",
+          "title": "Atvirkštinis preso lenkimas (Reverse Crunch)",
           "type": "work",
-          "slotSec": 300,
-          "details": "2 × 4–6 small straight-leg lifts / side on the floor, toes up. Place a low dumbbell or rolled towel just ahead of the ankle, lift the straight leg carefully over it, pause 2–4 sec and lower; rest 30–45 sec, stop well before high-thigh cramping.",
-          "setup": "Sit on the floor with both knees straight; palms beside thighs for light support. Place a low stable obstacle in front of one ankle, at a height you can clear without leaning back.",
-          "feel": "Working high in the front of the hip/thigh while the knee remains actively straight and pelvis stays quiet.",
-          "avoid": "Do not lean far back, jam the knee or chase cramps, sharp anterior hip pain, lumbar symptoms or tingling. Lower the obstacle if range deteriorates.",
-          "minuteCue": "Alternate legs and move the obstacle only after you can perform every clean rep.",
-          "equipment": [
-            "Exercise mat",
-            "Low dumbbell or rolled towel"
+          "slotSec": 150,
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "10–12",
+          "workSec": 48,
+          "restSec": 45,
+          "comment": "Keliai 90°, iškvėpk ir užriesk dubenį keliais cm nuo kilimėlio, laikyk 2 s, lėtai leisk. Neįsiūbuok kojų.",
+          "details": "2 × 10–12 · Keliai 90°, iškvėpk ir užriesk dubenį keliais cm nuo kilimėlio, laikyk 2 s, lėtai leisk. Neįsiūbuok kojų.",
+          "tags": [
+            "core"
+          ],
+          "imageKey": "reverse_crunch"
+        },
+        {
+          "id": "airplane",
+          "title": "Hip Airplanes laikantis atramos",
+          "type": "work",
+          "slotSec": 210,
+          "tier": "T3",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "5 kiekvienai pusei",
+          "workSec": 80,
+          "restSec": 30,
+          "comment": "Stovėk ant vienos šiek tiek sulenktos kojos laikydamasis atramos, lėtai atversk ir užversk dubenį, neleisk kelio suktis.",
+          "details": "2 × 5 kiekvienai pusei · Stovėk ant vienos šiek tiek sulenktos kojos laikydamasis atramos, lėtai atversk ir užversk dubenį, neleisk kelio suktis.",
+          "tags": [
+            "hips"
+          ],
+          "imageKey": "hip_airplanes"
+        },
+        {
+          "title": "POILSIS / perėjimas",
+          "type": "rest",
+          "slotSec": 30,
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 30,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
+        },
+        {
+          "id": "yoga-a",
+          "title": "Joga A – priekinė / užpakalinė grandinė",
+          "type": "work",
+          "slotSec": 180,
+          "tier": "T2",
+          "mode": "timed",
+          "sets": 0,
+          "reps": "",
+          "workSec": 180,
+          "restSec": 0,
+          "comment": "Cat–Cow 40 s → Downward Dog sulenktais keliais ir kulnų mynimu 45 s → Low Lunge su siekimu virš galvos po 40 s abiem pusėms → švelni Cobra su sulenktomis alkūnėmis 15 s. Jei Cobra kelia juosmens ar kojos skausmą, praleisk.",
+          "details": "Cat–Cow 40 s → Downward Dog sulenktais keliais ir kulnų mynimu 45 s → Low Lunge su siekimu virš galvos po 40 s abiem pusėms → švelni Cobra su sulenktomis alkūnėmis 15 s. Jei Cobra kelia juosmens ar kojos skausmą, praleisk.",
+          "tags": [
+            "mobility"
+          ],
+          "imageKey": "yoga_flow_a",
+          "imageReview": "Bendra flow iliustracija nėra patvirtinta kaip tikslus kiekvienos fazės / trukmės atvaizdas.",
+          "segments": [
+            {
+              "name": "Cat–Cow",
+              "sec": 40
+            },
+            {
+              "name": "Downward Dog",
+              "sec": 45
+            },
+            {
+              "name": "Low Lunge (kairė)",
+              "sec": 40
+            },
+            {
+              "name": "Low Lunge (dešinė)",
+              "sec": 40
+            },
+            {
+              "name": "Cobra",
+              "sec": 15
+            }
           ]
         },
         {
-          "title": "REST / transition",
-          "type": "rest",
-          "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
-        },
-        {
-          "title": "Reverse crunch",
+          "id": "yoga-b1",
+          "title": "Joga B1 – Thread the Needle ir Puppy",
           "type": "work",
-          "slotSec": 180,
-          "details": "2 × 10–12 slow pelvis curls, no swinging or abdominal doming."
+          "slotSec": 90,
+          "tier": "T3",
+          "mode": "timed",
+          "sets": 0,
+          "reps": "",
+          "workSec": 90,
+          "restSec": 0,
+          "comment": "Thread the Needle po 30 s kiekvienai pusei: laisva ranka slysta po atramine ranka tarp jos ir kelių, tos pusės ausis ir petys liečia kilimėlį. Puppy Pose 30 s: klubai virš kelių, rankos į priekį, krūtinė žemyn.",
+          "details": "Thread the Needle po 30 s kiekvienai pusei: laisva ranka slysta po atramine ranka tarp jos ir kelių, tos pusės ausis ir petys liečia kilimėlį. Puppy Pose 30 s: klubai virš kelių, rankos į priekį, krūtinė žemyn.",
+          "tags": [
+            "mobility",
+            "posture"
+          ],
+          "imageKey": "yoga_flow_b",
+          "imageReview": "NEATITIKIMAS: B1 schemoje nereikia Tall Kneeling Side Reach, bet bendras B paveikslas jį rodo. Senesnėje iliustracijoje Thread the Needle rankos kelias netikslus.",
+          "segments": [
+            {
+              "name": "Thread the Needle – kairė",
+              "sec": 30
+            },
+            {
+              "name": "Thread the Needle – dešinė",
+              "sec": 30
+            },
+            {
+              "name": "Puppy Pose",
+              "sec": 30
+            }
+          ]
         },
         {
-          "title": "Supported hip airplanes",
+          "id": "deep",
+          "title": "Gilus pritūpimas + siekimas virš galvos",
           "type": "work",
-          "slotSec": 180,
-          "details": "2 × 5/side, use stable support, control pelvis and standing knee."
+          "slotSec": 90,
+          "tier": "T3",
+          "mode": "reps",
+          "sets": 1,
+          "reps": "6 ciklai",
+          "workSec": 90,
+          "restSec": 0,
+          "comment": "Kulnai ant žemės (jei reikia, pakišk rankšluostį), lengvai skėsk kelius alkūnėmis, su krūtinės ląstos pasukimu kelk ranką aukštyn ir keisk puses.",
+          "details": "1 × 6 ciklai · Kulnai ant žemės (jei reikia, pakišk rankšluostį), lengvai skėsk kelius alkūnėmis, su krūtinės ląstos pasukimu kelk ranką aukštyn ir keisk puses.",
+          "tags": [
+            "mobility"
+          ],
+          "imageKey": "deep_squat_reach"
         },
         {
-          "title": "REST / transition",
-          "type": "rest",
-          "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
-        },
-        {
-          "title": "Hamstring sweeps",
+          "id": "sweep",
+          "title": "Hamstring Sweeps",
           "type": "work",
           "slotSec": 60,
-          "details": "Gentle dynamic hinge-and-sweep with soft knee, 8–10 per leg. Do not force stretch or reproduce tingling/numbness; this is mobility maintenance, not a hard hamstring set.",
-          "setup": "Step one heel slightly forward, hinge gently at hips and sweep hands along the leg, then return upright; alternate legs.",
-          "feel": "A light posterior-thigh stretch with natural breathing.",
-          "avoid": "Do not lock the knee aggressively, round low back deeply, bounce or chase nerve-like sensations."
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 1,
+          "reps": "8–10 kiekvienai kojai",
+          "workSec": 60,
+          "restSec": 0,
+          "comment": "Vienos kojos kulnas priešais, lenkis per klubą ir rankomis švelniai šluok link pėdos. Neutralus juosmuo, be aštraus / nervinio skausmo.",
+          "details": "1 × 8–10 kiekvienai kojai · Vienos kojos kulnas priešais, lenkis per klubą ir rankomis švelniai šluok link pėdos. Neutralus juosmuo, be aštraus / nervinio skausmo.",
+          "tags": [
+            "mobility",
+            "hamstrings"
+          ],
+          "imageKey": "hamstring_sweeps"
         }
-      ]
+      ],
+      "templateMinutes": 23.5
     },
     "saturday": {
-      "label": "Saturday",
-      "focus": "Biceps hypertrophy + functional legs + L-sit + light shoulder strength",
+      "label": "Šeštadienis",
+      "focus": "Rankų hipertrofija ir pečių jėga",
       "equipment": [
-        "Exercise mat",
-        "Dumbbells",
-        "Stable low step (20–25 cm)",
-        "Yoga blocks (if available)"
+        "Hanteliai",
+        "Guma",
+        "Ab Wheel",
+        "Jogos kilimėlis",
+        "Jogos blokai"
       ],
-      "later": null,
-      "totalSec": 1770,
+      "later": "",
+      "totalSec": 2025,
       "steps": [
         {
-          "title": "360° breathing + pelvic floor",
+          "id": "pf",
+          "title": "360° kvėpavimas ir dubens dugnas",
           "type": "work",
           "slotSec": 180,
-          "details": "5 slow 360° breaths, then 5 × 3-sec gentle pelvic-floor lifts, fully relaxing for 6–8 sec after each; no constant clenching.",
-          "setup": "Lie on your back with knees bent and feet flat. Keep a comfortable neutral low back; do not force it flat into the floor.",
-          "feel": "Lower ribs, belly and back expand on the inhale. Pelvic floor fully relaxes between contractions.",
-          "avoid": "No breath holding, hard bracing or continuous pelvic-floor clenching.",
-          "minuteCue": "Keep the breathing calm and make the relaxation phase as deliberate as the lift."
+          "tier": "T1",
+          "mode": "timed",
+          "sets": 0,
+          "reps": "",
+          "workSec": 180,
+          "restSec": 0,
+          "comment": "Gulint sulenktais keliais: 5 lėti kvėpavimai (4 s įkvėpk į šonus ir nugarą, 6 s iškvėpk) → 8 × 5 s švelnus dubens dugno pakėlimas (~30–40 % jėgos) ir 5 s pilnas atpalaidavimas → 5 trumpi 1 s sutraukimai → ramybė. Nesulaikyk kvėpavimo, nespausk sėdmenų, dozę derink su gydytoja.",
+          "details": "Gulint sulenktais keliais: 5 lėti kvėpavimai (4 s įkvėpk į šonus ir nugarą, 6 s iškvėpk) → 8 × 5 s švelnus dubens dugno pakėlimas (~30–40 % jėgos) ir 5 s pilnas atpalaidavimas → 5 trumpi 1 s sutraukimai → ramybė. Nesulaikyk kvėpavimo, nespausk sėdmenų, dozę derink su gydytoja.",
+          "segments": [
+            {
+              "name": "Kvėpavimas",
+              "sec": 50
+            },
+            {
+              "name": "Lėti susitraukimai su atpalaidavimu",
+              "sec": 80
+            },
+            {
+              "name": "Greiti sutraukimai ir ramybė",
+              "sec": 50
+            }
+          ],
+          "tags": [
+            "core",
+            "pelvic_floor"
+          ],
+          "imageKey": "breathing"
         },
         {
-          "title": "DB squat-to-press / thruster",
+          "id": "ab-wheel",
+          "title": "Ab Wheel klūpant",
+          "type": "work",
+          "slotSec": 150,
+          "tier": "T1",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "5–8",
+          "workSec": 35,
+          "restSec": 60,
+          "comment": "Kelk pilvą, dubenį truputį užriesk, lėtai 2 s riedėk pirmyn, 1 s sustok, 2 s grįžk. Neįlenk juosmens, nespausk dubens dugno. Jei šauna skausmas į koją, mažink amplitudę.",
+          "details": "2 × 5–8 · Kelk pilvą, dubenį truputį užriesk, lėtai 2 s riedėk pirmyn, 1 s sustok, 2 s grįžk. Neįlenk juosmens, nespausk dubens dugno. Jei šauna skausmas į koją, mažink amplitudę.",
+          "tags": [
+            "core"
+          ],
+          "imageKey": "ab_wheel"
+        },
+        {
+          "title": "POILSIS / perėjimas",
+          "type": "rest",
+          "slotSec": 30,
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 30,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
+        },
+        {
+          "id": "handstand",
+          "title": "Handstand prie sienos",
           "type": "work",
           "slotSec": 120,
-          "details": "2 × 6–8 easy reps (~RPE 6) to keep functional strength, not a max-effort leg workout. Stop with right-shoulder, pelvic-floor or lumbar symptoms.",
-          "demoImage": "https://i.ytimg.com/vi/u3wKkZjE8QM/hqdefault.jpg",
-          "demoUrl": "https://www.youtube.com/watch?v=u3wKkZjE8QM",
-          "demoSource": "CrossFit demo",
-          "progression": {
-            "sets": 2,
-            "minReps": 8,
-            "maxReps": 10
-          }
+          "tier": "T2",
+          "mode": "timed",
+          "sets": 3,
+          "reps": "20–25 s bandymai",
+          "workSec": 25,
+          "restSec": 25,
+          "comment": "Lengva praktika prie sienos, šonkauliai žemyn, kvėpuok ramiai. Peties ar riešo skausmas – sustok.",
+          "details": "3 × 20–25 s bandymai · Lengva praktika prie sienos, šonkauliai žemyn, kvėpuok ramiai. Peties ar riešo skausmas – sustok.",
+          "tags": [
+            "skill",
+            "shoulders"
+          ],
+          "imageKey": "handstand"
         },
         {
-          "title": "REST / transition",
+          "id": "shoulderpress",
+          "title": "Hantelio spaudimas pusiau klūpint",
+          "type": "work",
+          "slotSec": 405,
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 3,
+          "reps": "8–12 kiekvienai pusei",
+          "workSec": 80,
+          "restSec": 60,
+          "comment": "Pusiau klūpėk, šonkauliai žemyn, spausk hantelį iš peties virš galvos be juosmens išlinkimo. Skausmas petyje – mažink amplitudę arba sustok.",
+          "details": "3 × 8–12 kiekvienai pusei · Pusiau klūpėk, šonkauliai žemyn, spausk hantelį iš peties virš galvos be juosmens išlinkimo. Skausmas petyje – mažink amplitudę arba sustok.",
+          "tags": [
+            "shoulders"
+          ],
+          "imageKey": "half_kneeling_press"
+        },
+        {
+          "title": "POILSIS / perėjimas",
           "type": "rest",
           "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 30,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
         },
         {
-          "title": "Low Step-Ups",
-          "type": "work",
-          "slotSec": 240,
-          "details": "2 × 8 / leg on a secure ~20–25cm step; 2–3 sec descent, moderate RPE 6–7. This is light coordination/unilateral maintenance; heavy quad hypertrophy is in the gym.",
-          "setup": "Use a stable low step; begin with the left leg. Tap back foot lightly at top.",
-          "feel": "Front-leg quad and glute control.",
-          "avoid": "No unstable chair, pushing off strongly with the trailing foot, or knee pinch.",
-          "minuteCue": "Match both sides and use slow lowering.",
-          "progression": {
-            "sets": 2,
-            "minReps": 8,
-            "maxReps": 10
-          }
-        },
-        {
-          "title": "REST / transition",
-          "type": "rest",
-          "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
-        },
-        {
-          "title": "Tuck L-sit on yoga blocks",
-          "type": "work",
-          "slotSec": 180,
-          "details": "Two or three clean 10–20-sec holds on stable supports; regress to seated tuck lifts as needed.",
-          "demoImage": "https://i.ytimg.com/vi/lGps-O2k3dE/hqdefault.jpg",
-          "demoUrl": "https://www.youtube.com/watch?v=lGps-O2k3dE",
-          "demoSource": "Tuck L-sit demo"
-        },
-        {
-          "title": "Half-Kneeling 1-Arm DB Shoulder Press",
-          "type": "work",
-          "slotSec": 180,
-          "details": "2 × 8–12 / side, 1–2 min total rest, 2–3 RIR; comfortable shoulder ROM only, no right-shoulder pinching.",
-          "demoImage": "https://i.ytimg.com/vi/2WoOrh3dqss/hqdefault.jpg",
-          "demoUrl": "https://www.youtube.com/watch?v=2WoOrh3dqss",
-          "demoSource": "OPEX demo",
-          "progression": {
-            "sets": 2,
-            "minReps": 8,
-            "maxReps": 12
-          }
-        },
-        {
-          "title": "REST / transition",
-          "type": "rest",
-          "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
-        },
-        {
-          "title": "Strict Alternating / Supinating DB Curl",
+          "id": "arms3",
+          "title": "Supersetas: bicepsai + tricepsai",
           "type": "work",
           "slotSec": 450,
-          "details": "4 × 8–12 / arm, 60–75 sec rests, 1–2 RIR. Full controlled supination, no body swing; add weight after all four clean sets hit 12.",
-          "demoImage": "https://i.ytimg.com/vi/8d2we4UqOSs/hqdefault.jpg",
-          "demoUrl": "https://www.youtube.com/watch?v=8d2we4UqOSs",
-          "demoSource": "Alternating curl demo",
-          "progression": {
-            "sets": 4,
-            "minReps": 8,
-            "maxReps": 12
-          }
+          "tier": "T2",
+          "mode": "superset",
+          "sets": 3,
+          "reps": "3 ratai",
+          "workSec": 100,
+          "restSec": 45,
+          "transitionSec": 10,
+          "parts": [
+            {
+              "id": "strict",
+              "title": "Strict DB Curl su supinacija",
+              "workSec": 60,
+              "sets": 3,
+              "reps": "8–12 rankai",
+              "comment": "Stovėk lengvai pasviręs (~20°), alkūnė prie liemens ir šiek tiek už jo, keldamas pasuk delną į viršų, 3 s leisk, nesiūbuok.",
+              "tags": [
+                "biceps"
+              ],
+              "imageKey": "supinating_curl"
+            },
+            {
+              "id": "tri-lying",
+              "title": "Tricepsų tiesimas gulint",
+              "workSec": 40,
+              "sets": 3,
+              "reps": "8–15",
+              "comment": "Gulėk, hanteliai virš pečių, lenk tik alkūnes, leisk 3 s link kaktos, tada tiesk; jei skauda alkūnes, mažink svorį.",
+              "tags": [
+                "triceps"
+              ],
+              "imageKey": null
+            }
+          ],
+          "comment": "3 ratai: A pratimas → 10 s perėjimas → B pratimas → 45 s poilsis.",
+          "details": "3 ratai · A → 10 s → B → 45 s poilsis."
         },
         {
-          "title": "DB Hammer Curl",
+          "id": "hammer",
+          "title": "Hammer Curl su hanteliais",
           "type": "work",
-          "slotSec": 180,
-          "details": "2 × 10–15 / arm, 60–75 sec rest, 1–2 RIR. Elbows quiet, no swinging.",
-          "progression": {
-            "sets": 2,
-            "minReps": 10,
-            "maxReps": 15
-          }
+          "slotSec": 270,
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 3,
+          "reps": "10–15 kiekvienai rankai",
+          "workSec": 50,
+          "restSec": 60,
+          "comment": "Delnai vienas į kitą, alkūnės prie šonų, 3 s leisk, liemens nesiūbuok.",
+          "details": "3 × 10–15 kiekvienai rankai · Delnai vienas į kitą, alkūnės prie šonų, 3 s leisk, liemens nesiūbuok.",
+          "tags": [
+            "biceps"
+          ],
+          "imageKey": "hammer_curl"
         },
         {
-          "title": "REST / transition",
-          "type": "rest",
-          "slotSec": 30,
-          "details": "Switch equipment and breathe normally."
-        },
-        {
-          "title": "DB Halo + Shoulder Mobility",
+          "id": "lsit",
+          "title": "Tuck L-Sit ant jogos blokų",
           "type": "work",
-          "slotSec": 120,
-          "details": "1–2 gentle controlled rounds, keep DB light. Omit loaded halo if right shoulder pinches.",
-          "demoImage": "https://i.ytimg.com/vi/UNkaHC8g8a4/hqdefault.jpg",
-          "demoUrl": "https://www.youtube.com/watch?v=UNkaHC8g8a4",
-          "demoSource": "Dumbbell halo demo"
+          "slotSec": 150,
+          "tier": "T2",
+          "mode": "timed",
+          "sets": 3,
+          "reps": "10–20 s",
+          "workSec": 20,
+          "restSec": 45,
+          "comment": "Rankos ant stabilių blokų, kelk dubenį ir pėdas, keliai prie krūtinės; progresuok ilgindamas laikymą ir tiesdamas vieną koją.",
+          "details": "3 × 10–20 s · Rankos ant stabilių blokų, kelk dubenį ir pėdas, keliai prie krūtinės; progresuok ilgindamas laikymą ir tiesdamas vieną koją.",
+          "tags": [
+            "core",
+            "hip_flexion"
+          ],
+          "imageKey": "tuck_lsit"
+        },
+        {
+          "id": "split-home",
+          "title": "Split Squat laikantis atramos namuose",
+          "type": "work",
+          "slotSec": 240,
+          "tier": "T3",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "8–12 kiekvienai kojai",
+          "workSec": 100,
+          "restSec": 60,
+          "comment": "Viena ranka laikykis tvirtos atramos, trumpas žingsnis, priekinis kelis juda pirmyn, 3 s leiskis ir 1 s išlaikyk apačioje. Jei skauda dešinį kelį – mažink amplitudę.",
+          "details": "2 × 8–12 kiekvienai kojai · Viena ranka laikykis tvirtos atramos, trumpas žingsnis, priekinis kelis juda pirmyn, 3 s leiskis ir 1 s išlaikyk apačioje. Jei skauda dešinį kelį – mažink amplitudę.",
+          "tags": [
+            "quads"
+          ],
+          "imageKey": "split_squat_v2"
         }
-      ]
+      ],
+      "templateMinutes": 33.75
     },
     "sunday": {
-      "label": "Sunday",
-      "focus": "Gentle active yoga + hip/adductor mobility + hamstring sweeps + optional swim",
+      "label": "Sekmadienis",
+      "focus": "Atsistatymas ir plaukimas",
       "equipment": [
-        "Exercise mat",
-        "Stable support (optional)"
+        "Hanteliai",
+        "Guma",
+        "Ab Wheel",
+        "Jogos kilimėlis",
+        "Jogos blokai"
       ],
-      "later": "Optional swim 30–60 min; otherwise easy walk 25–40 min. No strenuous workout required.",
-      "totalSec": 840,
+      "later": "",
+      "totalSec": 1140,
       "steps": [
         {
-          "title": "Calm 360° breathing",
+          "id": "pf",
+          "title": "Ramus dubens dugno ir kvėpavimo blokas",
           "type": "work",
           "slotSec": 180,
-          "details": "Easy relaxed breathing. Full pelvic-floor relaxation; no strenuous Kegels.",
-          "setup": "On your back, knees bent, feet flat. Support your head if that is more comfortable.",
-          "feel": "Expansion around lower ribs, belly and back; calm breathing and pelvic-floor relaxation.",
-          "avoid": "Do not flatten the low back, suck the belly in, brace hard or hold your breath.",
-          "minuteCue": "Check: ribs + belly + back are all moving, not only the upper chest."
+          "tier": "T1",
+          "mode": "timed",
+          "sets": 0,
+          "reps": "",
+          "workSec": 180,
+          "restSec": 0,
+          "comment": "3 min ramiai kvėpuok, akcentuok visišką dubens dugno atpalaidavimą; susitraukimai iki 30 % jėgos, derink su gydytoja.",
+          "details": "Gulint sulenktais keliais: 5 lėti kvėpavimai (4 s įkvėpk į šonus ir nugarą, 6 s iškvėpk) → 8 × 5 s švelnus dubens dugno pakėlimas (~30–40 % jėgos) ir 5 s pilnas atpalaidavimas → 5 trumpi 1 s sutraukimai → ramybė. Nesulaikyk kvėpavimo, nespausk sėdmenų, dozę derink su gydytoja.",
+          "segments": [
+            {
+              "name": "Kvėpavimas",
+              "sec": 50
+            },
+            {
+              "name": "Lėti susitraukimai su atpalaidavimu",
+              "sec": 80
+            },
+            {
+              "name": "Greiti sutraukimai ir ramybė",
+              "sec": 50
+            }
+          ],
+          "tags": [
+            "core",
+            "pelvic_floor"
+          ],
+          "imageKey": "breathing"
         },
         {
-          "title": "Yoga Flow A — front/back chain",
-          "type": "work",
-          "slotSec": 120,
-          "details": "2-min recovery yoga: Cat–Cow → bent-knee Downward Dog with gentle calf pedals → low lunge/reach each side → comfortable Cobra; breathing easy.",
-          "minuteCue": "Alternate lead leg, keep the lunge active and overhead reach pain-free.",
-          "setup": "Use the whole mat. In Low Lunge the rear knee can stay down; lift both arms overhead and grow tall through the torso.",
-          "feel": "Shoulders, spine, front of hips, calves and posterior chain working together.",
-          "avoid": "Do not force Upward Dog if Cobra feels better. Avoid painful end ranges or breath holding."
-        },
-        {
-          "title": "Cossack squat / adductor mobility",
+          "id": "yoga-a",
+          "title": "Joga A – priekinė / užpakalinė grandinė",
           "type": "work",
           "slotSec": 180,
-          "details": "Two rounds of 5–6 controlled reps per side, comfortable range.",
-          "minuteCue": "Change the side you are emphasizing."
+          "tier": "T2",
+          "mode": "timed",
+          "sets": 0,
+          "reps": "",
+          "workSec": 180,
+          "restSec": 0,
+          "comment": "Cat–Cow 40 s → Downward Dog sulenktais keliais ir kulnų mynimu 45 s → Low Lunge su siekimu virš galvos po 40 s abiem pusėms → švelni Cobra su sulenktomis alkūnėmis 15 s. Jei Cobra kelia juosmens ar kojos skausmą, praleisk.",
+          "details": "Cat–Cow 40 s → Downward Dog sulenktais keliais ir kulnų mynimu 45 s → Low Lunge su siekimu virš galvos po 40 s abiem pusėms → švelni Cobra su sulenktomis alkūnėmis 15 s. Jei Cobra kelia juosmens ar kojos skausmą, praleisk.",
+          "tags": [
+            "mobility"
+          ],
+          "imageKey": "yoga_flow_a",
+          "imageReview": "Bendra flow iliustracija nėra patvirtinta kaip tikslus kiekvienos fazės / trukmės atvaizdas.",
+          "segments": [
+            {
+              "name": "Cat–Cow",
+              "sec": 40
+            },
+            {
+              "name": "Downward Dog",
+              "sec": 45
+            },
+            {
+              "name": "Low Lunge (kairė)",
+              "sec": 40
+            },
+            {
+              "name": "Low Lunge (dešinė)",
+              "sec": 40
+            },
+            {
+              "name": "Cobra",
+              "sec": 15
+            }
+          ]
         },
         {
-          "title": "Open book",
+          "id": "sll",
+          "title": "Tiesios kojos kėlimas sėdint per kliūtį",
           "type": "work",
-          "slotSec": 120,
-          "details": "6 smooth upper-back rotations/side.",
-          "minuteCue": "Change side."
+          "slotSec": 180,
+          "tier": "T1",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "4–6 kiekvienai kojai",
+          "workSec": 60,
+          "restSec": 45,
+          "comment": "Sėdėk ant grindų, dubuo gali būti ant sulankstyto rankšluosčio, keliai tiesūs, rankos prie klubų. Iškvėpk, kelk vieną tiesią koją virš žemos kliūties, 2–4 s laikyk ir lėtai leisk. Progresuok pakartojimus → laikymą → aukštį → svorį.",
+          "details": "2 × 4–6 kiekvienai kojai · Sėdėk ant grindų, dubuo gali būti ant sulankstyto rankšluosčio, keliai tiesūs, rankos prie klubų. Iškvėpk, kelk vieną tiesią koją virš žemos kliūties, 2–4 s laikyk ir lėtai leisk. Progresuok pakartojimus → laikymą → aukštį → svorį.",
+          "tags": [
+            "hip_flexion"
+          ],
+          "imageKey": "seated_straight_leg_lift"
         },
         {
-          "title": "Ankle rocks",
+          "id": "copenhagen",
+          "title": "Copenhagen atrama keliu",
           "type": "work",
-          "slotSec": 120,
-          "details": "8–10/side, heel down; easy movement.",
-          "setup": "Start with toes a few centimetres from a wall; adjust distance so the heel stays down.",
-          "feel": "Movement/stretch around the ankle and calf while the heel stays planted.",
-          "avoid": "Do not lift the heel or let the knee collapse inward.",
-          "minuteCue": "Change ankle."
+          "slotSec": 180,
+          "tier": "T1",
+          "mode": "timed",
+          "sets": 2,
+          "reps": "10–20 s kiekvienai pusei",
+          "workSec": 40,
+          "restSec": 45,
+          "comment": "Šoninė atrama ant dilbio; viršutinės kojos kelias ant tvirto sofos krašto, apatinė koja žemiau. Kelk dubenį tiesia linija. Sustok, jei skauda kirkšnį.",
+          "details": "2 × 10–20 s kiekvienai pusei · Šoninė atrama ant dilbio; viršutinės kojos kelias ant tvirto sofos krašto, apatinė koja žemiau. Kelk dubenį tiesia linija. Sustok, jei skauda kirkšnį.",
+          "tags": [
+            "adductors",
+            "hips",
+            "lateral_core"
+          ],
+          "imageKey": "copenhagen_short"
         },
         {
-          "title": "Hamstring sweeps",
+          "id": "side-static",
+          "title": "Šoninė atrama statinė",
           "type": "work",
-          "slotSec": 120,
-          "details": "Gentle dynamic hinge-and-sweep with soft knee, 8–10 per leg. Do not force stretch or reproduce tingling/numbness; this is mobility maintenance, not a hard hamstring set.",
-          "setup": "Step one heel slightly forward, hinge gently at hips and sweep hands along the leg, then return upright; alternate legs.",
-          "feel": "A light posterior-thigh stretch with natural breathing.",
-          "avoid": "Do not lock the knee aggressively, round low back deeply, bounce or chase nerve-like sensations."
+          "slotSec": 180,
+          "tier": "T1",
+          "mode": "timed",
+          "sets": 2,
+          "reps": "20–30 s kiekvienai pusei",
+          "workSec": 60,
+          "restSec": 30,
+          "comment": "Remkis dilbiu, kelio atrama arba pilna padėtis, dubuo tiesus ir stabilus, kvėpuok.",
+          "details": "2 × 20–30 s kiekvienai pusei · Remkis dilbiu, kelio atrama arba pilna padėtis, dubuo tiesus ir stabilus, kvėpuok.",
+          "tags": [
+            "hips",
+            "lateral_core"
+          ],
+          "imageKey": "sideplank_leg_raise"
+        },
+        {
+          "id": "open",
+          "title": "Open Book – krūtinės rotacija",
+          "type": "work",
+          "slotSec": 90,
+          "tier": "T3",
+          "mode": "reps",
+          "sets": 1,
+          "reps": "4–5 kiekvienai pusei",
+          "workSec": 90,
+          "restSec": 0,
+          "comment": "Gulėdamas ant šono atverk viršutinę ranką priešinga kryptimi, keliai ir klubai 90°, žvilgsnis seka ranką.",
+          "details": "1 × 4–5 kiekvienai pusei · Gulėdamas ant šono atverk viršutinę ranką priešinga kryptimi, keliai ir klubai 90°, žvilgsnis seka ranką.",
+          "tags": [
+            "mobility",
+            "posture"
+          ],
+          "imageKey": "open_book"
+        },
+        {
+          "id": "ankle",
+          "title": "Ankle Rocks",
+          "type": "work",
+          "slotSec": 90,
+          "tier": "T3",
+          "mode": "reps",
+          "sets": 1,
+          "reps": "8–10 kiekvienai pusei",
+          "workSec": 90,
+          "restSec": 0,
+          "comment": "Prie sienos kelis juda į priekį virš pėdos, kulnas lieka ant grindų.",
+          "details": "1 × 8–10 kiekvienai pusei · Prie sienos kelis juda į priekį virš pėdos, kulnas lieka ant grindų.",
+          "tags": [
+            "mobility"
+          ],
+          "imageKey": "ankle_rocks"
+        },
+        {
+          "id": "sweep",
+          "title": "Hamstring Sweeps",
+          "type": "work",
+          "slotSec": 60,
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 1,
+          "reps": "8–10 kiekvienai kojai",
+          "workSec": 60,
+          "restSec": 0,
+          "comment": "Vienos kojos kulnas priešais, lenkis per klubą ir rankomis švelniai šluok link pėdos. Neutralus juosmuo, be aštraus / nervinio skausmo.",
+          "details": "1 × 8–10 kiekvienai kojai · Vienos kojos kulnas priešais, lenkis per klubą ir rankomis švelniai šluok link pėdos. Neutralus juosmuo, be aštraus / nervinio skausmo.",
+          "tags": [
+            "mobility",
+            "hamstrings"
+          ],
+          "imageKey": "hamstring_sweeps"
         }
-      ]
+      ],
+      "templateMinutes": 19
     }
   }
 }

@@ -149,7 +149,7 @@ function adaptWithGymCalendar(base,dayKey,date){
   const clean={...base};
   clean.focus=String(base.focus||"").replace(/\s*\(gym[^)]*\)/ig,"").trim();
   clean.gymPlan=gym ? gym.template.gymPlan : null;
-  clean.later=gym ? (gym.log.status==="done" ? "✓ Gym completed: " : "🏋 Gym planned: ")+gym.template.label : "";
+  clean.later=gym ? (gym.log.status==="done" ? "✓ Sporto salė atlikta: " : "🏋 Sporto salė suplanuota: ")+gym.template.label : "";
   return clean;
 }
 function adaptIsDemanding(step){
@@ -178,7 +178,7 @@ function adaptRecoveryDay(base,recovery){
     return {...choice,type:"work",slotSec:step.slotSec,adaptive:true,recovery:true};
   });
   const equipment=[...new Set([...(base.equipment||[]),...newSteps.flatMap(s=>s.equipment||[])])];
-  return {day:{...base,equipment,steps:newSteps,focus:(recovery.kind==="today"?"Gym-day lighter morning · ":"Post-gym recovery · ")+base.focus},added,removed};
+  return {day:{...base,equipment,steps:newSteps,focus:(recovery.kind==="today"?"Lengvesnis rytas dėl salės · ":"Atsistatymas po salės · ")+base.focus},added,removed};
 }
 function adaptRollingCoverage(){
   const today=localDateKey(),start=adaptDateKeyForOffset(-13);
@@ -244,14 +244,14 @@ function adaptRenderGymToday(){
   done.classList.toggle("hidden",!isToday || !entry || entry.log.status==="done");
   const recent=adaptGymRecovery(localDateKey());
   if(!isToday){
-    note.textContent="Select today's tab to change your gym attendance.";
+    note.textContent="Norėdamas keisti sporto salę pasirink šios dienos kortelę.";
     details.textContent="";
   }else if(entry){
-    note.textContent=entry.log.status==="done" ? "Gym confirmed. Its workload counts toward your rolling balance." : "Gym scheduled today. Morning workout and tomorrow's recovery will adapt. Confirm after training.";
-    details.textContent=entry.template.label+" · "+(entry.log.status==="done"?"Completed":"Planned");
+    note.textContent=entry.log.status==="done" ? "Sporto salės treniruotė patvirtinta." : "Sporto salės treniruotė suplanuota vakarui. Po jos pažymėk atlikimą.";
+    details.textContent=entry.template.label+" · "+(entry.log.status==="done"?"Atlikta":"Suplanuota");
   }else{
-    note.textContent="Monday and Thursday are suggestions only. Mark any day you actually plan to go.";
-    details.textContent=recent?.kind==="yesterday" ? "Recovery today after "+recent.label+"." : "Suggested next session: "+adaptGymTemplate(suggested).label;
+    note.textContent="Pirmadienis ir ketvirtadienis – tik siūlomos sporto salės dienos.";
+    details.textContent=recent?.kind==="yesterday" ? "Recovery today after "+recent.label+"." : "Siūloma kita treniruotė: "+adaptGymTemplate(suggested).label;
   }
 }
 
@@ -303,9 +303,9 @@ function adaptCalculateDebt(){
   return adaptRollingCoverage().debt;
 }
 function adaptBalanceLabel(value){
-  if(value>=1.5) return ["Missing work","missing"];
-  if(value>=.45) return ["Needs attention","attention"];
-  return ["On plan","ok"];
+  if(value>=1.5) return ["Trūksta","missing"];
+  if(value>=.45) return ["Dėmesio","attention"];
+  return ["Pagal planą","ok"];
 }
 function adaptRenderWeeklyBalance(){
   const wrap=document.getElementById("weeklyBalanceList");
@@ -313,13 +313,13 @@ function adaptRenderWeeklyBalance(){
   const balance=adaptRollingCoverage();
   const text=document.getElementById("balanceExplanation");
   if(text) text.textContent=balance.hasHistory ?
-    "Rolling 14-day view · "+balance.completedDays+" training days logged · only confirmed work counts" :
-    "No confirmed training logged yet. Finish a morning workout or confirm a gym visit to start tracking.";
+    "14 dienų tendencija · patvirtintų dienų: "+balance.completedDays :
+    "Patvirtintų treniruočių dar nėra. Užbaik rytinį seansą arba patvirtink salę.";
   wrap.innerHTML=ADAPT_BALANCE_TAGS.map(tag=>{
     const value=balance.credit[tag]||0, goal=balance.targets[tag]||0;
-    const state=balance.hasHistory ? adaptBalanceLabel(Math.max(0,goal-value)) : ["Waiting for logs","ok"];
+    const state=balance.hasHistory ? adaptBalanceLabel(Math.max(0,goal-value)) : ["Laukiama įrašų","ok"];
     const name=tag.split("_").map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(" ");
-    const amount=balance.hasHistory ? Math.round(value*10)/10+" / "+goal+" days" : "—";
+    const amount=balance.hasHistory ? Math.round(value*10)/10+" / "+goal+" d." : "—";
     return '<div class="balance-row"><strong>'+name+'</strong><span class="balance-count">'+amount+'</span><span class="balance-state '+state[1]+'">'+state[0]+'</span></div>';
   }).join("");
 }
@@ -401,7 +401,11 @@ function adaptNormalizeDay(day){
   for(const item of day.steps){
     if(!item || !Number.isFinite(Number(item.slotSec)) || Number(item.slotSec)<=0) continue;
     const step={...item};
-    if(step.type==="rest" && (!normalized.length || normalized[normalized.length-1].type==="rest")) continue;
+    if(step.type==="rest" && !normalized.length) continue;
+    if(step.type==="rest" && normalized[normalized.length-1]?.type==="rest"){
+      normalized[normalized.length-1].slotSec+=Number(step.slotSec||0);
+      continue;
+    }
     normalized.push(step);
   }
   while(normalized.length && normalized[normalized.length-1].type==="rest") normalized.pop();
@@ -706,8 +710,8 @@ function adaptMaybeShowGymPrompt(){
   if(!pending){modal.classList.add("hidden");return;}
   modal.dataset.date=pending.date;
   modal.dataset.day=pending.dayKey;
-  document.getElementById("gymPromptTitle").textContent="Did you go to the gym?";
-  document.getElementById("gymPromptText").textContent=pending.date+" · "+pending.plan.label+". Confirm actual attendance so the next workouts recover properly.";
+  document.getElementById("gymPromptTitle").textContent="Ar buvai sporto salėje?";
+  document.getElementById("gymPromptText").textContent=pending.date+" · "+pending.plan.label+". Patvirtink, ar tikrai sportavai – tai svarbu atsistatymo planui.";
   modal.classList.remove("hidden");
 }
 function adaptSaveGymAnswer(went){
@@ -775,9 +779,9 @@ function adaptRenderSessionReview(){
     return '<div class="review-row" data-review="'+ri+'">'+
       '<div class="review-copy"><strong>'+r.title+'</strong><span class="tiny muted">'+fmt(r.actualSec)+' / '+fmt(r.plannedSec)+'</span></div>'+
       '<div class="review-status">'+
-        '<button class="review-choice '+(r.status==="full"?"active":"")+'" data-status="full">✓ Full</button>'+
-        '<button class="review-choice '+(r.status==="partial"?"active":"")+'" data-status="partial">◐ Partial</button>'+
-        '<button class="review-choice '+(r.status==="skipped"?"active":"")+'" data-status="skipped">✕ Skip</button>'+
+        '<button class="review-choice '+(r.status==="full"?"active":"")+'" data-status="full">✓ Pilnai</button>'+
+        '<button class="review-choice '+(r.status==="partial"?"active":"")+'" data-status="partial">◐ Iš dalies</button>'+
+        '<button class="review-choice '+(r.status==="skipped"?"active":"")+'" data-status="skipped">✕ Praleista</button>'+
       '</div></div>';
   }).join("");
   wrap.querySelectorAll(".review-choice").forEach(btn=>{
@@ -849,7 +853,7 @@ startSession = async function(){
   await requestFullscreen();
   await requestWakeLock();
   running=true;
-  $("#pauseBtn").textContent="Pause";
+  $("#pauseBtn").textContent="Pauzė";
   renderStep();
   clearInterval(timerId);
   timerId=setInterval(tick,1000);
@@ -948,3 +952,6 @@ adaptBindUI();
   }
   setTimeout(adaptBoot,120);
 })();
+
+// v25: explicit step.tags, step.tier, workSec/restSec and superset parts are
+// handled by v25-runtime.js. Keep this file for legacy logs and PWA compatibility.

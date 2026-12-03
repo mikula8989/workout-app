@@ -81,6 +81,7 @@ const EXERCISE_IMAGE_FILES = Object.freeze({
 function exerciseImageForStep(step){
   if(!step || step.type==="rest") return null;
   if(typeof step.image==="string" && step.image.trim()) return step.image;
+  if(typeof step.imageKey==="string" && step.imageKey.trim()) return "./assets/exercises/"+step.imageKey+".webp";
   const slug=EXERCISE_IMAGE_FILES[String(step.title || "").trim().toLowerCase()];
   return slug ? "./assets/exercises/"+slug+".webp" : null;
 }
@@ -88,7 +89,7 @@ function openExerciseImage(src, title){
   const modal=document.getElementById("exerciseImageModal");
   if(!modal || !src) return;
   document.getElementById("exerciseLargeImg").src=src;
-  document.getElementById("exerciseLargeImg").alt=title+" exercise illustrated";
+  document.getElementById("exerciseLargeImg").alt=title+" – pratimo iliustracija";
   document.getElementById("exerciseLargeTitle").textContent=title;
   modal.classList.remove("hidden");
   document.body.classList.add("exercise-modal-open");
@@ -174,7 +175,7 @@ function renderGymPlan(day){
   }
   card.classList.remove("hidden");
   title.textContent=plan.title+" · "+fmt(plan.totalSec || plan.steps.reduce((a,s)=>a+(s.slotSec||0),0));
-  list.innerHTML=plan.steps.map(s=>'<li><strong>'+s.title+'</strong> <span class="muted">· '+fmt(s.slotSec||0)+'</span><br><span class="muted tiny">'+(s.details||"")+'</span></li>').join("");
+  list.innerHTML=plan.steps.map(s=>'<li><strong>'+s.title+'</strong> <span class="muted">· '+fmt(s.slotSec||0)+' · '+(s.tier||"T2")+'</span><br><span class="muted tiny">'+(s.comment||s.details||"")+'</span>'+((s.parts||[]).length?'<div class="tiny muted">'+s.parts.map(x=>'<strong>'+x.title+'</strong> ('+x.reps+') · darbas '+x.workSec+' s · '+(x.comment||'')).join('<div class="v25-part-sep"></div>')+'</div>':"")+'</li>').join("");
   plan.steps.forEach((step,index)=>{
     const imgSrc=exerciseImageForStep(step);
     if(!imgSrc) return;
@@ -183,13 +184,13 @@ function renderGymPlan(day){
     const button=document.createElement("button");
     button.className="gym-exercise-preview";
     button.type="button";
-    button.setAttribute("aria-label","Show "+step.title+" exercise illustration");
+    button.setAttribute("aria-label","Rodyti pratimo iliustraciją: "+step.title);
     const img=document.createElement("img");
     img.src=imgSrc;
     img.alt="";
     img.loading="lazy";
     const label=document.createElement("span");
-    label.textContent="View movement ↗";
+    label.textContent="Rodyti judesį";
     button.append(img,label);
     button.onclick=()=>openExerciseImage(imgSrc,step.title);
     li.appendChild(button);
@@ -201,7 +202,7 @@ function renderDayTabs(){
   WEEK.forEach((d,i)=>{
     const b = document.createElement("button");
     b.className = "day-tab" + (d === currentDayKey ? " active" : "");
-    b.textContent = ABBR[i];
+    b.textContent = ["Pr","An","Tr","Kt","Pn","Št","Sk"][i];
     b.title = PROGRAM.days[d].label;
     b.onclick = ()=>{ currentDayKey=d; renderHome(); };
     wrap.appendChild(b);
@@ -262,6 +263,8 @@ function repScheme(step){
       max:Number(step.progression.maxReps)
     };
   }
+  if(step?.mode==="timed" || step?.mode==="superset") return null;
+  if(Number(step?.sets)>0 && typeof step.reps==="string"){const m=step.reps.match(/(\d+)\s*[–-]\s*(\d+)/);if(m)return {sets:Number(step.sets),min:Number(m[1]),max:Number(m[2])};}
   const text = step?.details || "";
   const m = text.match(/(\d+)\s*[×x]\s*(\d+)\s*[–-]\s*(\d+)/i);
   if(!m) return null;
@@ -276,9 +279,9 @@ function progressionState(step){
   const key = exerciseKey(currentDayKey, step.title);
   const dKey = draftKey(currentDayKey, step.title);
   const drafts = readJson(PROGRESS_DRAFT_KEY, {});
-  const previous = sessionHistorySnapshot[key] || null;
+  const previous = sessionHistorySnapshot[key] || (step.legacyTitle ? sessionHistorySnapshot[exerciseKey(currentDayKey,step.legacyTitle)] : null) || null;
   const draft = drafts[dKey] || {
-    weight: previous?.weight ?? "",
+    weight: previous?.weight ?? "", rir:previous?.rir??"", pain:previous?.pain??"",
     reps: Array(scheme.sets).fill("")
   };
   while(draft.reps.length < scheme.sets) draft.reps.push("");
@@ -301,15 +304,16 @@ function progressionMessage(state){
   const todayTotal = reps.reduce((a,b)=>a+b,0);
 
   if(allTop){
-    return {text:`✓ ${state.scheme.max} reps reached on every set. Next session: increase the weight by the smallest practical step.`, ready:true};
+    const priorTop=state.previous?.reps?.length===state.scheme.sets && state.previous.reps.every(x=>Number(x)>=state.scheme.max);
+    return {text:priorTop ? "✓ Viršutinė riba pasiekta du kartus. Kitą kartą padidink svorį mažiausiu žingsniu." : "✓ Viršutinė riba pasiekta. Dar vieną kartą pakartok su tuo pačiu svoriu.", ready:priorTop};
   }
   if(previousReps.length === state.scheme.sets){
     if(complete && todayTotal > prevTotal){
-      return {text:`Progress: ${todayTotal} total reps vs ${prevTotal} last time. Keep this weight until every set reaches ${state.scheme.max}.`, ready:false};
+      return {text:`Progresas: ${todayTotal} kartų; anksčiau ${prevTotal}. Svorį išlaikyk iki ${state.scheme.max} visose serijose.`, ready:false};
     }
-    return {text:`Goal: beat ${prevTotal} total clean reps at the same weight, even if it is only +1 rep across the whole exercise.`, ready:false};
+    return {text:`Tikslas: viršyti ${prevTotal} tvarkingus pakartojimus su tuo pačiu svoriu.`, ready:false};
   }
-  return {text:`First tracked session: record every set. Stay around 1–2 RIR and build toward ${state.scheme.max} reps on every set.`, ready:false};
+  return {text:`Fiksuok kiekvieną seriją ir siek ${state.scheme.max} pakartojimų, išlaikydamas nurodytą RIR.`, ready:false};
 }
 
 function renderProgression(step){
@@ -321,21 +325,21 @@ function renderProgression(step){
   }
 
   box.classList.remove("hidden");
-  $("#progressionTarget").textContent = `${state.scheme.sets} sets · target ${state.scheme.min}–${state.scheme.max} reps`;
+  $("#progressionTarget").textContent = `${state.scheme.sets} serijos · ${state.scheme.min}–${state.scheme.max} kartai`;
   $("#progressWeight").value = state.draft.weight ?? "";
 
   if(state.previous?.reps?.length){
     const w = state.previous.weight ? `${state.previous.weight} kg · ` : "";
     const total = state.previous.reps.map(Number).reduce((a,b)=>a+(Number.isFinite(b)?b:0),0);
-    $("#previousPerformance").innerHTML = `<strong>Previous:</strong> ${w}${state.previous.reps.join(" / ")} <span class="muted">(${total} total)</span>`;
+    $("#previousPerformance").innerHTML = `<strong>Anksčiau:</strong> ${w}${state.previous.reps.join(" / ")} <span class="muted">(${total} iš viso; RIR ${state.previous.rir??"–"}, skausmas ${state.previous.pain??"–"}/10)</span>`;
   }else{
-    $("#previousPerformance").innerHTML = `<strong>Previous:</strong> no tracked session yet`;
+    $("#previousPerformance").innerHTML = `<strong>Anksčiau:</strong> įrašų dar nėra`;
   }
 
   $("#setInputs").style.gridTemplateColumns = `repeat(${Math.min(state.scheme.sets,4)}, minmax(0,1fr))`;
   $("#setInputs").innerHTML = state.draft.reps.map((value,i)=>`
     <label class="set-entry">
-      <span>SET ${i+1}</span>
+      <span>SERIJA ${i+1}</span>
       <input class="set-rep-input" data-set="${i}" type="number" inputmode="numeric" min="0" max="50" step="1" placeholder="–" value="${value}">
     </label>`).join("");
 
@@ -358,6 +362,7 @@ function renderProgression(step){
       refreshGoal();
     };
   });
+  for(const [id,key] of [["progressRir","rir"],["progressPain","pain"]]){const field=document.getElementById(id);if(field){field.value=state.draft[key]??"";field.oninput=e=>{state.draft[key]=e.target.value;saveProgressDraft(state);};}}
   refreshGoal();
 }
 
@@ -419,7 +424,7 @@ async function requestWakeLock(){
   if(document.visibilityState!=="visible" || sessionView.classList.contains("hidden")) return;
   if(wakeLock && !wakeLock.released) return;
   if(!("wakeLock" in navigator)){
-    status.textContent="Screen-awake support depends on your browser";
+    status.textContent="Ekrano neužmigdymo funkcija priklauso nuo naršyklės";
     return;
   }
   try{
@@ -429,7 +434,7 @@ async function requestWakeLock(){
       return;
     }
     wakeLock=sentinel;
-    status.textContent="Screen kept awake while Workout is open";
+    status.textContent="Ekranas neužmigs, kol treniruotė atidaryta";
     sentinel.addEventListener("release",()=>{
       if(wakeLock===sentinel) wakeLock=null;
       // Backgrounding to Messenger is normal, not a workout error.
@@ -459,7 +464,7 @@ async function startSession(){
   await requestFullscreen();
   await requestWakeLock();
   running=true;
-  $("#pauseBtn").textContent="Pause";
+  $("#pauseBtn").textContent="Pauzė";
   renderStep();
   clearInterval(timerId);
   timerId=setInterval(tick,1000);
@@ -533,11 +538,11 @@ function renderPoseGuide(step){
     const button=document.createElement("button");
     button.type="button";
     button.className="exercise-image-open";
-    button.setAttribute("aria-label","Enlarge illustration for "+step.title);
+    button.setAttribute("aria-label","Padidinti iliustraciją: "+step.title);
     const img=document.createElement("img");
     img.className="exercise-demo-img";
     img.src=localImage;
-    img.alt=step.title+": side-by-side exercise positions";
+    img.alt=step.title+": pratimo iliustracija";
     img.loading="eager";
     img.decoding="async";
     img.onerror=()=>box.classList.add("hidden");
@@ -545,7 +550,7 @@ function renderPoseGuide(step){
     button.onclick=()=>openExerciseImage(localImage,step.title);
     art.appendChild(button);
     document.getElementById("poseGuideName").textContent=step.title;
-    document.getElementById("poseGuideSide").textContent="Tap to enlarge";
+    document.getElementById("poseGuideSide").textContent="Spustelėk padidinti";
     box.classList.remove("hidden");
     return;
   }
@@ -603,17 +608,17 @@ function renderTimers(){
 }
 function renderStep(){
   const s=steps[stepIndex];
-  $("#phaseType").textContent = s.type==="rest" ? "REST / TRANSITION" : "WORK";
+  $("#phaseType").textContent = s.type==="rest" ? "POILSIS / perėjimas" : "PRATIMAS";
   $("#stepTitle").textContent=s.title;
-  $("#stepDetails").textContent=s.details || "";
+  $("#stepDetails").textContent=s.comment || s.details || "";
   $("#phaseCard").className="phase-card " + (s.type==="rest" ? "rest" : "work");
-  $("#nextTitle").textContent=steps[stepIndex+1]?.title || "Session complete";
+  $("#nextTitle").textContent=steps[stepIndex+1]?.title || "Treniruotė baigta";
 
   const rows = [
     ["setupRow","stepSetup",s.setup],
     ["feelRow","stepFeel",s.feel],
     ["avoidRow","stepAvoid",s.avoid],
-    ["minuteRow","stepMinuteCue",s.minuteCue || (s.type==="work" && s.slotSec>=120 ? "60-second time marker: continue, switch side or start the next set as planned." : null)]
+    ["minuteRow","stepMinuteCue",s.minuteCue || (s.type==="work" && s.slotSec>=120 ? "Minutės signalas: tęsk pratimą pagal aprašymą." : null)]
   ];
   let any = false;
   rows.forEach(([rowId,textId,value])=>{
@@ -634,7 +639,7 @@ function renderStep(){
 function togglePause(){
   wakeLockAutoPaused=false;
   running=!running;
-  $("#pauseBtn").textContent=running ? "Pause" : "Resume";
+  $("#pauseBtn").textContent=running ? "Pauzė" : "Tęsti";
 }
 async function finishSession(){
   commitCompletedProgressForDay();
@@ -657,7 +662,7 @@ document.addEventListener("visibilitychange", async ()=>{
     if(running){
       running=false;
       wakeLockAutoPaused=true;
-      $("#pauseBtn").textContent="Resume";
+      $("#pauseBtn").textContent="Tęsti";
     }
     if(typeof adaptAutosaveSessionProgress==="function") adaptAutosaveSessionProgress();
     return;
@@ -666,7 +671,7 @@ document.addEventListener("visibilitychange", async ()=>{
   if(wakeLockAutoPaused && !sessionView.classList.contains("hidden")){
     wakeLockAutoPaused=false;
     running=true;
-    $("#pauseBtn").textContent="Pause";
+    $("#pauseBtn").textContent="Pauzė";
   }
 });
 window.addEventListener("beforeinstallprompt",(e)=>{
@@ -1097,7 +1102,7 @@ async function startSession(){
   await requestFullscreen();
   await requestWakeLock();
   running=true;
-  $("#pauseBtn").textContent="Pause";
+  $("#pauseBtn").textContent="Pauzė";
   renderStep();
   clearInterval(timerId);
   timerId=setInterval(tick,1000);
@@ -1184,7 +1189,7 @@ $("#exitBtn").onclick=()=>finishSession(true,false);
 $("#doneBtn").onclick=saveSessionReview;
 $("#soundBtn").onclick=()=>{
   soundEnabled=!soundEnabled;
-  $("#soundBtn").textContent=soundEnabled ? "Sound on" : "Sound off";
+  $("#soundBtn").textContent=soundEnabled ? "Garsas įjungtas" : "Garsas išjungtas";
   if(soundEnabled) beep("next");
 };
 

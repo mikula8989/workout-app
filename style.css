@@ -569,3 +569,15 @@ h2{margin:0;font-size:20px}
 .day-tab.gym-day-mark{border-color:#b69a5c;color:#e9d5ab}
 .day-tab.gym-day-done{border-color:#77a38d;color:#b5e5cd}
 .day-tab.gym-day-mark.active{color:#1d251f}
+
+/* v25: set-by-set workout controls and recovery UI */
+.v25-set-panel{display:grid;gap:8px;margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card2)}
+.v25-set-label{font-size:15px;font-weight:800}.v25-sub-timer{font-size:18px;font-weight:800}
+.v25-done-btn{padding:15px;border-radius:14px;font-size:17px;font-weight:850;cursor:pointer}
+.v25-yoga-stage{font-size:15px;font-weight:800;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.v25-extra-fields{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
+.v25-extra-fields label{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700}
+.v25-extra-fields input{width:64px;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px}
+#v25RecoveryCard select{width:100%;margin:12px 0;padding:12px;border-radius:10px;background:var(--card2);color:var(--text);border:1px solid var(--line)}
+#v25GymAdaptCard label{display:flex;align-items:flex-start;gap:10px}
+#v25MakeupCard button{margin:8px 8px 0 0}
