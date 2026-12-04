@@ -581,3 +581,15 @@ h2{margin:0;font-size:20px}
 #v25RecoveryCard select{width:100%;margin:12px 0;padding:12px;border-radius:10px;background:var(--card2);color:var(--text);border:1px solid var(--line)}
 #v25GymAdaptCard label{display:flex;align-items:flex-start;gap:10px}
 #v25MakeupCard button{margin:8px 8px 0 0}
+
+/* v26: phase-specific diagrams, compact ledger and automatic timed set display */
+#v25YogaStage{margin:12px 0;padding:14px;background:#1f2429;border-radius:20px;}
+.v26-pose-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px;margin:6px 0 12px;}
+.v26-pose-head span{font-size:11px;opacity:.65;font-weight:600;}
+#v25YogaStage svg{display:block;width:100%;height:auto;max-height:300px;aspect-ratio:600/330;border-radius:14px;background:#faf7f2;}
+.v26-pose-cue{font-size:15px;line-height:1.55;margin:12px 0 3px;color:#e9e9e9;}
+.v26-phase-clock{font-weight:850;font-size:19px;margin-bottom:8px;}
+.v26-arm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0;}
+.v26-arm-grid label{font-size:12px;display:flex;flex-direction:column;gap:7px;}
+.v26-arm-grid input{width:100%;min-width:0;padding:8px;border-radius:8px;background:#25252b;color:white;border:1px solid #52525d;}
+@media(max-width:500px){.v26-arm-grid{grid-template-columns:1fr 1fr}.v26-arm-grid label:first-child{grid-column:span 2}}

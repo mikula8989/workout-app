@@ -399,28 +399,37 @@ function setupAudio(){
   }
   if(window.audioCtx.state === "suspended") window.audioCtx.resume();
 }
+// Clear, stronger multi-tone cues (browser output is still capped by device volume).
 function beep(kind="next"){
   if(!soundEnabled) return;
-  setupAudio();
-  const ctx = window.audioCtx;
-  const patterns = kind === "minute" ? [[660,0,.065],[660,.10,.065],[660,.20,.065]]
-                 : kind === "rest" ? [[500,0,.12]]
-                 : kind === "done" ? [[880,0,.12],[980,.16,.12],[1180,.32,.18]]
-                 : [[820,0,.10],[980,.14,.12]];
-  patterns.forEach(([freq,delay,dur])=>{
-    const o=ctx.createOscillator(), g=ctx.createGain();
-    o.frequency.value=freq; o.type="sine";
-    g.gain.setValueAtTime(0.0001,ctx.currentTime+delay);
-    g.gain.exponentialRampToValueAtTime(0.22,ctx.currentTime+delay+.01);
-    g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+delay+dur);
-    o.connect(g).connect(ctx.destination);
-    o.start(ctx.currentTime+delay); o.stop(ctx.currentTime+delay+dur+.03);
-  });
-  if(navigator.vibrate){
-    if(kind==="done") navigator.vibrate([120,80,120,80,180]);
-    else if(kind==="minute") navigator.vibrate([35,45,35,45,35]);
-    else navigator.vibrate([80]);
-  }
+  try{
+    setupAudio();
+    const ctx=window.audioCtx, now=ctx.currentTime;
+    const patterns={
+      next:[[880,0,.19],[1175,.22,.24]],
+      rest:[[550,0,.24],[440,.29,.26]],
+      minute:[[1030,0,.15],[1030,.22,.15],[1030,.44,.17]],
+      half:[[790,0,.17],[990,.21,.17]],
+      countdown:[[980,0,.09]],
+      done:[[740,0,.2],[980,.24,.2],[1318,.48,.36]]
+    };
+    (patterns[kind]||patterns.next).forEach(([f,d,duration])=>{
+      const start=now+d, master=ctx.createGain(), osc=ctx.createOscillator(), hi=ctx.createOscillator(), hiGain=ctx.createGain();
+      osc.type="square";osc.frequency.value=f;
+      hi.type="triangle";hi.frequency.value=f*1.5;
+      hiGain.gain.value=.18;
+      master.gain.setValueAtTime(.0001,start);
+      master.gain.linearRampToValueAtTime(.33,start+.015);
+      master.gain.setValueAtTime(.33,start+Math.max(.02,duration-.07));
+      master.gain.linearRampToValueAtTime(.0001,start+duration);
+      osc.connect(master);hi.connect(hiGain).connect(master);master.connect(ctx.destination);
+      osc.start(start);hi.start(start);osc.stop(start+duration+.01);hi.stop(start+duration+.01);
+    });
+    if(navigator.vibrate){
+      const vibes={next:[170,80,170],rest:[270],minute:[90,80,90,80,90],half:[125,70,125],countdown:[50],done:[220,90,220,90,300]};
+      navigator.vibrate(vibes[kind]||vibes.next);
+    }
+  }catch(err){console.warn("Garso signalas neprieinamas",err);}
 }
 
 // Screen Wake Lock is a foreground-only browser permission. It is released when

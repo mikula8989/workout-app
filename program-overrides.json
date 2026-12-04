@@ -1,5 +1,5 @@
 {
-  "version": "v25-2026-12-03",
+  "version": "v26-2026-12-04",
   "defaultSessionMinutes": 25,
   "days": {
     "monday": {
@@ -173,79 +173,57 @@
           "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
         },
         {
-          "id": "yoga-a",
-          "title": "Joga A – priekinė / užpakalinė grandinė",
+          "id": "yoga-monday",
+          "title": "Joga: stuburas → šlaunys → krūtinė",
+          "slotSec": 270,
           "type": "work",
-          "slotSec": 180,
           "tier": "T2",
           "mode": "timed",
           "sets": 0,
           "reps": "",
-          "workSec": 180,
+          "workSec": 270,
           "restSec": 0,
-          "comment": "Cat–Cow 40 s → Downward Dog sulenktais keliais ir kulnų mynimu 45 s → Low Lunge su siekimu virš galvos po 40 s abiem pusėms → švelni Cobra su sulenktomis alkūnėmis 15 s. Jei Cobra kelia juosmens ar kojos skausmą, praleisk.",
-          "details": "Cat–Cow 40 s → Downward Dog sulenktais keliais ir kulnų mynimu 45 s → Low Lunge su siekimu virš galvos po 40 s abiem pusėms → švelni Cobra su sulenktomis alkūnėmis 15 s. Jei Cobra kelia juosmens ar kojos skausmą, praleisk.",
-          "tags": [
-            "mobility"
-          ],
-          "imageKey": "yoga_flow_a",
-          "imageReview": "Bendra flow iliustracija nėra patvirtinta kaip tikslus kiekvienos fazės / trukmės atvaizdas.",
-          "segments": [
-            {
-              "name": "Cat–Cow",
-              "sec": 40
-            },
-            {
-              "name": "Downward Dog",
-              "sec": 45
-            },
-            {
-              "name": "Low Lunge (kairė)",
-              "sec": 40
-            },
-            {
-              "name": "Low Lunge (dešinė)",
-              "sec": 40
-            },
-            {
-              "name": "Cobra",
-              "sec": 15
-            }
-          ]
-        },
-        {
-          "id": "yoga-b1",
-          "title": "Joga B1 – Thread the Needle ir Puppy",
-          "type": "work",
-          "slotSec": 90,
-          "tier": "T3",
-          "mode": "timed",
-          "sets": 0,
-          "reps": "",
-          "workSec": 90,
-          "restSec": 0,
-          "comment": "Thread the Needle po 30 s kiekvienai pusei: laisva ranka slysta po atramine ranka tarp jos ir kelių, tos pusės ausis ir petys liečia kilimėlį. Puppy Pose 30 s: klubai virš kelių, rankos į priekį, krūtinė žemyn.",
-          "details": "Thread the Needle po 30 s kiekvienai pusei: laisva ranka slysta po atramine ranka tarp jos ir kelių, tos pusės ausis ir petys liečia kilimėlį. Puppy Pose 30 s: klubai virš kelių, rankos į priekį, krūtinė žemyn.",
           "tags": [
             "mobility",
             "posture"
           ],
-          "imageKey": "yoga_flow_b",
-          "imageReview": "NEATITIKIMAS: B1 schemoje nereikia Tall Kneeling Side Reach, bet bendras B paveikslas jį rodo. Senesnėje iliustracijoje Thread the Needle rankos kelias netikslus.",
+          "comment": "Sklandus perėjimas: keturpėda → dubuo aukštyn → kairės kojos įtūpstas → per keturpėdą dešinės kojos įtūpstas → nusileisk ant pilvo į žemą Cobra. Kvėpuok su judesiu. Jei nugarą ar koją skauda, Cobra praleisk.",
+          "details": "Sklandus perėjimas: keturpėda → dubuo aukštyn → kairės kojos įtūpstas → per keturpėdą dešinės kojos įtūpstas → nusileisk ant pilvo į žemą Cobra. Kvėpuok su judesiu. Jei nugarą ar koją skauda, Cobra praleisk.",
           "segments": [
             {
-              "name": "Thread the Needle – kairė",
-              "sec": 30
+              "name": "Cat–Cow",
+              "sec": 40,
+              "cue": "Keturpėdoje iškvėpdamas apvalink nugarą; įkvėpdamas švelniai atverk krūtinę.",
+              "pose": "catcow"
             },
             {
-              "name": "Thread the Needle – dešinė",
-              "sec": 30
+              "name": "Downward Dog sulenktais keliais",
+              "sec": 50,
+              "cue": "Iš keturpėdos pakelk dubenį į viršų; keliai minkšti, kaitaliok kulnų leidimą.",
+              "pose": "downward"
             },
             {
-              "name": "Puppy Pose",
-              "sec": 30
+              "name": "Žemas įtūpstas – kairė",
+              "sec": 70,
+              "cue": "Perkelk kairę pėdą tarp delnų, galinis kelis ant žemės, įkvėpdamas siek virš galvos.",
+              "pose": "lungeL"
+            },
+            {
+              "name": "Žemas įtūpstas – dešinė",
+              "sec": 70,
+              "cue": "Pakeisk kojas per keturpėdą; dešinė pėda priekyje, dubuo ramus, rankos aukštyn.",
+              "pose": "lungeR"
+            },
+            {
+              "name": "Žema Cobra",
+              "sec": 40,
+              "cue": "Nusileisk ant pilvo, alkūnės sulenktos, kelk tik krūtinę, nespausk juosmens.",
+              "pose": "cobra"
             }
-          ]
+          ],
+          "image": null,
+          "imageKey": null,
+          "imageReview": "Senoji iliustracija pašalinta iš rodymo, nes rodė kitus pratimus. Kiekviena fazė rodoma atskirai su teisingu pavadinimu ir instrukcija."
         },
         {
           "id": "deep",
@@ -304,23 +282,21 @@
           "imageReview": "Tiksliai šį gulimą tempimą vaizduojančio paveikslo atitikimas nepatikrintas."
         },
         {
-          "id": "sweep",
-          "title": "Hamstring Sweeps",
+          "id": "gentle-neck",
+          "title": "Švelnūs kaklo pasukimai ir pečių atpalaidavimas",
           "type": "work",
           "slotSec": 60,
-          "tier": "T2",
-          "mode": "reps",
-          "sets": 1,
-          "reps": "8–10 kiekvienai kojai",
+          "tier": "T3",
+          "mode": "timed",
           "workSec": 60,
           "restSec": 0,
-          "comment": "Vienos kojos kulnas priešais, lenkis per klubą ir rankomis švelniai šluok link pėdos. Neutralus juosmuo, be aštraus / nervinio skausmo.",
-          "details": "1 × 8–10 kiekvienai kojai · Vienos kojos kulnas priešais, lenkis per klubą ir rankomis švelniai šluok link pėdos. Neutralus juosmuo, be aštraus / nervinio skausmo.",
+          "comment": "Stovėdamas su laisvais pečiais lėtai pasuk galvą į kairę ir į dešinę, neversdamas į maksimalią amplitudę. Tada švelniai suvesk ir atpalaiduok mentes. Jei dilgčioja ar skauda – sustok.",
+          "details": "1 minutė lėtų kaklo judesių ir pečių atpalaidavimo.",
           "tags": [
-            "mobility",
-            "hamstrings"
+            "posture",
+            "mobility"
           ],
-          "imageKey": "hamstring_sweeps"
+          "image": null
         }
       ],
       "templateMinutes": 30
@@ -536,38 +512,45 @@
           "imageKey": "wall_slides"
         },
         {
-          "id": "yoga-b1",
-          "title": "Joga B1 – Thread the Needle ir Puppy",
-          "type": "work",
+          "id": "yoga-tuesday",
+          "title": "Joga: pečių juostos atvėrimas",
           "slotSec": 90,
-          "tier": "T3",
+          "type": "work",
+          "tier": "T2",
           "mode": "timed",
           "sets": 0,
           "reps": "",
           "workSec": 90,
           "restSec": 0,
-          "comment": "Thread the Needle po 30 s kiekvienai pusei: laisva ranka slysta po atramine ranka tarp jos ir kelių, tos pusės ausis ir petys liečia kilimėlį. Puppy Pose 30 s: klubai virš kelių, rankos į priekį, krūtinė žemyn.",
-          "details": "Thread the Needle po 30 s kiekvienai pusei: laisva ranka slysta po atramine ranka tarp jos ir kelių, tos pusės ausis ir petys liečia kilimėlį. Puppy Pose 30 s: klubai virš kelių, rankos į priekį, krūtinė žemyn.",
           "tags": [
             "mobility",
             "posture"
           ],
-          "imageKey": "yoga_flow_b",
-          "imageReview": "NEATITIKIMAS: B1 schemoje nereikia Tall Kneeling Side Reach, bet bendras B paveikslas jį rodo. Senesnėje iliustracijoje Thread the Needle rankos kelias netikslus.",
+          "comment": "Sėdėk arba klūpėk; rankų kryžius į vieną pusę → į kitą → menčių apvalinimas ir atvėrimas. Tai švelni peties rotacijos mobilizacija prieš darbą.",
+          "details": "Sėdėk arba klūpėk; rankų kryžius į vieną pusę → į kitą → menčių apvalinimas ir atvėrimas. Tai švelni peties rotacijos mobilizacija prieš darbą.",
           "segments": [
             {
-              "name": "Thread the Needle – kairė",
-              "sec": 30
+              "name": "Eagle Arms – dešinė viršuje",
+              "sec": 30,
+              "cue": "Klūpėk aukštai arba sėdėk, sukryžiuok alkūnes ir švelniai kelk dilbius neįtempdamas kaklo.",
+              "pose": "eagleR"
             },
             {
-              "name": "Thread the Needle – dešinė",
-              "sec": 30
+              "name": "Eagle Arms – kairė viršuje",
+              "sec": 30,
+              "cue": "Pakeisk rankų kryžių, alkūnės ties krūtine, iškvėpk ir išlaikyk pečius žemai.",
+              "pose": "eagleL"
             },
             {
-              "name": "Puppy Pose",
-              "sec": 30
+              "name": "Klūpėjimas su menčių apvalinimu ir atvėrimu",
+              "sec": 30,
+              "cue": "Ištiesk rankas į priekį, apvalink viršutinę nugarą, tada atverk rankas ir krūtinę; judėk lėtai.",
+              "pose": "scapopen"
             }
-          ]
+          ],
+          "image": null,
+          "imageKey": null,
+          "imageReview": "Senoji iliustracija pašalinta iš rodymo, nes rodė kitus pratimus. Kiekviena fazė rodoma atskirai su teisingu pavadinimu ir instrukcija."
         }
       ],
       "templateMinutes": 27.5
@@ -764,45 +747,57 @@
           "imageKey": "hamstring_sweeps"
         },
         {
-          "id": "yoga-a",
-          "title": "Joga A – priekinė / užpakalinė grandinė",
-          "type": "work",
+          "id": "yoga-wednesday",
+          "title": "Joga: aktyvūs klubai ir pritraukiamieji",
           "slotSec": 180,
+          "type": "work",
           "tier": "T2",
           "mode": "timed",
           "sets": 0,
           "reps": "",
           "workSec": 180,
           "restSec": 0,
-          "comment": "Cat–Cow 40 s → Downward Dog sulenktais keliais ir kulnų mynimu 45 s → Low Lunge su siekimu virš galvos po 40 s abiem pusėms → švelni Cobra su sulenktomis alkūnėmis 15 s. Jei Cobra kelia juosmens ar kojos skausmą, praleisk.",
-          "details": "Cat–Cow 40 s → Downward Dog sulenktais keliais ir kulnų mynimu 45 s → Low Lunge su siekimu virš galvos po 40 s abiem pusėms → švelni Cobra su sulenktomis alkūnėmis 15 s. Jei Cobra kelia juosmens ar kojos skausmą, praleisk.",
           "tags": [
-            "mobility"
+            "mobility",
+            "posture"
           ],
-          "imageKey": "yoga_flow_a",
-          "imageReview": "Bendra flow iliustracija nėra patvirtinta kaip tikslus kiekvienos fazės / trukmės atvaizdas.",
+          "comment": "Keturpėda → pritraukiamųjų aktyvus atitraukimas kairė/dešinė → pusinis špagato atitraukimas kairė/dešinė → palaipsnis atsistojimas. Stiprink judesio kontrolę, nebandyk spausti tempimo.",
+          "details": "Keturpėda → pritraukiamųjų aktyvus atitraukimas kairė/dešinė → pusinis špagato atitraukimas kairė/dešinė → palaipsnis atsistojimas. Stiprink judesio kontrolę, nebandyk spausti tempimo.",
           "segments": [
             {
-              "name": "Cat–Cow",
-              "sec": 40
+              "name": "Adductor Rock Back – kairė koja",
+              "sec": 40,
+              "cue": "Keturpėdoje ištiesk kairę koją į šoną ir lėtai stumk dubenį atgal.",
+              "pose": "adductorL"
             },
             {
-              "name": "Downward Dog",
-              "sec": 45
+              "name": "Adductor Rock Back – dešinė koja",
+              "sec": 40,
+              "cue": "Pakeisk kojas per keturpėdą, neapvalink juosmens.",
+              "pose": "adductorR"
             },
             {
-              "name": "Low Lunge (kairė)",
-              "sec": 40
+              "name": "Half Split Rock – kairė",
+              "sec": 40,
+              "cue": "Iš įtūpsto patrauk dubenį atgal, ištiesk priekinę kairę koją ir grįžk; 4–6 kartus.",
+              "pose": "halfSplitL"
             },
             {
-              "name": "Low Lunge (dešinė)",
-              "sec": 40
+              "name": "Half Split Rock – dešinė",
+              "sec": 40,
+              "cue": "Pakeisk priekines kojas; judesys iš klubo, tik švelni tempimo jėga.",
+              "pose": "halfSplitR"
             },
             {
-              "name": "Cobra",
-              "sec": 15
+              "name": "Aktyvus atsistojimas iš pritūpimo",
+              "sec": 20,
+              "cue": "Iš atraminio žemo pritūpimo išsitiesk lėtai, kontroliuok kelį.",
+              "pose": "squatstand"
             }
-          ]
+          ],
+          "image": null,
+          "imageKey": null,
+          "imageReview": "Senoji iliustracija pašalinta iš rodymo, nes rodė kitus pratimus. Kiekviena fazė rodoma atskirai su teisingu pavadinimu ir instrukcija."
         }
       ],
       "templateMinutes": 26
@@ -929,50 +924,57 @@
           "imageKey": "facepull_external_rotation"
         },
         {
-          "id": "yoga-b2",
-          "title": "Joga B2 – stuburas / šonai",
-          "type": "work",
+          "id": "yoga-thursday",
+          "title": "Joga: krūtinės ląsta ir šonai",
           "slotSec": 150,
-          "tier": "T3",
+          "type": "work",
+          "tier": "T2",
           "mode": "timed",
           "sets": 0,
           "reps": "",
           "workSec": 150,
           "restSec": 0,
-          "comment": "Cat–Cow 20 s → Thread the Needle po 30 s į abi puses (ranka slysta po atramine ranka) → Puppy 30 s → klūpimas su siekimu į šoną po 20 s į abi puses.",
-          "details": "Cat–Cow 20 s → Thread the Needle po 30 s į abi puses (ranka slysta po atramine ranka) → Puppy 30 s → klūpimas su siekimu į šoną po 20 s į abi puses.",
           "tags": [
             "mobility",
             "posture"
           ],
-          "imageKey": "yoga_flow_b",
-          "imageReview": "NEATITIKIMAS: bendrame B paveiksle neparodyta Cat–Cow fazė, Thread the Needle rankos padėtis anksčiau buvo klaidinga.",
+          "comment": "Nuo keturpėdos: kairė ranka po dešine → dešinė po kaire → ištiesk rankas į Puppy → grįžk į aukštą klūpėjimą ir siek į šonus. Judesius atlik be peties užspaudimo.",
+          "details": "Nuo keturpėdos: kairė ranka po dešine → dešinė po kaire → ištiesk rankas į Puppy → grįžk į aukštą klūpėjimą ir siek į šonus. Judesius atlik be peties užspaudimo.",
           "segments": [
             {
-              "name": "Cat–Cow",
-              "sec": 20
-            },
-            {
               "name": "Thread the Needle – kairė",
-              "sec": 30
+              "sec": 30,
+              "cue": "Kairę ranką pervesk PO DEŠINE atramine ranka, tarp delno ir kelių; kairys petys ir ausis ant kilimėlio.",
+              "pose": "threadL"
             },
             {
               "name": "Thread the Needle – dešinė",
-              "sec": 30
+              "sec": 30,
+              "cue": "Dešinę ranką pervesk PO KAIRE atramine ranka, tarp delno ir kelių; dešinys petys ir ausis ant kilimėlio.",
+              "pose": "threadR"
             },
             {
               "name": "Puppy Pose",
-              "sec": 30
+              "sec": 30,
+              "cue": "Iš keturpėdos delnus vesk į priekį, dubuo lieka virš kelių, krūtinė žemyn; nespausk pečių.",
+              "pose": "puppy"
             },
             {
-              "name": "Šoninis siekimas – kairė",
-              "sec": 20
+              "name": "Klūpint siekti į šoną – kairė",
+              "sec": 30,
+              "cue": "Lėtai atsisėsk ant kulnų ir vėl išsitiesk aukštai klūpėdamas; kairė ranka siekia į šoną.",
+              "pose": "kneelSideL"
             },
             {
-              "name": "Šoninis siekimas – dešinė",
-              "sec": 20
+              "name": "Klūpint siekti į šoną – dešinė",
+              "sec": 30,
+              "cue": "Kitos pusės siekimas, dubuo lieka virš kelių.",
+              "pose": "kneelSideR"
             }
-          ]
+          ],
+          "image": null,
+          "imageKey": null,
+          "imageReview": "Senoji iliustracija pašalinta iš rodymo, nes rodė kitus pratimus. Kiekviena fazė rodoma atskirai su teisingu pavadinimu ir instrukcija."
         },
         {
           "id": "warriorL",
@@ -1152,8 +1154,8 @@
           "imageKey": "breathing"
         },
         {
-          "id": "suitcase",
-          "title": "Suitcase March su priešingo kelio kėlimu",
+          "id": "band-march-friday",
+          "title": "Kelio kėlimas su pasipriešinimo guma",
           "type": "work",
           "slotSec": 180,
           "tier": "T2",
@@ -1162,13 +1164,12 @@
           "reps": "8 žingsniai kiekvienai kojai",
           "workSec": 80,
           "restSec": 30,
-          "comment": "Hantelis vienoje rankoje, laikyk liemenį tiesų ir kelk priešingą kelį 2 s, viduryje pakeisk ranką.",
-          "details": "2 × 8 žingsniai kiekvienai kojai · Hantelis vienoje rankoje, laikyk liemenį tiesų ir kelk priešingą kelį 2 s, viduryje pakeisk ranką.",
+          "comment": "Stovėdamas ant gumos viena pėda, kita kelk kelį iki klubo aukščio prieš pasipriešinimą. Laikyk 2 s ir lėtai nuleisk. Neperlenk juosmens, nesuk liemens į šoną.",
+          "details": "Stovėdamas ant gumos viena pėda, kita kelk kelį iki klubo aukščio prieš pasipriešinimą. Laikyk 2 s ir lėtai nuleisk. Neperlenk juosmens, nesuk liemens į šoną.",
           "tags": [
-            "core",
             "hip_flexion"
           ],
-          "imageKey": "suitcase_march"
+          "imageKey": "band_march"
         },
         {
           "title": "POILSIS / perėjimas",
@@ -1209,22 +1210,22 @@
           "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
         },
         {
-          "id": "reverse",
-          "title": "Atvirkštinis preso lenkimas (Reverse Crunch)",
+          "id": "ab-wheel",
+          "title": "Ab Wheel klūpant",
           "type": "work",
           "slotSec": 150,
-          "tier": "T2",
+          "tier": "T1",
           "mode": "reps",
           "sets": 2,
-          "reps": "10–12",
-          "workSec": 48,
-          "restSec": 45,
-          "comment": "Keliai 90°, iškvėpk ir užriesk dubenį keliais cm nuo kilimėlio, laikyk 2 s, lėtai leisk. Neįsiūbuok kojų.",
-          "details": "2 × 10–12 · Keliai 90°, iškvėpk ir užriesk dubenį keliais cm nuo kilimėlio, laikyk 2 s, lėtai leisk. Neįsiūbuok kojų.",
+          "reps": "5–8",
+          "workSec": 35,
+          "restSec": 60,
+          "comment": "Klūpėk, laikyk dubenį lengvai užriestą, riedėk tik tiek, kad juosmuo neišlinktų; grįžk iškvėpdamas. Sustok, jei skauda nugarą ar koją.",
+          "details": "Klūpėk, laikyk dubenį lengvai užriestą, riedėk tik tiek, kad juosmuo neišlinktų; grįžk iškvėpdamas. Sustok, jei skauda nugarą ar koją.",
           "tags": [
             "core"
           ],
-          "imageKey": "reverse_crunch"
+          "imageKey": "ab_wheel"
         },
         {
           "id": "airplane",
@@ -1255,79 +1256,57 @@
           "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
         },
         {
-          "id": "yoga-a",
-          "title": "Joga A – priekinė / užpakalinė grandinė",
+          "id": "yoga-friday",
+          "title": "Joga: klubo priekis ir liemens rotacija",
+          "slotSec": 270,
           "type": "work",
-          "slotSec": 180,
           "tier": "T2",
           "mode": "timed",
           "sets": 0,
           "reps": "",
-          "workSec": 180,
+          "workSec": 270,
           "restSec": 0,
-          "comment": "Cat–Cow 40 s → Downward Dog sulenktais keliais ir kulnų mynimu 45 s → Low Lunge su siekimu virš galvos po 40 s abiem pusėms → švelni Cobra su sulenktomis alkūnėmis 15 s. Jei Cobra kelia juosmens ar kojos skausmą, praleisk.",
-          "details": "Cat–Cow 40 s → Downward Dog sulenktais keliais ir kulnų mynimu 45 s → Low Lunge su siekimu virš galvos po 40 s abiem pusėms → švelni Cobra su sulenktomis alkūnėmis 15 s. Jei Cobra kelia juosmens ar kojos skausmą, praleisk.",
-          "tags": [
-            "mobility"
-          ],
-          "imageKey": "yoga_flow_a",
-          "imageReview": "Bendra flow iliustracija nėra patvirtinta kaip tikslus kiekvienos fazės / trukmės atvaizdas.",
-          "segments": [
-            {
-              "name": "Cat–Cow",
-              "sec": 40
-            },
-            {
-              "name": "Downward Dog",
-              "sec": 45
-            },
-            {
-              "name": "Low Lunge (kairė)",
-              "sec": 40
-            },
-            {
-              "name": "Low Lunge (dešinė)",
-              "sec": 40
-            },
-            {
-              "name": "Cobra",
-              "sec": 15
-            }
-          ]
-        },
-        {
-          "id": "yoga-b1",
-          "title": "Joga B1 – Thread the Needle ir Puppy",
-          "type": "work",
-          "slotSec": 90,
-          "tier": "T3",
-          "mode": "timed",
-          "sets": 0,
-          "reps": "",
-          "workSec": 90,
-          "restSec": 0,
-          "comment": "Thread the Needle po 30 s kiekvienai pusei: laisva ranka slysta po atramine ranka tarp jos ir kelių, tos pusės ausis ir petys liečia kilimėlį. Puppy Pose 30 s: klubai virš kelių, rankos į priekį, krūtinė žemyn.",
-          "details": "Thread the Needle po 30 s kiekvienai pusei: laisva ranka slysta po atramine ranka tarp jos ir kelių, tos pusės ausis ir petys liečia kilimėlį. Puppy Pose 30 s: klubai virš kelių, rankos į priekį, krūtinė žemyn.",
           "tags": [
             "mobility",
             "posture"
           ],
-          "imageKey": "yoga_flow_b",
-          "imageReview": "NEATITIKIMAS: B1 schemoje nereikia Tall Kneeling Side Reach, bet bendras B paveikslas jį rodo. Senesnėje iliustracijoje Thread the Needle rankos kelias netikslus.",
+          "comment": "Stovimas kontroliuotas lenkimasis iš klubų → įtūpstas ir liemens rotacija į abi puses → atsigulk ant nugaros ir lengvai atverk klubus Figure Four. Tempimas švelnus.",
+          "details": "Stovimas kontroliuotas lenkimasis iš klubų → įtūpstas ir liemens rotacija į abi puses → atsigulk ant nugaros ir lengvai atverk klubus Figure Four. Tempimas švelnus.",
           "segments": [
             {
-              "name": "Thread the Needle – kairė",
-              "sec": 30
+              "name": "Stovint sulėtintas hip hinge",
+              "sec": 50,
+              "cue": "Išstovėjimo keliai minkšti, tiesiu liemeniu lenkis iš klubų, tada ištiesk rankas aukštyn.",
+              "pose": "hinge"
             },
             {
-              "name": "Thread the Needle – dešinė",
-              "sec": 30
+              "name": "Žemas įtūpstas su rotacija – kairė",
+              "sec": 60,
+              "cue": "Kairė pėda tarp rankų, galinis kelias ant žemės. Kairę ranką atverk į viršų, krūtinė pasisuka.",
+              "pose": "twistL"
             },
             {
-              "name": "Puppy Pose",
-              "sec": 30
+              "name": "Žemas įtūpstas su rotacija – dešinė",
+              "sec": 60,
+              "cue": "Pakeisk kojas ir atverk dešinę ranką, dubuo stabilus.",
+              "pose": "twistR"
+            },
+            {
+              "name": "Gulimas Figure Four – kairė",
+              "sec": 50,
+              "cue": "Atsigulk, kairę kulkšnį uždėk ant dešinio kelio ir švelniai pritrauk šlaunį.",
+              "pose": "figureL"
+            },
+            {
+              "name": "Gulimas Figure Four – dešinė",
+              "sec": 50,
+              "cue": "Pakeisk puses, ramus kvėpavimas.",
+              "pose": "figureR"
             }
-          ]
+          ],
+          "image": null,
+          "imageKey": null,
+          "imageReview": "Senoji iliustracija pašalinta iš rodymo, nes rodė kitus pratimus. Kiekviena fazė rodoma atskirai su teisingu pavadinimu ir instrukcija."
         },
         {
           "id": "deep",
@@ -1416,22 +1395,22 @@
           "imageKey": "breathing"
         },
         {
-          "id": "ab-wheel",
-          "title": "Ab Wheel klūpant",
+          "id": "reverse",
+          "title": "Atvirkštinis preso lenkimas (Reverse Crunch)",
           "type": "work",
           "slotSec": 150,
-          "tier": "T1",
+          "tier": "T2",
           "mode": "reps",
           "sets": 2,
-          "reps": "5–8",
-          "workSec": 35,
-          "restSec": 60,
-          "comment": "Kelk pilvą, dubenį truputį užriesk, lėtai 2 s riedėk pirmyn, 1 s sustok, 2 s grįžk. Neįlenk juosmens, nespausk dubens dugno. Jei šauna skausmas į koją, mažink amplitudę.",
-          "details": "2 × 5–8 · Kelk pilvą, dubenį truputį užriesk, lėtai 2 s riedėk pirmyn, 1 s sustok, 2 s grįžk. Neįlenk juosmens, nespausk dubens dugno. Jei šauna skausmas į koją, mažink amplitudę.",
+          "reps": "10–12",
+          "workSec": 48,
+          "restSec": 45,
+          "comment": "Gulint keliai 90°, iškvėpk, švelniai užriesk dubenį nuo grindų, lėtai nuleisk. Kelk dubenį, ne įsūbuok kojas.",
+          "details": "Gulint keliai 90°, iškvėpk, švelniai užriesk dubenį nuo grindų, lėtai nuleisk. Kelk dubenį, ne įsūbuok kojas.",
           "tags": [
             "core"
           ],
-          "imageKey": "ab_wheel"
+          "imageKey": "reverse_crunch"
         },
         {
           "title": "POILSIS / perėjimas",
@@ -1636,45 +1615,51 @@
           "imageKey": "breathing"
         },
         {
-          "id": "yoga-a",
-          "title": "Joga A – priekinė / užpakalinė grandinė",
-          "type": "work",
+          "id": "yoga-sunday",
+          "title": "Joga: švelnus atsistatymas",
           "slotSec": 180,
+          "type": "work",
           "tier": "T2",
           "mode": "timed",
           "sets": 0,
           "reps": "",
           "workSec": 180,
           "restSec": 0,
-          "comment": "Cat–Cow 40 s → Downward Dog sulenktais keliais ir kulnų mynimu 45 s → Low Lunge su siekimu virš galvos po 40 s abiem pusėms → švelni Cobra su sulenktomis alkūnėmis 15 s. Jei Cobra kelia juosmens ar kojos skausmą, praleisk.",
-          "details": "Cat–Cow 40 s → Downward Dog sulenktais keliais ir kulnų mynimu 45 s → Low Lunge su siekimu virš galvos po 40 s abiem pusėms → švelni Cobra su sulenktomis alkūnėmis 15 s. Jei Cobra kelia juosmens ar kojos skausmą, praleisk.",
           "tags": [
-            "mobility"
+            "mobility",
+            "posture"
           ],
-          "imageKey": "yoga_flow_a",
-          "imageReview": "Bendra flow iliustracija nėra patvirtinta kaip tikslus kiekvienos fazės / trukmės atvaizdas.",
+          "comment": "Ant nugaros: Butterfly → keliai prie krūtinės → švelni rotacija į kairę ir į dešinę. Atsistatymo flow; jokių priverstinių amplitudžių.",
+          "details": "Ant nugaros: Butterfly → keliai prie krūtinės → švelni rotacija į kairę ir į dešinę. Atsistatymo flow; jokių priverstinių amplitudžių.",
           "segments": [
             {
-              "name": "Cat–Cow",
-              "sec": 40
+              "name": "Supine Butterfly",
+              "sec": 55,
+              "cue": "Gulint sulenk kelius ir suglausk padus; keliai atsiveria tik tiek, kiek patogu.",
+              "pose": "butterfly"
             },
             {
-              "name": "Downward Dog",
-              "sec": 45
+              "name": "Kelių pritraukimas prie krūtinės",
+              "sec": 45,
+              "cue": "Gulint švelniai apkabink kelius, lėtai kvėpuok, juosmens netrauk per jėgą.",
+              "pose": "kneechest"
             },
             {
-              "name": "Low Lunge (kairė)",
-              "sec": 40
+              "name": "Gulimas stuburo pasukimas – kairė",
+              "sec": 40,
+              "cue": "Kelius lėtai nuleisk į kairę, pečiai lieka ant žemės, nespausk juosmens.",
+              "pose": "supineTwistL"
             },
             {
-              "name": "Low Lunge (dešinė)",
-              "sec": 40
-            },
-            {
-              "name": "Cobra",
-              "sec": 15
+              "name": "Gulimas stuburo pasukimas – dešinė",
+              "sec": 40,
+              "cue": "Pakeisk pusę, kvėpuok ramiai.",
+              "pose": "supineTwistR"
             }
-          ]
+          ],
+          "image": null,
+          "imageKey": null,
+          "imageReview": "Senoji iliustracija pašalinta iš rodymo, nes rodė kitus pratimus. Kiekviena fazė rodoma atskirai su teisingu pavadinimu ir instrukcija."
         },
         {
           "id": "sll",

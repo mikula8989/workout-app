@@ -108,6 +108,10 @@ function v25MakeupEligible(tag,date){
  }
  // Pull-ups in the evening are not a reason to do extra biceps earlier that day.
  if(tag==="biceps"&&gymDates().some(d=>dayDiff(date,d)>=0 && dayDiff(date,d)<2))return false;
+ // Incomplete or unlogged sessions are NOT evidence of a true training deficit.
+ // Require user-confirmed missed sets before showing make-up recommendations.
+ const confirmed=savedJson("workoutConfirmedMissedV26",{})[date]?.[tag]||0;
+ if(confirmed<=0)return false;
  const todayGym=adaptGymEntry(date);
  if(tag==="biceps" && todayGym)return false;
  return true;
@@ -168,6 +172,7 @@ renderHome=function(){
    if(eligible)shown=true;
   }
   card.classList.toggle("hidden",!shown);
+  const backfill=document.getElementById("missedArmBackfill");if(backfill)backfill.classList.add("hidden");
  }
  const message=document.getElementById("v25DeloadAlert");
  if(message){const data=savedJson(V25_RESULTS,{});message.textContent=data.deload?"Siūloma lengvesnė savaitė: serijas mažink 40–50 %, svorį išlaikyk.":"";
@@ -202,89 +207,127 @@ function v25Part(step,state){
  if(state.extra)return step.extraStandalone;
  return step.parts?.[state.part]||step.parts?.[0];
 }
+
+function v25Timeline(step){
+ if(!step || !["reps","superset"].includes(step.mode))return [];
+ const segments=[];
+ const add=(part,kind,round,sec)=>{
+   if(sec>0)segments.push({part,kind,round,weight:sec});
+ };
+ const count=Math.max(1,Number(step.sets)||1);
+ if(step.mode==="superset"){
+  for(let i=0;i<count;i++){
+   add(step.parts[0],"work",i,step.parts[0].workSec||40);
+   add(null,"transition",i,step.transitionSec||10);
+   add(step.parts[1],"work",i,step.parts[1].workSec||40);
+   if(i<count-1||step.extraStandalone)add(null,"rest",i,step.restSec||45);
+  }
+  if(step.extraStandalone)add(step.extraStandalone,"work",count,step.extraStandalone.workSec||48);
+ }else{
+  for(let i=0;i<count;i++){
+   add(step,"work",i,step.workSec||45);
+   if(i<count-1)add(null,"rest",i,step.restSec||60);
+  }
+ }
+ const weight=segments.reduce((n,x)=>n+x.weight,0),slot=step.slotSec;
+ let last=0;
+ return segments.map((segment,i)=>{
+   const end=i===segments.length-1?slot:Math.round((segments.slice(0,i+1).reduce((n,x)=>n+x.weight,0)/weight)*slot);
+   const item={...segment,start:last,end};last=end;return item;
+ });
+}
 function v25Init(){
  const step=activeStep();
  if(!step||v25StepRef===step)return;
- v25StepRef=step;
- v25PartRef=null;
- v25State=step.mode==="reps"||step.mode==="superset"?{round:0,part:0,phase:"work",remain:0,extra:false}:null;
+ v25StepRef=step;v25PartRef=null;
+ v25State=["reps","superset"].includes(step.mode)
+  ? {timeline:v25Timeline(step),lastStage:-1}
+  : null;
+}
+function v25SyncTimeline(){
+ const step=activeStep();
+ if(!step||!v25State)return;
+ const elapsed=Math.max(0,Number(stepElapsed)||0),timeline=v25State.timeline;
+ // Completed work phases are approximate until reviewed. Never count future sets.
+ timeline.forEach(item=>{
+   if(item.kind!=="work"||elapsed<item.end)return;
+   const key=String(stepIndex)+":"+(item.part.id||item.part.title);
+   v25Done[key]=Math.max(v25Done[key]||0,item.round+1);
+ });
+ const index=Math.max(0,timeline.findIndex(item=>elapsed<item.end));
+ const active=timeline[index===-1?timeline.length-1:index];
+ if(!active)return;
+ if(v25State.lastStage!==index){
+   if(v25State.lastStage>=0)beep(active.kind==="rest"?"rest":"next");
+   v25State.lastStage=index;
+   v25PartRef=null;
+ }
+ v25State.phase=active.kind;
+ v25State.part=active.part;
+ v25State.round=active.round;
+ v25State.phaseRemaining=Math.max(0,active.end-elapsed);
 }
 function v25SetLabel(){
  const step=activeStep();if(!step)return;
- const panel=document.getElementById("v25SetPanel");
+ const panel=document.getElementById("v25SetPanel"),stage=document.getElementById("v25YogaStage");
  if(panel)panel.classList.toggle("hidden",!v25State||step.type==="rest");
- const stage=document.getElementById("v25YogaStage");
  if(stage){
-   const seg=step.segments;stage.classList.toggle("hidden",!seg?.length);
-   if(seg?.length){let elapsed=stepElapsed,found=seg[seg.length-1];for(const s of seg){if(elapsed<s.sec){found=s;break;}elapsed-=s.sec;}
-     stage.textContent="DABAR: "+found.name+" · šios fazės liko "+fmt(Math.max(0,found.sec-elapsed));}
+   const parts=step.segments;stage.classList.toggle("hidden",!parts?.length);
+   if(parts?.length){
+     let elapsed=stepElapsed,found=parts[parts.length-1];
+     for(const part of parts){if(elapsed<part.sec){found=part;break;}elapsed-=part.sec;}
+     const phaseKey=step.id+":"+found.name;
+     if(stage.dataset.activePose!==phaseKey){
+       stage.dataset.activePose=phaseKey;
+       stage.innerHTML='<div class="v26-phase-clock"></div>'+(window.v26StageMarkup?window.v26StageMarkup(found):'<strong>'+found.name+'</strong><p>'+ (found.cue||"") +'</p>');
+       if(stepElapsed>0)beep("next");
+     }
+     const clock=stage.querySelector(".v26-phase-clock");if(clock)clock.textContent="DABAR · "+fmt(Math.max(0,found.sec-elapsed));
+     if(stage.dataset.prevPhase!==phaseKey){stage.dataset.prevPhase=phaseKey;}
+
+   }
  }
  const warning=document.getElementById("v25ImageWarning");
  if(warning){warning.classList.toggle("hidden",!step.imageReview);warning.textContent=step.imageReview?"Iliustracijos patikra: "+step.imageReview:"";}
  if(!v25State||step.type==="rest")return;
- const part=v25Part(step,v25State),round=v25State.round+1;
+ v25SyncTimeline();
+ const active=v25State.part,kind=v25State.phase;
  const label=document.getElementById("v25SetLabel"),timer=document.getElementById("v25SubTimer"),
  following=document.getElementById("v25Following"),btn=document.getElementById("v25DoneSetBtn");
- if(label)label.textContent=(step.mode==="superset"?part.title+" · ":"")+ (v25State.extra?"Papildoma serija":"Serija "+round+" / "+step.sets);
- if(timer)timer.textContent=v25State.phase==="work"?"Darbas pagal pakartojimus (~"+(part.workSec||step.workSec||30)+" s)":v25State.phase==="transition"?"Perėjimas: "+fmt(v25State.remain):"Poilsis: "+fmt(v25State.remain);
- if(following)following.textContent=step.mode==="superset"?(v25State.part===0?"Toliau: "+(step.parts[1]?.title||"poilsis"):"Toliau: "+(v25State.extra?"kitas pratimas":"poilsis / kita pora")):"Toliau: "+(round<step.sets?"poilsis ir kita serija":"kitas pratimas");
- if(btn){btn.classList.toggle("hidden",v25State.phase!=="work");btn.textContent="Atlikta · "+part.title;}
- if(v25State.phase==="work"&&step.mode==="superset"){
-  const p={...part,type:"work",mode:"reps",sets:part.sets||step.sets,reps:part.reps};
-  if(v25PartRef!==part){v25PartRef=part;renderProgression(p);}
-  document.getElementById("stepTitle").textContent=part.title;
-  document.getElementById("stepDetails").textContent=part.comment||step.comment||"";
+ if(label)label.textContent=active?(active.title+" · serija "+(v25State.round+1)):"Perėjimas / poilsis";
+ if(timer)timer.textContent=(kind==="work"?"Darbas":kind==="transition"?"Pusių / pratimų keitimas":"Poilsis")+" · "+fmt(v25State.phaseRemaining);
+ if(following)following.textContent="Pratimai ir serijos keičiami automatiškai. Nieko spausti nereikia.";
+ if(btn)btn.classList.add("hidden");
+ if(kind==="work"&&step.mode==="superset"&&active){
+   if(v25PartRef!==active){v25PartRef=active;renderProgression({...active,type:"work",mode:"reps",sets:active.sets||step.sets,reps:active.reps});}
+   document.getElementById("stepTitle").textContent=active.title;
+   document.getElementById("stepDetails").textContent=active.comment||step.comment||"";
+ }else if(step.mode==="superset"){
+   document.getElementById("stepTitle").textContent=kind==="rest"?"Poilsis":kind==="transition"?"Perėjimas":"Pratimas";
+   document.getElementById("stepDetails").textContent=kind==="rest"?"Atsikvėpk ir pasiruošk kitam ratui.":"Pakeisk pratimą pagal supersetą.";
  }
-}
-function v25FinishStep(){
- const rest=Math.max(0,stepRemaining);totalRemaining=Math.max(0,totalRemaining-rest);
- v25State=null;v25StepRef=null;v25PartRef=null;
- advanceStep();
 }
 function v25DoneSet(){
- const step=activeStep();if(!running||!v25State||v25State.phase!=="work")return;
- const part=v25Part(step,v25State),key=String(stepIndex)+":"+(part.id||part.title);
- v25Done[key]=(v25Done[key]||0)+1;
- if(step.mode==="superset"){
-  if(v25State.extra){v25FinishStep();return;}
-  if(v25State.part===0){v25State.phase="transition";v25State.remain=step.transitionSec||10;}
-  else{
-   v25State.round++;v25State.part=0;
-   if(v25State.round>=step.sets){
-     if(step.extraStandalone){v25State.extra=true;v25State.phase="rest";v25State.remain=step.restSec||45;}
-     else {v25FinishStep();return;}
-   }else{v25State.phase="rest";v25State.remain=step.restSec||45;}
-  }
- }else{
-  v25State.round++;
-  if(v25State.round>=step.sets){v25FinishStep();return;}
-  v25State.phase="rest";v25State.remain=step.restSec||45;
- }
- beep("rest");v25SetLabel();
- if(typeof adaptAutosaveSessionProgress==="function")adaptAutosaveSessionProgress();
+ // Optional manual confirmation is not required for timed progress.
+ // The next stage always starts when its allocated time expires.
 }
 const baseRenderStep=renderStep;
 renderStep=function(){baseRenderStep();v25Init();v25SetLabel();};
 const baseTimer=renderTimers;
 renderTimers=function(){baseTimer();v25SetLabel();};
 const baseAdvance=advanceStep;
-advanceStep=function(){v25State=null;v25StepRef=null;v25PartRef=null;baseAdvance();};
+advanceStep=function(){
+ // Include the final automatic work set before advancing at 00:00.
+ if(v25State && activeStep() && stepElapsed>=activeStep().slotSec) v25SyncTimeline();
+ v25State=null;v25StepRef=null;v25PartRef=null;baseAdvance();
+};
 const baseTick=tick;
 tick=function(){
  if(!running)return;
- const step=activeStep();
- if(step && v25State){
-  stepElapsed++;stepRemaining--;totalRemaining--;
-  if(v25State.phase!=="work"){
-   v25State.remain--;
-   if(v25State.remain<=0){if(v25State.phase==="transition")v25State.part=1;v25State.phase="work";beep("next");}
-  }
-  // Estimate grows if the planned allocation is exhausted before the sets are done.
-  if(stepRemaining<=0){stepRemaining=1;totalRemaining++;} 
-  renderTimers();
-  return;
- }
- baseTick();
+ if(v25State) v25SyncTimeline();
+ if(steps[stepIndex]?.type==="work" && stepRemaining===11)beep("half");
+ if(steps[stepIndex]?.type==="work" && stepRemaining<=4 && stepRemaining>=2)beep("countdown");
+ baseTick(); // ALWAYS advance at zero; never hold at 00:01.
 };
 const originalAutosave=adaptAutosaveSessionProgress;
 adaptAutosaveSessionProgress=function(){if(gymRun)return;return originalAutosave.apply(null,arguments);};
@@ -357,6 +400,54 @@ for(const tag of ["biceps","triceps"]){
 }
 const gymBtn=document.getElementById("startGymBtn");
 if(gymBtn)gymBtn.onclick=()=>{if(!adaptGymEntry(localDateKey()))return;gymRun=true;v25Done={};startSession();};
+
+// Explicit arm-set logging: records only user-confirmed work, never guesses.
+const V26_ARM_LOG="workoutManualArmSetsV26";
+function v26ArmWeekSummary(){
+  const data=savedJson(V26_ARM_LOG,{}),sessions=savedJson(ADAPT_SESSION_LOG_KEY,{});
+  const end=localDateKey();let arms={biceps:0,triceps:0};
+  for(let n=0;n<7;n++){
+    const date=adaptDateKeyForOffset(-n);
+    for(const tag of ["biceps","triceps"])arms[tag]+=Math.max(0,Number(data[date]?.[tag]||0));
+    const log=sessions[date];
+    for(const step of log?.steps||[]){
+      if(step.status==="skipped")continue;
+      for(const tag of ["biceps","triceps"]){
+        if((step.tags||[]).includes(tag))
+          arms[tag]+=Math.max(0,Number(step.completedSets||0));
+      }
+    }
+  }
+  return arms;
+}
+function v26RenderArmSummary(){
+  const el=document.getElementById("v26ArmSummary");
+  if(!el)return;
+  const n=v26ArmWeekSummary();
+  el.textContent="Patvirtinta per 7 d.: bicepsai "+n.biceps+" ser., tricepsai "+n.triceps+" ser. Neužregistruotos treniruotės nėra laikomos praleistomis.";
+  // The legacy 14-day coverage heuristic is not an authoritative arm-volume deficit.
+  const rows=document.querySelectorAll("#weeklyBalanceList .balance-row");
+  for(const [index,tag] of [[1,"biceps"],[2,"triceps"]]){
+    const row=rows[index];if(!row)continue;
+    const count=row.querySelector(".balance-count"),status=row.querySelector(".balance-state");
+    if(count)count.textContent=n[tag]+" patvirtintos ser. / 7 d.";
+    if(status){status.textContent="Pagal įrašus";status.className="balance-state ok";}
+  }
+}
+const v26PrevRenderHome=renderHome;
+renderHome=function(){v26PrevRenderHome();v26RenderArmSummary();};
+const armSubmit=document.getElementById("v26ArmSave");
+if(armSubmit)armSubmit.onclick=()=>{
+ const date=document.getElementById("v26ArmDate")?.value||localDateKey();
+ const b=Number(document.getElementById("v26ArmBiceps")?.value||0),t=Number(document.getElementById("v26ArmTriceps")?.value||0);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>localDateKey()||date<adaptDateKeyForOffset(-13)||b<0||t<0||b>30||t>30){alert("Patikrink datą ir serijų skaičių.");return;}
+ const data=savedJson(V26_ARM_LOG,{});
+ // Each submission replaces (not adds to) that day's manually logged arm sets.
+ data[date]={biceps:b,triceps:t};
+ saveJson(V26_ARM_LOG,data);renderHome();
+};
+const armDate=document.getElementById("v26ArmDate");if(armDate)armDate.value=localDateKey();
+
 const oldStart=startSession;
 startSession=async function(){v25StepRef=null;v25PartRef=null;v25State=null;v25Done={};v25MorningDay=localDateKey();await oldStart();};
 const begin=document.getElementById("startBtn");if(begin)begin.onclick=()=>{gymRun=false;startSession();};

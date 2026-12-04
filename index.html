@@ -87,6 +87,17 @@
         <button id="normalWorkoutBtn" class="ghost compact-btn">Naudoti įprastą treniruotę</button>
       </section>
 
+      <section id="v26ArmLogCard" class="card">
+  <h2>Rankų treniruočių apskaita</h2>
+  <p class="tiny muted">Jeigu bicepsus ar tricepsus sportavai ne programėlėje, įvesk faktiškai atliktas darbines serijas. Neturint įrašų, programa nebeskelbia, kad kažko nepadarei.</p>
+  <div class="v26-arm-grid">
+   <label>Data <input id="v26ArmDate" type="date" /></label>
+   <label>Bicepsų serijos <input id="v26ArmBiceps" type="number" inputmode="numeric" min="0" max="30" value="0" /></label>
+   <label>Tricepsų serijos <input id="v26ArmTriceps" type="number" inputmode="numeric" min="0" max="30" value="0" /></label>
+  </div>
+  <button id="v26ArmSave" type="button" class="ghost">Išsaugoti atliktas serijas</button>
+  <p id="v26ArmSummary" class="tiny muted"></p>
+</section>
       <section id="weeklyBalanceCard" class="card">
         <div class="section-heading">
           <h2>14 dienų balansas</h2>
@@ -164,7 +175,7 @@
           <div id="v25SetLabel" class="v25-set-label"></div>
           <div id="v25SubTimer" class="v25-sub-timer"></div>
           <div id="v25Following" class="tiny muted"></div>
-          <button id="v25DoneSetBtn" type="button" class="primary v25-done-btn">Atlikta</button>
+          <button id="v25DoneSetBtn" type="button" class="primary v25-done-btn">Automatiškai</button>
         </div>
         <div id="v25YogaStage" class="v25-yoga-stage hidden"></div>
         <p id="v25ImageWarning" class="tiny muted hidden"></p>
@@ -235,8 +246,9 @@
     </div>
   </main>
 
-  <script src="./app.js?v=25"></script>
-  <script src="./adaptive.js?v=25"></script>
-  <script src="./v25-runtime.js?v=25"></script>
+  <script src="./app.js?v=26"></script>
+  <script src="./adaptive.js?v=26"></script>
+  <script src="./v25-runtime.js?v=26"></script>
+  <script src="./v26-movements.js?v=26"></script>
 </body>
 </html>
