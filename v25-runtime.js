@@ -325,7 +325,9 @@ const baseTick=tick;
 tick=function(){
  if(!running)return;
  if(v25State) v25SyncTimeline();
- if(steps[stepIndex]?.type==="work" && stepRemaining===11)beep("half");
+ const slot=steps[stepIndex]?.slotSec||0;
+ if(steps[stepIndex]?.type==="work" && slot>=90 && stepElapsed===Math.floor(slot/2))beep("half");
+ if(steps[stepIndex]?.type==="work" && stepRemaining===11)beep("rest");
  if(steps[stepIndex]?.type==="work" && stepRemaining<=4 && stepRemaining>=2)beep("countdown");
  baseTick(); // ALWAYS advance at zero; never hold at 00:01.
 };
