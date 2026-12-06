@@ -5,6 +5,7 @@
   const home=document.getElementById("homeView");
   if(!home||document.getElementById("compactHomeV28"))return;
   const get=id=>document.getElementById(id);
+  const escapeHTML=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
   const el=(tag,cls,text)=>{
     const node=document.createElement(tag);if(cls)node.className=cls;
     if(text!==undefined)node.textContent=text;return node;
@@ -221,9 +222,9 @@
         }
       }
       yesterdayTable.innerHTML='<div class="compact-gym-table-header"><span>Vakar atlikti pratimai</span><span>Svoris / serijos</span></div>'+
-        flatten.map(x=>'<div class="compact-gym-exercise"><div class="compact-gym-ex-title">'+x.title+
-          '<small>'+(x.weight?x.weight+' kg':'—')+' · '+x.sets+' ser. · kartai '+x.reps+'</small></div>'+
-          '<button class="ghost" type="button" data-edit-gym="'+x.id+'">Redaguoti</button></div>').join("");
+        flatten.map(x=>'<div class="compact-gym-exercise"><div class="compact-gym-ex-title">'+escapeHTML(x.title)+
+          '<small>'+(x.weight?escapeHTML(x.weight)+' kg':'—')+' · '+Number(x.sets||0)+' ser. · kartai '+escapeHTML(x.reps)+'</small></div>'+
+          '<button class="ghost" type="button" data-edit-gym="'+escapeHTML(x.id)+'">Redaguoti</button></div>').join("");
       yesterdayTable.querySelectorAll("button[data-edit-gym]").forEach(b=>b.onclick=()=>
         gymAPI?.open(yesterdayGym.type,yesterday,b.dataset.editGym));
     }else yesterdayTable.replaceChildren();
