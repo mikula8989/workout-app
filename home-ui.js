@@ -36,6 +36,10 @@
   }
   const now=el("p","compact-focus");
   now.id="compactMorningFocus";morning.appendChild(now);
+  // IMPORTANT: adaptive.js continues updating #laterText on every render.
+  // Move it out of the legacy hero BEFORE deleting that hero.
+  const later=get("laterText");
+  if(later){later.classList.add("compact-later");morning.appendChild(later);}
   const start=get("startBtn");
   if(start){start.classList.add("compact-main-start");morning.appendChild(start);}
   const morningDetail=disclosure("Šios dienos pratimai","Peržiūrėti");
