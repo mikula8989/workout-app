@@ -616,3 +616,38 @@ h2{margin:0;font-size:20px}
 .gym-journal-view .hidden{display:none!important}
 #gymJournalLaunch h2{font-size:22px}
 @media(max-width:450px){.gj-card{padding:15px}.gj-card h2{font-size:22px}.gj-set{grid-template-columns:20px repeat(4,minmax(0,1fr));gap:4px}.gj-set input{font-size:14px;padding:10px 2px}.gj-buttons button{font-size:13px}}
+
+/* v28 compact, action-first homepage */
+#homeView .topbar{margin-bottom:10px}
+#homeView .topbar h1{font-size:29px}
+#homeView .day-tabs{margin-bottom:6px;padding-bottom:7px}
+.compact-home-v28{display:flex;flex-direction:column;gap:12px;padding-bottom:26px}
+.compact-home-v28>.card{margin:0}
+.compact-morning,.compact-gym{padding:18px;border-radius:22px}
+.compact-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.compact-card-eyebrow{font-size:12px;font-weight:850;letter-spacing:.10em;color:var(--muted)}
+.compact-mode{color:var(--muted);font-size:11px}
+.compact-morning .big-time{font-size:44px;line-height:1.04;font-weight:900;margin:13px 0 0;letter-spacing:-.05em}
+.compact-focus{font-size:13px;color:var(--muted);line-height:1.4;margin:5px 0 12px}
+#homeView .compact-main-start{width:100%;margin:0;padding:16px 18px;font-size:18px;border-radius:15px;min-height:54px}
+.compact-disclosure{border-top:1px solid var(--line);margin-top:14px}
+.compact-disclosure-heading{display:flex;align-items:center;gap:12px;cursor:pointer;padding:14px 0 1px;list-style:none;min-height:33px}
+.compact-disclosure-heading::-webkit-details-marker{display:none}
+.compact-disclosure-heading strong{font-size:13px;font-weight:750;flex:0 0 auto}
+.compact-disclosure-meta{margin-left:auto;text-align:right;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.compact-chevron{font-size:23px;line-height:1;color:var(--muted);transform-origin:center;transition:transform .15s ease}
+.compact-disclosure[open]>.compact-disclosure-heading .compact-chevron{transform:rotate(180deg)}
+.compact-disclosure-content{padding-top:12px}
+.compact-disclosure-content>.card{margin:0 0 10px;padding:12px;background:var(--card2);border-radius:14px}
+.compact-disclosure-content>.card:last-child{margin-bottom:0}
+.compact-gym #gymJournalLaunch{border:0!important;padding:0!important;margin:0!important;background:transparent!important}
+.compact-gym #gymJournalLaunch h2{font-size:19px;margin:0 0 4px}
+.compact-gym #gymJournalLaunch>p{margin:0 0 10px;line-height:1.45}
+.compact-gym #gymJournalLaunch .gj-buttons{margin:8px 0 0;gap:8px}
+.compact-gym #gymJournalLaunch .gj-buttons button{padding:15px 10px;font-size:15px;font-weight:800;border-radius:14px;background:var(--text);color:var(--bg);border-color:var(--text)}
+.compact-gym #gymJournalLaunch .gj-buttons button:last-child{background:transparent;color:var(--text);border-color:var(--line)}
+.compact-secondary{border:1px solid var(--line);border-radius:16px;padding:0 14px;margin:0;background:var(--card)}
+.compact-secondary>.compact-disclosure-heading{padding:14px 0;min-height:23px}
+.compact-secondary>.compact-disclosure-content{padding-top:0;padding-bottom:12px}
+.compact-secondary .compact-disclosure-heading strong{font-size:14px}
+@media(max-width:390px){.compact-disclosure-meta{font-size:10px}.compact-morning .big-time{font-size:42px}}
