@@ -46,16 +46,45 @@
   move(morningDetail.content,equipment);move(morningDetail.content,sequence);
   const adaptive=get("adaptiveCard");
   move(morningDetail.content,adaptive);
-  // 2. Gym: the existing Gym A/B journal buttons remain primary and untimed.
+  // 2. Gym history is shown first. Do not invite another gym session straight
+  // after a completed workout; keep manual access in the expanded details.
   const gym=el("section","card compact-gym");gym.id="compactGym";
+  const gymStatus=el("div","compact-gym-status");
+  gymStatus.id="compactGymStatus";
+  const gymStatusTitle=el("div","compact-gym-status-title");
+  const gymStatusLine=el("div","compact-gym-status-line");
+  const gymStatusNext=el("div","compact-gym-status-next");
+  const gymStatusCheck=el("span","compact-gym-check","✓");
+  gymStatusTitle.textContent="SPORTO SALĖ";
+  gymStatus.append(gymStatusTitle,gymStatusLine,gymStatusNext);
+  gym.prepend(gymStatus);
   const launcher=get("gymJournalLaunch");
-  move(gym,launcher);
+  const gymLaunchArea=el("div","compact-gym-launch-area");
+  gymLaunchArea.id="compactGymLaunchArea";
+  move(gymLaunchArea,launcher);
+  gym.append(gymLaunchArea);
   const gymDetails=disclosure("Sporto salės grafikas ir planas","Keisti dieną / peržiūrėti");
   gymDetails.details.id="compactGymDetails";
   gym.append(gymDetails.details);
   moveCard(gymDetails.content,"gymFlexCard");
   moveCard(gymDetails.content,"gymPlanCard");
   moveCard(gymDetails.content,"v25GymAdaptCard");
+  // An additional launcher in details provides intentional manual access on
+  // recovery days; both actions use the same Gym A/B journal, with no timer.
+  const manualAccess=el("div","compact-gym-manual-access");
+  const manualCaption=el("p","tiny muted","Treniruotę gali atidaryti ir išimties tvarka. Patikrink, ar jau atsistatei.");
+  const accessButtons=el("div","gj-buttons");
+  for(const type of ["A","B"]){
+    const button=el("button","ghost","Atidaryti Gym "+type);
+    button.type="button";
+    button.addEventListener("click",()=>{
+      const original=get(type==="A"?"gjOpenA":"gjOpenB");
+      original?.click();
+    });
+    accessButtons.append(button);
+  }
+  manualAccess.append(manualCaption,accessButtons);
+  gymDetails.content.appendChild(manualAccess);
   // 3. Balance: keep it closed by default, but allow full review on demand.
   const balance=disclosure("Savaitės balansas","Išskleisti");
   balance.details.id="compactBalance";
@@ -88,8 +117,68 @@
     now.textContent=get("focusText")?.textContent||"";
     const count=get("exerciseCount")?.textContent;
     morningDetail.meta.textContent=count?count+" · išskleisti":"Peržiūrėti";
-    const status=get("gymFlexDetails")?.textContent?.trim();
-    gymDetails.meta.textContent=status&&status.length<65?status:"Keisti dieną / peržiūrėti";
+    const allLogs=(typeof readJson==="function"&&typeof ADAPT_GYM_LOG_KEY!=="undefined")
+      ?readJson(ADAPT_GYM_LOG_KEY,{}):{};
+    let journal={};
+    try{journal=JSON.parse(localStorage.getItem("gymJournalV27"))?.records||{};}catch(_){}
+    // Known, user-reported Gym A from 2026-12-05. Initialize only when no
+    // authoritative log for that date exists, without modifying saved weights.
+    const knownDay="2026-12-05";
+    const seededFlag="gymKnown20261205SeedV29";
+    if(typeof localDateKey==="function" && localDateKey()>=knownDay
+        && localStorage.getItem(seededFlag)!=="yes"
+        && !allLogs[knownDay] && !journal[knownDay]?.A?.completed && !journal[knownDay]?.B?.completed){
+      const recorded={...allLogs};
+      recorded[knownDay]={
+        dayKey:"saturday",templateKey:"A",status:"done",
+        label:"Gym A – keturgalviai ir prisitraukimai",
+        coverage:(typeof ADAPT_GYM_TEMPLATES!=="undefined"
+          ?{...ADAPT_GYM_TEMPLATES.A.coverage}:{}),
+        loggedAt:"2026-12-05T20:32:00+02:00",source:"user-reported-gym-a"
+      };
+      if(typeof writeJson==="function")writeJson(ADAPT_GYM_LOG_KEY,recorded);
+      allLogs[knownDay]=recorded[knownDay];
+    }
+    if(typeof localDateKey==="function" && localDateKey()>=knownDay && localStorage.getItem(seededFlag)!=="yes")localStorage.setItem(seededFlag,"yes");
+    const completed=new Map();
+    for(const [date,log] of Object.entries(allLogs)){
+      if(log?.status!=="done")continue;
+      completed.set(date,{date,type:log.templateKey==="B"?"B":"A"});
+    }
+    for(const [date,byType] of Object.entries(journal)){
+      for(const type of ["A","B"]){
+        if(byType?.[type]?.completed)completed.set(date,{date,type});
+      }
+    }
+    const recent=[...completed.values()].sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
+    const today=typeof localDateKey==="function"?localDateKey():"";
+    const daysSince=recent&&today?Math.round(
+      (new Date(today+"T12:00:00")-new Date(recent.date+"T12:00:00"))/86400000):null;
+    const recovery=recent && daysSince>=0 && daysSince<3;
+    const tomorrowType=recent?.type==="A"?"B":"A";
+    gymStatusCheck.classList.toggle("hidden",!recent);
+    const formatDate=date=>{
+      const d=new Date(date+"T12:00:00");
+      return Number.isNaN(d.getTime())?date:
+        new Intl.DateTimeFormat("lt-LT",{month:"short",day:"numeric"}).format(d);
+    };
+    gymStatusLine.replaceChildren();
+    if(recent){
+      gymStatusLine.append(gymStatusCheck,document.createTextNode(
+        (daysSince===0?"Šiandien":daysSince===1?"Vakar":formatDate(recent.date))+
+        " atlikta Gym "+recent.type));
+      gymStatusNext.textContent=recovery
+        ? "Atsistatymas · kita treniruotė Gym "+tomorrowType+
+          " ne anksčiau kaip "+formatDate(new Date(new Date(recent.date+"T12:00:00").getTime()+3*86400000).toISOString().slice(0,10))
+        : "Kita rekomenduojama treniruotė: Gym "+tomorrowType;
+    }else{
+      gymStatusLine.textContent="Dar nėra užregistruotos sporto salės treniruotės";
+      gymStatusNext.textContent="Gali pasirinkti Gym A arba Gym B";
+    }
+    gymLaunchArea.classList.toggle("hidden",!!recovery);
+    manualAccess.classList.toggle("hidden",!recovery);
+    gymDetails.meta.textContent=recovery?"Istorija ir koregavimas":"Grafikas · istorija";
+
     const balanceText=armSummary?.textContent?.trim();
     compactBalanceMeta.textContent=balanceText
       ? balanceText.replace(/^Patvirtinta per 7 d\.:?\s*/,"").split(". Neužregistruotos")[0].slice(0,66)

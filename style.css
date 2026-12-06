@@ -651,3 +651,15 @@ h2{margin:0;font-size:20px}
 .compact-secondary>.compact-disclosure-content{padding-top:0;padding-bottom:12px}
 .compact-secondary .compact-disclosure-heading strong{font-size:14px}
 @media(max-width:390px){.compact-disclosure-meta{font-size:10px}.compact-morning .big-time{font-size:42px}}
+
+/* v29: last completed Gym session status first; no training CTA during recovery */
+.compact-gym-status{display:grid;gap:7px;margin:0 0 11px}
+.compact-gym-status-title{color:var(--muted);font-size:11px;font-weight:850;letter-spacing:.11em}
+.compact-gym-status-line{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;line-height:1.35}
+.compact-gym-check{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:999px;background:#d7e9dd;color:#22563b;font-size:15px;font-weight:900}
+.compact-gym-status-next{font-size:12px;line-height:1.45;color:var(--muted)}
+.compact-gym-launch-area.hidden,.compact-gym-manual-access.hidden{display:none!important}
+.compact-gym-launch-area #gymJournalLaunch>h2{display:none}
+.compact-gym-launch-area #gymJournalLaunch>p{display:none}
+.compact-gym-manual-access .gj-buttons{margin-top:5px}
+.compact-gym-manual-access button{font-weight:700}
