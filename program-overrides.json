@@ -938,8 +938,8 @@
             "mobility",
             "posture"
           ],
-          "comment": "Nuo keturpėdos: kairė ranka po dešine → dešinė po kaire → ištiesk rankas į Puppy → grįžk į aukštą klūpėjimą ir siek į šonus. Judesius atlik be peties užspaudimo.",
-          "details": "Nuo keturpėdos: kairė ranka po dešine → dešinė po kaire → ištiesk rankas į Puppy → grįžk į aukštą klūpėjimą ir siek į šonus. Judesius atlik be peties užspaudimo.",
+          "comment": "Keturpėda: Thread the Needle į abi puses → Puppy Pose → pereik į klūpimą ir Gate Pose abiem pusėms. Pereik lėtai, kontroliuok pečius ir krūtinės ląstą; juosmens neversk.",
+          "details": "Keturpėda: Thread the Needle į abi puses → Puppy Pose → pereik į klūpimą ir Gate Pose abiem pusėms. Pereik lėtai, kontroliuok pečius ir krūtinės ląstą; juosmens neversk.",
           "segments": [
             {
               "name": "Thread the Needle – kairė",
@@ -960,15 +960,15 @@
               "pose": "puppy"
             },
             {
-              "name": "Klūpint siekti į šoną – kairė",
+              "name": "Gate Pose – kairė koja ištiesta",
               "sec": 30,
-              "cue": "Lėtai atsisėsk ant kulnų ir vėl išsitiesk aukštai klūpėdamas; kairė ranka siekia į šoną.",
+              "cue": "Klūpėk ant dešinio kelio, kairę koją ištiesk į šoną. Dešinę ranką kelk virš galvos ir švelniai lenkis kairėn. Juosmens nespausk.",
               "pose": "kneelSideL"
             },
             {
-              "name": "Klūpint siekti į šoną – dešinė",
+              "name": "Gate Pose – dešinė koja ištiesta",
               "sec": 30,
-              "cue": "Kitos pusės siekimas, dubuo lieka virš kelių.",
+              "cue": "Pakeisk šonus: kairys kelis ant žemės, dešinė koja ištiesta. Kaire ranka siek virš galvos į dešinę, krūtinę laikyk atvertą.",
               "pose": "kneelSideR"
             }
           ],

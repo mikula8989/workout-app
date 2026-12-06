@@ -400,36 +400,27 @@ function setupAudio(){
   if(window.audioCtx.state === "suspended") window.audioCtx.resume();
 }
 // Clear, stronger multi-tone cues (browser output is still capped by device volume).
+// Minimal, gentle workout cues. The device's own volume remains the limit.
 function beep(kind="next"){
   if(!soundEnabled) return;
+  if(!["next","countdown","done","start"].includes(kind))return;
   try{
     setupAudio();
-    const ctx=window.audioCtx, now=ctx.currentTime;
-    const patterns={
-      next:[[880,0,.19],[1175,.22,.24]],
-      rest:[[550,0,.24],[440,.29,.26]],
-      minute:[[1030,0,.15],[1030,.22,.15],[1030,.44,.17]],
-      half:[[790,0,.17],[990,.21,.17]],
-      countdown:[[980,0,.09]],
-      done:[[740,0,.2],[980,.24,.2],[1318,.48,.36]]
-    };
-    (patterns[kind]||patterns.next).forEach(([f,d,duration])=>{
-      const start=now+d, master=ctx.createGain(), osc=ctx.createOscillator(), hi=ctx.createOscillator(), hiGain=ctx.createGain();
-      osc.type="square";osc.frequency.value=f;
-      hi.type="triangle";hi.frequency.value=f*1.5;
-      hiGain.gain.value=.18;
-      master.gain.setValueAtTime(.0001,start);
-      master.gain.linearRampToValueAtTime(.33,start+.015);
-      master.gain.setValueAtTime(.33,start+Math.max(.02,duration-.07));
-      master.gain.linearRampToValueAtTime(.0001,start+duration);
-      osc.connect(master);hi.connect(hiGain).connect(master);master.connect(ctx.destination);
-      osc.start(start);hi.start(start);osc.stop(start+duration+.01);hi.stop(start+duration+.01);
-    });
-    if(navigator.vibrate){
-      const vibes={next:[170,80,170],rest:[270],minute:[90,80,90,80,90],half:[125,70,125],countdown:[50],done:[220,90,220,90,300]};
-      navigator.vibrate(vibes[kind]||vibes.next);
+    const ctx=window.audioCtx,now=ctx.currentTime;
+    const chimes=kind==="countdown"?[[660,0,.105]]:
+      kind==="done"?[[523,0,.23],[659,.28,.25],[784,.57,.45]]:
+      [[587,0,.23]];
+    for(const [hz,delay,duration] of chimes){
+      const o=ctx.createOscillator(),gain=ctx.createGain(),t=now+delay;
+      o.type="sine";o.frequency.setValueAtTime(hz,t);
+      gain.gain.setValueAtTime(.0001,t);
+      gain.gain.exponentialRampToValueAtTime(.19,t+.015);
+      gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+      o.connect(gain);gain.connect(ctx.destination);
+      o.start(t);o.stop(t+duration+.01);
     }
-  }catch(err){console.warn("Garso signalas neprieinamas",err);}
+    if(navigator.vibrate && kind==="done")navigator.vibrate([90,80,130]);
+  }catch(e){console.warn("Garso signalas neprieinamas",e);}
 }
 
 // Screen Wake Lock is a foreground-only browser permission. It is released when
@@ -490,9 +481,6 @@ function tick(){
   stepElapsed++;
   totalRemaining--;
 
-  if(steps[stepIndex]?.type === "work" && stepElapsed > 0 && stepElapsed % 60 === 0 && stepRemaining > 0){
-    beep("minute");
-  }
 
   if(stepRemaining <= 0){
     advanceStep();
@@ -633,7 +621,7 @@ function renderStep(){
     ["setupRow","stepSetup",s.setup],
     ["feelRow","stepFeel",s.feel],
     ["avoidRow","stepAvoid",s.avoid],
-    ["minuteRow","stepMinuteCue",s.minuteCue || (s.type==="work" && s.slotSec>=120 ? "Minutės signalas: tęsk pratimą pagal aprašymą." : null)]
+    ["minuteRow","stepMinuteCue",null]
   ];
   let any = false;
   rows.forEach(([rowId,textId,value])=>{

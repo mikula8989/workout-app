@@ -53,7 +53,12 @@
   move(morningDetail.content,adaptive);
   // 2. Gym history is shown first. Do not invite another gym session straight
   // after a completed workout; keep manual access in the expanded details.
-  const gym=el("section","card compact-gym");gym.id="compactGym";
+  const gym=el("details","card compact-gym");gym.id="compactGym";
+  const gymSummary=el("summary","compact-gym-summary");
+  const gymSummaryLeft=el("span","compact-gym-summary-label","SPORTO SALĖ");
+  const gymSummaryState=el("strong","compact-gym-summary-state","Sporto salės istorija");
+  gymSummary.append(gymSummaryLeft,gymSummaryState,el("span","compact-chevron","⌄"));
+  gym.appendChild(gymSummary);
   const gymStatus=el("div","compact-gym-status");
   gymStatus.id="compactGymStatus";
   const gymStatusTitle=el("div","compact-gym-status-title");
@@ -64,11 +69,16 @@
   yesterdayToggle.id="gymYesterdayLabel";
   const yesterdayCheck=el("input");yesterdayCheck.type="checkbox";yesterdayCheck.id="gymYesterdayDone";
   yesterdayToggle.append(yesterdayCheck,el("span","","Vakar buvau sporto salėje"));
-  const yesterdayTable=el("div","compact-gym-yesterday-table");yesterdayTable.id="gymYesterdayTable";
-  const yesterdayHint=el("p","tiny muted","Paspausk „Redaguoti“ prie pratimo ir įrašyk atliktas serijas, svorius bei pakartojimus.");
+  const yesterdayTable=el("details","compact-gym-yesterday-table");yesterdayTable.id="gymYesterdayTable";
+  const yesterdayHead=el("summary","compact-gym-table-header");
+  yesterdayHead.append(el("strong","","Vakar atlikti pratimai – įvesti duomenis"),el("span","compact-chevron","⌄"));
+  const yesterdayBody=el("div","compact-gym-table-body");
+  yesterdayBody.id="gymYesterdayBody";
+  yesterdayTable.append(yesterdayHead,yesterdayBody);
+  const yesterdayHint=el("p","tiny muted","Svoris ir pakartojimai įrašomi čia pat. Tuščias laukas su „0“ reiškia, kad duomenų dar neįvedei.");
   const cloudStatus=el("span","tiny muted");cloudStatus.id="gymGitHubCloudStatus";
   gymStatus.append(gymStatusTitle,yesterdayToggle,gymStatusLine,gymStatusNext,yesterdayTable,yesterdayHint,cloudStatus);
-  gym.prepend(gymStatus);
+  gym.append(gymStatus);
   const launcher=get("gymJournalLaunch");
   const gymLaunchArea=el("div","compact-gym-launch-area");
   gymLaunchArea.id="compactGymLaunchArea";
@@ -188,7 +198,7 @@
     yesterdayToggle.classList.remove("hidden");
     const hasGymYesterday=!!yesterdayGym;
     gymStatusLine.textContent=hasGymYesterday
-      ? "✓ Vakar atlikta Gym "+yesterdayGym.type
+      ? "Vakar atlikta Gym "+yesterdayGym.type
       : recent ? "Paskutinį kartą: Gym "+recent.type+" · "+formatDate(recent.date)
         : "Neužregistruota sporto salės treniruotė";
     const recovery=recent && daysSince>=0 && daysSince<3;
@@ -200,6 +210,8 @@
     gymLaunchArea.classList.toggle("hidden",!!recovery || hasGymYesterday);
     gymDetails.details.classList.add("hidden");
     yesterdayTable.classList.toggle("hidden",!hasGymYesterday);
+    gymSummaryState.textContent=hasGymYesterday?"✓ Vakar Gym "+yesterdayGym.type:
+      recovery?"Atsistatymas":recent?"Paskutinė: Gym "+recent.type:"Pasirink Gym A arba B";
     yesterdayHint.classList.toggle("hidden",!hasGymYesterday);
     cloudStatus.classList.toggle("hidden",!hasGymYesterday);
     if(hasGymYesterday){
@@ -217,17 +229,42 @@
           const kg=result?.sets?.[0]?.kg||(yesterday==="2026-12-05"?reference[weightId]:"")||"";
           const sets=result?.sets?.length||Number(p.sets||step.sets||0);
           const count=(result?.sets||[]).map(x=>x.reps||((x.left||x.right)?(x.left||"–")+"/"+(x.right||"–"):"")).filter(Boolean).join(" / ");
-          flatten.push({id,title:alias==="row1"?"Vienos rankos trauka, remiantis suoliuku":p.title,
+          flatten.push({id,weightId,title:alias==="row1"?"Vienos rankos trauka, remiantis suoliuku":p.title,
             weight:kg,sets,reps:count||"—"});
         }
       }
-      yesterdayTable.innerHTML='<div class="compact-gym-table-header"><span>Vakar atlikti pratimai</span><span>Svoris / serijos</span></div>'+
-        flatten.map(x=>'<div class="compact-gym-exercise"><div class="compact-gym-ex-title">'+escapeHTML(x.title)+
-          '<small>'+(x.weight?escapeHTML(x.weight)+' kg':'—')+' · '+Number(x.sets||0)+' ser. · kartai '+escapeHTML(x.reps)+'</small></div>'+
-          '<button class="ghost" type="button" data-edit-gym="'+escapeHTML(x.id)+'">Redaguoti</button></div>').join("");
-      yesterdayTable.querySelectorAll("button[data-edit-gym]").forEach(b=>b.onclick=()=>
-        gymAPI?.open(yesterdayGym.type,yesterday,b.dataset.editGym));
-    }else yesterdayTable.replaceChildren();
+      const esc=escapeHTML;
+      yesterdayBody.innerHTML=flatten.map(ex=>{
+        const stored=recorded?.items?.[ex.weightId]||{};
+        const special=ex.id==="split"||ex.id==="row1";
+        const defaultSets=Math.max(1,ex.sets||1);
+        const rowCount=Math.min(8,Math.max(defaultSets,stored.sets?.length||0));
+        let html='<div class="compact-gym-exercise"><strong>'+esc(ex.title)+'</strong>';
+        if(ex.id==="warm"||ex.id==="bike"||ex.id==="stairs"){
+          html+='<div class="tiny muted">Atlikta · trukmės ir laikmačio čia nereikia</div>';
+        }else{
+          html+='<div class="compact-gym-input-head"><span>Serija</span><span>kg</span><span>'+
+            (special?"Kairė":"Kartai")+'</span><span>'+(special?"Dešinė":"RIR")+'</span></div>';
+          for(let index=0;index<rowCount;index++){
+            const item=stored.sets?.[index]||{};
+            const weight=item.kg??(yesterday==="2026-12-05"?ex.weight:"");
+            const input=(key,val)=>'<input type="number" inputmode="decimal" min="0" '+
+              'step="'+(key==="kg"?"0.5":"1")+'" placeholder="0" value="'+esc(val??"")+
+              '" aria-label="'+esc(ex.title)+" – serija "+(index+1)+" "+key+
+              '" data-gym-id="'+esc(ex.weightId)+'" data-gym-set="'+index+'" data-gym-field="'+key+'"/>';
+            html+='<div class="compact-gym-input-row"><span>'+(index+1)+'</span>'+
+              input("kg",weight)+input(special?"left":"reps",special?item.left:item.reps)+
+              input(special?"right":"rir",special?item.right:item.rir)+'</div>';
+          }
+        }
+        html+='</div>';return html;
+      }).join("");
+      yesterdayBody.onchange=event=>{
+        const field=event.target.closest("input[data-gym-id]");if(!field)return;
+        const id=field.dataset.gymId,index=Number(field.dataset.gymSet),key=field.dataset.gymField;
+        gymAPI?.patchSet(yesterday,yesterdayGym.type,id,index,key,field.value);
+      };
+    }else yesterdayBody.replaceChildren();
         const balanceText=armSummary?.textContent?.trim();
     compactBalanceMeta.textContent=balanceText
       ? balanceText.replace(/^Patvirtinta per 7 d\.:?\s*/,"").split(". Neužregistruotos")[0].slice(0,66)

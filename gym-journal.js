@@ -17,6 +17,20 @@ const state={active:false,type:"A",date:"",index:0};
 const notify=()=>window.dispatchEvent(new CustomEvent("gymJournalChanged"));
 function lastKnown(){return read();}
 function completedJournal(date){const d=read().records?.[date];return d?.A?.completed?"A":d?.B?.completed?"B":null;}
+function patchSet(date,type,id,setIndex,field,value){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!["A","B"].includes(type))return false;
+ if(!["kg","reps","left","right","rir"].includes(field)||setIndex<0||setIndex>9)return false;
+ const db=read();db.records=db.records||{};
+ const session=db.records[date]?.[type];if(!session)return false;
+ session.items=session.items||{};
+ const current=session.items[id]||{done:false,note:"",sets:[]};
+ const defaults=id==="row1"?3:id==="split"?3:id==="leg"?3:
+   Number(plan(type).find(p=>p.id===id)?.sets||3);
+ while(current.sets.length<Math.max(defaults,setIndex+1))current.sets.push({kg:"",reps:"",left:"",right:"",rir:""});
+ current.sets[setIndex][field]=String(value).trim();
+ session.items[id]=current;session.updatedAt=new Date().toISOString();
+ save(db);notify();return true;
+}
 function setCompleted(date,type,checked){
  const db=read(),rec=db.records?.[date]?.[type];
  if(!rec)return;
@@ -197,7 +211,7 @@ renderHome=function(){
  const btn=$("startGymBtn");if(btn){btn.onclick=()=>open(adaptGymEntry(localDateKey())?.template?.key||"A");btn.textContent="ATIDARYTI GYM ŽURNALĄ (BE LAIKMAČIO)";}
 };
 window.WorkoutGymJournal={open,read:lastKnown,mergeFromCloud:replaceFromCloud,
-  completedJournal,benchmarks:bench,ensureReportedDay,setCompleted,
+  completedJournal,benchmarks:bench,ensureReportedDay,setCompleted,patchSet,
   getSession:(date,type)=>read().records?.[date]?.[type]||null,
   hasSession:(date,type)=>!!read().records?.[date]?.[type]};
 initialize();renderHome();

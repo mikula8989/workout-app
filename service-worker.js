@@ -1,5 +1,5 @@
-const CACHE = "workout-app-v31-gym-undo-cloud-log";
-const SHELL = ["./program.json","./adaptive.js","./v25-runtime.js","./v26-movements.js","./gym-journal.js","./home-ui.js","./github-sync.js","./","./index.html","./style.css","./app.js","./manifest.json","./icon-192.png","./icon-512.png","./program-overrides.json","./gym-overrides.json","./poses/chair_pose.jpg","./poses/warrior_ii.jpg","./poses/reverse_warrior.jpg","./poses/extended_side_angle.jpg","./poses/goddess_squat.jpg","./poses/wide_leg_forward_fold.jpg","./poses/star_pose.jpg","./poses/yoga_pose_sprite_full.webp","./poses/yoga_pose_sprite_clean.webp"];
+const CACHE = "workout-app-v32-quiet-cues-prep-photos-gym-inline";
+const SHELL = ["./program.json","./adaptive.js","./v25-runtime.js","./v26-movements.js","./v32-yoga-photos.js","./gym-journal.js","./home-ui.js","./github-sync.js","./","./index.html","./style.css","./app.js","./manifest.json","./icon-192.png","./icon-512.png","./program-overrides.json","./gym-overrides.json","./poses/chair_pose.jpg","./poses/warrior_ii.jpg","./poses/reverse_warrior.jpg","./poses/extended_side_angle.jpg","./poses/goddess_squat.jpg","./poses/wide_leg_forward_fold.jpg","./poses/star_pose.jpg","./poses/yoga_pose_sprite_full.webp","./poses/yoga_pose_sprite_clean.webp"];
 const EXERCISE_IMAGES = [
   "./assets/exercises/ab_wheel.webp",
   "./assets/exercises/adductor_raise.webp",

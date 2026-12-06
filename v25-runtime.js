@@ -247,7 +247,7 @@ function v25Init(){
 function v25SyncTimeline(){
  const step=activeStep();
  if(!step||!v25State)return;
- const elapsed=Math.max(0,Number(stepElapsed)||0),timeline=v25State.timeline;
+ const prep=v32Prep(),elapsed=Math.min(step.slotSec,Math.max(0,Math.round((stepElapsed-prep)*step.slotSec/Math.max(1,step.slotSec-prep)))),timeline=v25State.timeline;
  // Completed work phases are approximate until reviewed. Never count future sets.
  timeline.forEach(item=>{
    if(item.kind!=="work"||elapsed<item.end)return;
@@ -258,7 +258,6 @@ function v25SyncTimeline(){
  const active=timeline[index===-1?timeline.length-1:index];
  if(!active)return;
  if(v25State.lastStage!==index){
-   if(v25State.lastStage>=0)beep(active.kind==="rest"?"rest":"next");
    v25State.lastStage=index;
    v25PartRef=null;
  }
@@ -267,28 +266,80 @@ function v25SyncTimeline(){
  v25State.round=active.round;
  v25State.phaseRemaining=Math.max(0,active.end-elapsed);
 }
+
+// Preparation is INCLUDED in each block's existing slot, so the session
+// duration stays unchanged. Existing REST blocks already provide transition.
+function v32Prep(){
+ const step=activeStep();
+ return step&&step.type!=="rest"&&stepIndex>0&&steps[stepIndex-1]?.type!=="rest"
+   ?Math.min(10,Math.floor(step.slotSec/4)):0;
+}
+function v32PoseSchedule(step){
+ const seg=step?.segments||[],prep=v32Prep(),transition=10;
+ if(!seg.length)return [];
+ const available=Math.max(seg.length*5,step.slotSec-prep-transition*(seg.length-1));
+ const sum=seg.reduce((n,x)=>n+x.sec,0)||1;
+ let cursor=prep;
+ return seg.map((pose,i)=>{
+  if(i)cursor+=transition;
+  const length=i===seg.length-1?Math.max(1,step.slotSec-cursor):
+    Math.max(1,Math.floor(available*pose.sec/sum));
+  const result={pose,start:cursor,end:cursor+length,transitionStart:i?cursor-transition:0};
+  cursor+=length;return result;
+ });
+}
 function v25SetLabel(){
  const step=activeStep();if(!step)return;
  const panel=document.getElementById("v25SetPanel"),stage=document.getElementById("v25YogaStage");
  if(panel)panel.classList.toggle("hidden",!v25State||step.type==="rest");
+
+ const prep=v32Prep(),inPrep=prep>0&&stepElapsed<prep;
+ const stepTitle=document.getElementById("stepTitle");
+ const mainTimer=document.getElementById("stepTimer");
+ const details=document.getElementById("stepDetails");
+ if(inPrep){
+   stepTitle.textContent="PASIRUOŠK: "+step.title;
+   mainTimer.textContent=fmt(prep-stepElapsed);
+   details.textContent="Pereik į kitą poziciją. Darbo laikas prasidės pasibaigus pasiruošimui.";
+ }else if(stepTitle?.textContent?.startsWith("PASIRUOŠK:")){
+   stepTitle.textContent=step.title;details.textContent=step.comment||step.details||"";
+ }
  if(stage){
-   const parts=step.segments;stage.classList.toggle("hidden",!parts?.length);
-   if(parts?.length){
-     let elapsed=stepElapsed,found=parts[parts.length-1];
-     for(const part of parts){if(elapsed<part.sec){found=part;break;}elapsed-=part.sec;}
-     const phaseKey=step.id+":"+found.name;
+   const parts=step.segments||[];
+   stage.classList.toggle("hidden",!parts.length);
+   if(parts.length){
+     const schedule=v32PoseSchedule(step),t=stepElapsed;
+     let item=schedule[schedule.length-1],transition=false,remaining=0;
+     for(const candidate of schedule){
+       if(t<candidate.end){item=candidate;break;}
+     }
+     transition=t<item.start;
+     remaining=transition?item.start-t:Math.max(0,item.end-t);
+     const phaseKey=step.id+":"+item.pose.name+(transition?":paruošti":":dirbti");
      if(stage.dataset.activePose!==phaseKey){
        stage.dataset.activePose=phaseKey;
-       stage.innerHTML='<div class="v26-phase-clock"></div>'+(window.v26StageMarkup?window.v26StageMarkup(found):'<strong>'+found.name+'</strong><p>'+ (found.cue||"") +'</p>');
-       if(stepElapsed>0)beep("next");
+       stage.innerHTML='<div class="v26-phase-clock"></div>'+
+        (window.v26StageMarkup?window.v26StageMarkup(item.pose):
+         '<strong>'+item.pose.name+'</strong><p>'+(item.pose.cue||"")+'</p>');
+       const externalPhoto=stage.querySelector(".v32-photo");
+       if(externalPhoto)externalPhoto.onerror=()=>{
+         externalPhoto.style.display="none";
+         const fallback=document.createElement("p");
+         fallback.className="tiny muted";
+         fallback.textContent="Nuotrauka neprieinama neprisijungus prie interneto. Atidaryk šaltinio nuorodą.";
+         externalPhoto.parentElement?.appendChild(fallback);
+       };
      }
-     const clock=stage.querySelector(".v26-phase-clock");if(clock)clock.textContent="DABAR · "+fmt(Math.max(0,found.sec-elapsed));
-     if(stage.dataset.prevPhase!==phaseKey){stage.dataset.prevPhase=phaseKey;}
-
+     const clock=stage.querySelector(".v26-phase-clock");
+     if(clock)clock.textContent=(transition?"PEREIK Į POZĄ · ":"DABAR · ")+fmt(remaining);
+     const main=stage.querySelector(".v26-pose-head");
+     if(main)main.classList.toggle("is-transition",transition);
+     if(!inPrep && !transition && stepTitle)stepTitle.textContent=item.pose.name;
+     if(!inPrep && details)details.textContent=item.pose.cue||step.comment||"";
    }
  }
  const warning=document.getElementById("v25ImageWarning");
- if(warning){warning.classList.toggle("hidden",!step.imageReview);warning.textContent=step.imageReview?"Iliustracijos patikra: "+step.imageReview:"";}
+ if(warning){warning.classList.toggle("hidden",!!step.segments?.length||!step.imageReview);warning.textContent=step.imageReview?"Iliustracijos patikra: "+step.imageReview:"";}
  if(!v25State||step.type==="rest")return;
  v25SyncTimeline();
  const active=v25State.part,kind=v25State.phase;
@@ -325,10 +376,8 @@ const baseTick=tick;
 tick=function(){
  if(!running)return;
  if(v25State) v25SyncTimeline();
- const slot=steps[stepIndex]?.slotSec||0;
- if(steps[stepIndex]?.type==="work" && slot>=90 && stepElapsed===Math.floor(slot/2))beep("half");
- if(steps[stepIndex]?.type==="work" && stepRemaining===11)beep("rest");
- if(steps[stepIndex]?.type==="work" && stepRemaining<=4 && stepRemaining>=2)beep("countdown");
+ // Exactly three gentle countdown tones at 3, 2 and 1 seconds.
+ if(stepRemaining>=1&&stepRemaining<=3&&steps[stepIndex]?.type!=="rest")beep("countdown");
  baseTick(); // ALWAYS advance at zero; never hold at 00:01.
 };
 const originalAutosave=adaptAutosaveSessionProgress;
@@ -451,10 +500,13 @@ if(armSubmit)armSubmit.onclick=()=>{
 const armDate=document.getElementById("v26ArmDate");if(armDate)armDate.value=localDateKey();
 
 const oldStart=startSession;
-startSession=async function(){v25StepRef=null;v25PartRef=null;v25State=null;v25Done={};v25MorningDay=localDateKey();await oldStart();};
+startSession=async function(){v25StepRef=null;v25PartRef=null;v25State=null;v25Done={};v25MorningDay=localDateKey();await oldStart();if(!gymRun)beep("start");};
 const begin=document.getElementById("startBtn");if(begin)begin.onclick=()=>{gymRun=false;startSession();};
 const oldSave=adaptSaveSessionReview;
 // Return the existing session review to its save button, now wrapped above.
 const saveBtn=document.getElementById("doneBtn");if(saveBtn)saveBtn.onclick=()=>adaptSaveSessionReview();
+const yogaStage=document.getElementById("v25YogaStage");
+const phaseCard=document.getElementById("phaseCard"),timerNode=document.getElementById("stepTimer");
+if(yogaStage&&phaseCard&&timerNode)phaseCard.insertBefore(yogaStage,timerNode);
 if(PROGRAM)renderHome();
 })();
