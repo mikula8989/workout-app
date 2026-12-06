@@ -14,6 +14,51 @@ const names={split:"Split Squat trumpu žingsniu su atrama",row1:"Vienos rankos 
 const canonical=id=>({"split-gym":"split","leg-a":"leg","leg-b":"leg","row":"row","trx":"trx","back":"back","pull-a":"pullA","pull-b":"pullB","ham-curl":"ham"}[id]||id);
 const variants={row:[{id:"row1",title:names.row1,sets:3,reps:"8–12 kiekvienai rankai",comment:"Viena ranka remiasi į suoliuką, liemuo stabilus ir beveik horizontalus; kelk gyrą link klubo, nesuk nugaros.",unilateral:true}],trx:[{id:"bandface",title:"Face Pull su guma",sets:3,reps:"10–15",comment:"Gumą trauk link veido, išoriškai pasuk dilbius, pečiai nejuda prie ausų."}]};
 const state={active:false,type:"A",date:"",index:0};
+const notify=()=>window.dispatchEvent(new CustomEvent("gymJournalChanged"));
+function lastKnown(){return read();}
+function completedJournal(date){const d=read().records?.[date];return d?.A?.completed?"A":d?.B?.completed?"B":null;}
+function setCompleted(date,type,checked){
+ const db=read(),rec=db.records?.[date]?.[type];
+ if(!rec)return;
+ rec.completed=!!checked;rec.updatedAt=new Date().toISOString();
+ save(db);notify();
+}
+function ensureReportedDay(date,type){
+ const db=read();db.records=db.records||{};
+ const existing=db.records[date]?.[type];
+ if(existing)return;
+ const items=plan(type);
+ if(!items.length)return;
+ const rows={};
+ const make=(weight,count,sides,note)=>({title:"",done:true,note:note||"",
+   sets:Array.from({length:count},()=>({kg:weight,reps:"",left:sides?"":"",right:sides?"":"",rir:""}))});
+ rows.warm={title:"Dviratis ir mentiniai prisitraukimai",done:true,note:"Atliktas apšilimas; trukmė nežinoma",sets:[]};
+ rows.pullA={title:"Asistuoti prisitraukimai – jėga",done:true,note:"Atlikta; asistavimo svoris ir pakartojimai nežinomi",sets:Array.from({length:3},()=>({kg:"",reps:"",rir:""}))};
+ rows.split=make("12",3,true,"12 kg gyra vienoje rankoje; po 3 serijas kiekvienai kojai; pakartojimai nežinomi");
+ rows.row1=make("16",3,true,"16 kg gyra viena ranka, kita remiasi į suoliuką; po 3 serijas kiekvienai rankai");
+ rows.leg=make("30",3,false,"30 kg Leg Extension treniruoklyje; trys serijos");
+ rows.back=make("",2,false,"Atlikta, svoris / pakartojimai nežinomi");
+ rows.trx=make("",2,false,"Atlikta, svoris / pakartojimai nežinomi");
+ rows.bike={title:"Dviratis – 2 zona",done:true,note:"Atlikta po treniruotės",sets:[]};
+ db.records[date]=db.records[date]||{};
+ db.records[date][type]={createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),completed:true,
+   completedAt:new Date().toISOString(),source:"user-reported-baseline",items:rows,
+   variants:{row:"row1"},order:items.map(x=>x.id)};
+ save(db);notify();
+}
+function replaceFromCloud(cloud){if(!cloud||!cloud.records)return;
+ const own=read(),merged={...own,records:{...(cloud.records||{})},baseline:{...(cloud.baseline||{}),...(own.baseline||{})}};
+ for(const [date,types] of Object.entries(own.records||{})){
+  merged.records[date]=merged.records[date]||{};
+  for(const [type,local] of Object.entries(types||{})){
+   const remote=merged.records[date][type];
+   if(!remote||String(local.updatedAt||"")>String(remote.updatedAt||""))merged.records[date][type]=local;
+  }
+ }
+ save(merged);
+ if(state.active)render();
+ if(typeof renderHome==="function")renderHome();
+}
 function plan(type){
  const gym=PROGRAM?.days?.[type==="B"?"thursday":"monday"]?.gymPlan;if(!gym)return [];
  const rows=[];
@@ -33,7 +78,7 @@ function currentRecord(){
 function writeRecord(fn){
  const db=read();db.records=db.records||{};db.records[state.date]=db.records[state.date]||{};
  const rec=db.records[state.date][state.type]||{items:{},order:[],variants:{},completed:false};
- fn(rec);rec.updatedAt=new Date().toISOString();db.records[state.date][state.type]=rec;save(db);
+ fn(rec);rec.updatedAt=new Date().toISOString();db.records[state.date][state.type]=rec;save(db);notify();
 }
 function exerciseAt(i){
  const rec=currentRecord(),base=plan(state.type),id=rec.order[i],item=base.find(p=>p.id===id);
@@ -92,10 +137,11 @@ function collect(){
  writeRecord(r=>{r.items[ex.id]=data;});
 }
 function goto(i){collect();state.index=Math.max(0,Math.min(i,currentRecord().order.length-1));render();}
-function open(type){
+function open(type,date,exerciseId){
  const items=plan(type);if(!items.length){alert("Nėra sporto salės plano.");return;}
- state.type=type;state.date=localDateKey();state.index=0;state.active=true;
+ state.type=type;state.date=date||localDateKey();state.index=0;state.active=true;
  writeRecord(r=>{if(!r.order?.length)r.order=items.map(x=>x.id);});
+ if(exerciseId){const index=currentRecord().order.indexOf(exerciseId);if(index>=0)state.index=index;}
  homeView.classList.add("hidden");sessionView.classList.add("hidden");doneView.classList.add("hidden");
  $("gymJournalView").classList.remove("hidden");render();
 }
@@ -104,8 +150,16 @@ function close(finish){
  if(finish){
   writeRecord(r=>{r.completed=true;r.completedAt=new Date().toISOString();});
   const current=adaptGymEntry(state.date);
-  if(current?.template?.key!==state.type)adaptSetGymToday(true,state.type);
-  if(adaptGymEntry(state.date)?.template?.key===state.type)adaptMarkGymDoneToday();
+  if(state.date===localDateKey()){
+    if(current?.template?.key!==state.type)adaptSetGymToday(true,state.type);
+    if(adaptGymEntry(state.date)?.template?.key===state.type)adaptMarkGymDoneToday();
+  }else{
+    const logs=readJson(ADAPT_GYM_LOG_KEY,{});
+    logs[state.date]={...(logs[state.date]||{}),status:"done",templateKey:state.type,
+      dayKey:adaptDayKeyForDateKey(state.date),label:adaptGymTemplate(state.type).label,
+      coverage:{...adaptGymTemplate(state.type).coverage},loggedAt:new Date().toISOString()};
+    writeJson(ADAPT_GYM_LOG_KEY,logs);
+  }
  }
  state.active=false;$("gymJournalView").classList.add("hidden");homeView.classList.remove("hidden");renderHome();
 }
@@ -142,5 +196,9 @@ renderHome=function(){
  oldHome();
  const btn=$("startGymBtn");if(btn){btn.onclick=()=>open(adaptGymEntry(localDateKey())?.template?.key||"A");btn.textContent="ATIDARYTI GYM ŽURNALĄ (BE LAIKMAČIO)";}
 };
+window.WorkoutGymJournal={open,read:lastKnown,mergeFromCloud:replaceFromCloud,
+  completedJournal,benchmarks:bench,ensureReportedDay,setCompleted,
+  getSession:(date,type)=>read().records?.[date]?.[type]||null,
+  hasSession:(date,type)=>!!read().records?.[date]?.[type]};
 initialize();renderHome();
 })();

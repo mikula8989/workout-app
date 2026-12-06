@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "description": "Gym workout history. Public repository. Reps left blank when not reported.",
+  "updatedAt": "2026-12-06",
+  "journal": {
+    "baseline": {
+      "split": {
+        "date": "2026-12-05",
+        "weight": "12",
+        "count": 3,
+        "unit": "kg gyra vienoje rankoje",
+        "note": "3 serijos kiekvienai kojai; pakartojimų nežinoma"
+      },
+      "row1": {
+        "date": "2026-12-05",
+        "weight": "16",
+        "count": 3,
+        "unit": "kg gyra vienoje rankoje",
+        "note": "3 serijos kiekvienai rankai; pakartojimų nežinoma"
+      },
+      "leg": {
+        "date": "2026-12-05",
+        "weight": "30",
+        "count": 3,
+        "unit": "kg treniruoklis",
+        "note": "3 serijos; pakartojimų nežinoma"
+      }
+    },
+    "records": {
+      "2026-12-05": {
+        "A": {
+          "source": "user-reported-baseline",
+          "completed": true,
+          "items": {
+            "warm": {
+              "title": "Dviratis ir mentiniai prisitraukimai",
+              "done": true,
+              "note": "Apšilimas atliktas, trukmė nepatikslinta",
+              "sets": []
+            },
+            "pullA": {
+              "title": "Asistuoti prisitraukimai – jėga",
+              "done": true,
+              "note": "Atlikta, asistavimo lygis ir pakartojimai nepateikti",
+              "sets": [
+                {
+                  "kg": "",
+                  "reps": "",
+                  "left": "",
+                  "right": "",
+                  "rir": ""
+                },
+                {
+                  "kg": "",
+                  "reps": "",
+                  "left": "",
+                  "right": "",
+                  "rir": ""
+                },
+                {
+                  "kg": "",
+                  "reps": "",
+                  "left": "",
+                  "right": "",
+                  "rir": ""
+                }
+              ]
+            },
+            "split": {
+              "title": "Split Squat trumpu žingsniu su atrama",
+              "done": true,
+              "note": "12 kg gyra vienoje rankoje. Po 3 serijas kiekvienai kojai; pakartojimai nepateikti.",
+              "sets": [
+                {
+                  "kg": "12",
+                  "reps": "",
+                  "left": "",
+                  "right": "",
+                  "rir": ""
+                },
+                {
+                  "kg": "12",
+                  "reps": "",
+                  "left": "",
+                  "right": "",
+                  "rir": ""
+                },
+                {
+                  "kg": "12",
+                  "reps": "",
+                  "left": "",
+                  "right": "",
+                  "rir": ""
+                }
+              ]
+            },
+            "leg": {
+              "title": "Leg Extension",
+              "done": true,
+              "note": "30 kg treniruoklyje; 3 serijos. Pakartojimai nepateikti.",
+              "sets": [
+                {
+                  "kg": "30",
+                  "reps": "",
+                  "left": "",
+                  "right": "",
+                  "rir": ""
+                },
+                {
+                  "kg": "30",
+                  "reps": "",
+                  "left": "",
+                  "right": "",
+                  "rir": ""
+                },
+                {
+                  "kg": "30",
+                  "reps": "",
+                  "left": "",
+                  "right": "",
+                  "rir": ""
+                }
+              ]
+            },
+            "row1": {
+              "title": "Vienos rankos trauka pasilenkus, remiantis suoliuku",
+              "done": true,
+              "note": "16 kg gyra, po 3 serijas kiekvienai rankai. Pakartojimai nepateikti.",
+              "sets": [
+                {
+                  "kg": "16",
+                  "reps": "",
+                  "left": "",
+                  "right": "",
+                  "rir": ""
+                },
+                {
+                  "kg": "16",
+                  "reps": "",
+                  "left": "",
+                  "right": "",
+                  "rir": ""
+                },
+                {
+                  "kg": "16",
+                  "reps": "",
+                  "left": "",
+                  "right": "",
+                  "rir": ""
+                }
+              ]
+            },
+            "back": {
+              "title": "45° Back Extension",
+              "done": true,
+              "note": "Atlikta, svoris ir pakartojimai nepateikti.",
+              "sets": [
+                {
+                  "kg": "",
+                  "reps": "",
+                  "left": "",
+                  "right": "",
+                  "rir": ""
+                },
+                {
+                  "kg": "",
+                  "reps": "",
+                  "left": "",
+                  "right": "",
+                  "rir": ""
+                }
+              ]
+            },
+            "trx": {
+              "title": "TRX Face Pull",
+              "done": true,
+              "note": "Atlikta superset principu su nugaros tiesimu; tikslus skaičius nepatikslintas.",
+              "sets": [
+                {
+                  "kg": "",
+                  "reps": "",
+                  "left": "",
+                  "right": "",
+                  "rir": ""
+                },
+                {
+                  "kg": "",
+                  "reps": "",
+                  "left": "",
+                  "right": "",
+                  "rir": ""
+                }
+              ]
+            },
+            "bike": {
+              "title": "Dviratis – 2 zona",
+              "done": true,
+              "note": "Atlikta treniruotės pabaigoje.",
+              "sets": []
+            }
+          },
+          "order": [
+            "warm",
+            "pullA",
+            "split",
+            "leg",
+            "row",
+            "back",
+            "trx",
+            "bike"
+          ],
+          "variants": {
+            "row": "row1"
+          },
+          "updatedAt": "2026-12-06T00:00:00+02:00"
+        }
+      }
+    }
+  },
+  "calendar": {
+    "2026-12-05": {
+      "dayKey": "saturday",
+      "templateKey": "A",
+      "status": "done",
+      "label": "Gym A – keturgalviai ir prisitraukimai",
+      "source": "user-reported",
+      "coverage": {
+        "quads": 1,
+        "back": 1,
+        "hamstrings": 0.6,
+        "glutes": 0.7,
+        "biceps": 0.3,
+        "shoulders": 0.4,
+        "conditioning": 1
+      },
+      "loggedAt": "2026-12-06T00:00:00+02:00"
+    }
+  }
+}
