@@ -1,5 +1,5 @@
 {
-  "version": "v26-2026-12-04",
+  "version": "v33-2026-12-07",
   "timezone": "Europe/Vilnius",
   "defaultSessionMinutes": 30,
   "days": {
@@ -18,7 +18,7 @@
       "steps": [
         {
           "id": "pf",
-          "title": "360° kvėpavimas ir dubens dugnas",
+          "title": "360° Breathing + Pelvic Floor",
           "type": "work",
           "slotSec": 180,
           "tier": "T1",
@@ -32,11 +32,11 @@
           "segments": [
             {
               "name": "Kvėpavimas",
-              "sec": 50
+              "sec": 51
             },
             {
               "name": "Lėti susitraukimai su atpalaidavimu",
-              "sec": 80
+              "sec": 79
             },
             {
               "name": "Greiti sutraukimai ir ramybė",
@@ -47,11 +47,12 @@
             "core",
             "pelvic_floor"
           ],
-          "imageKey": "breathing"
+          "imageKey": "breathing",
+          "legacyTitle": "360° kvėpavimas ir dubens dugnas"
         },
         {
           "id": "ab-wheel",
-          "title": "Ab Wheel klūpant",
+          "title": "Kneeling Ab Wheel",
           "type": "work",
           "slotSec": 150,
           "tier": "T1",
@@ -65,10 +66,11 @@
           "tags": [
             "core"
           ],
-          "imageKey": "ab_wheel"
+          "imageKey": "ab_wheel",
+          "legacyTitle": "Ab Wheel klūpant"
         },
         {
-          "title": "POILSIS / perėjimas",
+          "title": "Rest / Transition",
           "type": "rest",
           "slotSec": 30,
           "tier": "T3",
@@ -79,7 +81,7 @@
         },
         {
           "id": "getup",
-          "title": "Turkiškas atsistojimas su hanteliu",
+          "title": "Turkish Get-Up",
           "type": "work",
           "slotSec": 210,
           "tier": "T2",
@@ -95,10 +97,11 @@
             "hips",
             "core"
           ],
-          "imageKey": "turkish_getup"
+          "imageKey": "turkish_getup",
+          "legacyTitle": "Turkiškas atsistojimas su hanteliu"
         },
         {
-          "title": "POILSIS / perėjimas",
+          "title": "Rest / Transition",
           "type": "rest",
           "slotSec": 30,
           "tier": "T3",
@@ -109,7 +112,7 @@
         },
         {
           "id": "chin",
-          "title": "Smakro pritraukimas gulint",
+          "title": "Supine Chin Tuck",
           "type": "work",
           "slotSec": 90,
           "tier": "T3",
@@ -123,7 +126,8 @@
           "tags": [
             "posture"
           ],
-          "imageKey": "chin_tucks"
+          "imageKey": "chin_tucks",
+          "legacyTitle": "Smakro pritraukimas gulint"
         },
         {
           "id": "wall",
@@ -142,11 +146,12 @@
             "posture",
             "shoulders"
           ],
-          "imageKey": "wall_slides"
+          "imageKey": "wall_slides",
+          "legacyTitle": "Wall Slides"
         },
         {
           "id": "ytw",
-          "title": "Prone Y–T–W",
+          "title": "Prone Y-T-W",
           "type": "work",
           "slotSec": 180,
           "tier": "T2",
@@ -161,10 +166,11 @@
             "posture",
             "shoulders"
           ],
-          "imageKey": "prone_ytw"
+          "imageKey": "prone_ytw",
+          "legacyTitle": "Prone Y–T–W"
         },
         {
-          "title": "POILSIS / perėjimas",
+          "title": "Rest / Transition",
           "type": "rest",
           "slotSec": 30,
           "tier": "T3",
@@ -175,7 +181,7 @@
         },
         {
           "id": "yoga-monday",
-          "title": "Joga: stuburas → šlaunys → krūtinė",
+          "title": "Vinyasa Flow — Sun Salutation",
           "slotSec": 270,
           "type": "work",
           "tier": "T2",
@@ -188,47 +194,242 @@
             "mobility",
             "posture"
           ],
-          "comment": "Sklandus perėjimas: keturpėda → dubuo aukštyn → kairės kojos įtūpstas → per keturpėdą dešinės kojos įtūpstas → nusileisk ant pilvo į žemą Cobra. Kvėpuok su judesiu. Jei nugarą ar koją skauda, Cobra praleisk.",
-          "details": "Sklandus perėjimas: keturpėda → dubuo aukštyn → kairės kojos įtūpstas → per keturpėdą dešinės kojos įtūpstas → nusileisk ant pilvo į žemą Cobra. Kvėpuok su judesiu. Jei nugarą ar koją skauda, Cobra praleisk.",
+          "comment": "Stuburo judrumas, peties kontrolė, klubų lenkiamieji ir dinaminė ištvermė. Flow: susiję judesiai pagal kvėpavimą, kartojamas visas ciklas 2 k.",
+          "details": "Stuburo judrumas, peties kontrolė, klubų lenkiamieji ir dinaminė ištvermė. Flow: susiję judesiai pagal kvėpavimą, kartojamas visas ciklas 2 k.",
           "segments": [
             {
-              "name": "Cat–Cow",
-              "sec": 40,
-              "cue": "Keturpėdoje iškvėpdamas apvalink nugarą; įkvėpdamas švelniai atverk krūtinę.",
-              "pose": "catcow"
+              "name": "Cat-Cow",
+              "sec": 8,
+              "cue": "Įkvėpk atverdama(s) krūtinę, iškvėpk suapvalindama(s) nugarą.",
+              "pose": "catcow",
+              "round": 1
             },
             {
-              "name": "Downward Dog sulenktais keliais",
-              "sec": 50,
-              "cue": "Iš keturpėdos pakelk dubenį į viršų; keliai minkšti, kaitaliok kulnų leidimą.",
-              "pose": "downward"
+              "name": "Downward-Facing Dog",
+              "sec": 16,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 1
             },
             {
-              "name": "Žemas įtūpstas – kairė",
-              "sec": 70,
-              "cue": "Perkelk kairę pėdą tarp delnų, galinis kelis ant žemės, įkvėpdamas siek virš galvos.",
-              "pose": "lungeL"
+              "name": "Plank Pose",
+              "sec": 6,
+              "cue": "Iš Down Dog perkelk pečius virš riešų. Pilvas aktyvus.",
+              "pose": "plank",
+              "round": 1
             },
             {
-              "name": "Žemas įtūpstas – dešinė",
-              "sec": 70,
-              "cue": "Pakeisk kojas per keturpėdą; dešinė pėda priekyje, dubuo ramus, rankos aukštyn.",
-              "pose": "lungeR"
+              "name": "Knees-Down Lowering",
+              "sec": 7,
+              "cue": "Nuleisk kelius, sulenk alkūnes arti liemens ir lėtai leisk krūtinę. Jokių skausmų.",
+              "pose": "lower",
+              "round": 1
             },
             {
-              "name": "Žema Cobra",
-              "sec": 40,
-              "cue": "Nusileisk ant pilvo, alkūnės sulenktos, kelk tik krūtinę, nespausk juosmens.",
-              "pose": "cobra"
+              "name": "Low Cobra",
+              "sec": 7,
+              "cue": "Įkvėpk, švelniai kelk krūtinę. Alkūnės sulenktos, juosmuo ilgas.",
+              "pose": "cobra",
+              "round": 1
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 8,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 1
+            },
+            {
+              "name": "Low Lunge — Left",
+              "sec": 8,
+              "cue": "Kairė pėda priekyje, dešinys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeL",
+              "round": 1
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 16,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 1
+            },
+            {
+              "name": "Plank Pose",
+              "sec": 6,
+              "cue": "Iš Down Dog perkelk pečius virš riešų. Pilvas aktyvus.",
+              "pose": "plank",
+              "round": 1
+            },
+            {
+              "name": "Knees-Down Lowering",
+              "sec": 7,
+              "cue": "Nuleisk kelius, sulenk alkūnes arti liemens ir lėtai leisk krūtinę. Jokių skausmų.",
+              "pose": "lower",
+              "round": 1
+            },
+            {
+              "name": "Low Cobra",
+              "sec": 7,
+              "cue": "Įkvėpk, švelniai kelk krūtinę. Alkūnės sulenktos, juosmuo ilgas.",
+              "pose": "cobra",
+              "round": 1
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 8,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 1
+            },
+            {
+              "name": "Low Lunge — Right",
+              "sec": 8,
+              "cue": "Dešinė pėda priekyje, kairys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeR",
+              "round": 1
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 8,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 1
+            },
+            {
+              "name": "Standing Forward Fold",
+              "sec": 7,
+              "cue": "Iš klubo lenkis pirmyn sulenktais keliais, neversk tempimo.",
+              "pose": "hinge",
+              "round": 1
+            },
+            {
+              "name": "Mountain Pose",
+              "sec": 6,
+              "cue": "Išsitiesk, rankos šonuose, įkvėpk.",
+              "pose": "mountain",
+              "round": 1
+            },
+            {
+              "name": "Cat-Cow",
+              "sec": 8,
+              "cue": "Įkvėpk atverdama(s) krūtinę, iškvėpk suapvalindama(s) nugarą.",
+              "pose": "catcow",
+              "round": 2
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 16,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 2
+            },
+            {
+              "name": "Plank Pose",
+              "sec": 6,
+              "cue": "Iš Down Dog perkelk pečius virš riešų. Pilvas aktyvus.",
+              "pose": "plank",
+              "round": 2
+            },
+            {
+              "name": "Knees-Down Lowering",
+              "sec": 7,
+              "cue": "Nuleisk kelius, sulenk alkūnes arti liemens ir lėtai leisk krūtinę. Jokių skausmų.",
+              "pose": "lower",
+              "round": 2
+            },
+            {
+              "name": "Low Cobra",
+              "sec": 7,
+              "cue": "Įkvėpk, švelniai kelk krūtinę. Alkūnės sulenktos, juosmuo ilgas.",
+              "pose": "cobra",
+              "round": 2
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 8,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 2
+            },
+            {
+              "name": "Low Lunge — Left",
+              "sec": 8,
+              "cue": "Kairė pėda priekyje, dešinys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeL",
+              "round": 2
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 14,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 2
+            },
+            {
+              "name": "Plank Pose",
+              "sec": 6,
+              "cue": "Iš Down Dog perkelk pečius virš riešų. Pilvas aktyvus.",
+              "pose": "plank",
+              "round": 2
+            },
+            {
+              "name": "Knees-Down Lowering",
+              "sec": 7,
+              "cue": "Nuleisk kelius, sulenk alkūnes arti liemens ir lėtai leisk krūtinę. Jokių skausmų.",
+              "pose": "lower",
+              "round": 2
+            },
+            {
+              "name": "Low Cobra",
+              "sec": 7,
+              "cue": "Įkvėpk, švelniai kelk krūtinę. Alkūnės sulenktos, juosmuo ilgas.",
+              "pose": "cobra",
+              "round": 2
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 7,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 2
+            },
+            {
+              "name": "Low Lunge — Right",
+              "sec": 7,
+              "cue": "Dešinė pėda priekyje, kairys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeR",
+              "round": 2
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 7,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 2
+            },
+            {
+              "name": "Standing Forward Fold",
+              "sec": 7,
+              "cue": "Iš klubo lenkis pirmyn sulenktais keliais, neversk tempimo.",
+              "pose": "hinge",
+              "round": 2
+            },
+            {
+              "name": "Mountain Pose",
+              "sec": 15,
+              "cue": "Išsitiesk, rankos šonuose, įkvėpk.",
+              "pose": "mountain",
+              "round": 2
             }
           ],
           "image": null,
           "imageKey": null,
-          "imageReview": "Senoji iliustracija pašalinta iš rodymo, nes rodė kitus pratimus. Kiekviena fazė rodoma atskirai su teisingu pavadinimu ir instrukcija."
+          "imageReview": "",
+          "legacyTitle": "Joga: stuburas → šlaunys → krūtinė"
         },
         {
           "id": "deep",
-          "title": "Gilus pritūpimas + siekimas virš galvos",
+          "title": "Deep Squat + Overhead Reach",
           "type": "work",
           "slotSec": 90,
           "tier": "T3",
@@ -242,11 +443,12 @@
           "tags": [
             "mobility"
           ],
-          "imageKey": "deep_squat_reach"
+          "imageKey": "deep_squat_reach",
+          "legacyTitle": "Gilus pritūpimas + siekimas virš galvos"
         },
         {
           "id": "cossack",
-          "title": "Cossack pritūpimas",
+          "title": "Cossack Squat",
           "type": "work",
           "slotSec": 180,
           "tier": "T3",
@@ -261,11 +463,12 @@
             "mobility",
             "adductors"
           ],
-          "imageKey": "cossack_squat"
+          "imageKey": "cossack_squat",
+          "legacyTitle": "Cossack pritūpimas"
         },
         {
           "id": "ham-static",
-          "title": "Hamstringų tempimas gulint",
+          "title": "Supine Hamstring Stretch",
           "type": "work",
           "slotSec": 180,
           "tier": "T3",
@@ -280,11 +483,15 @@
             "mobility",
             "hamstrings"
           ],
-          "imageReview": "Tiksliai šį gulimą tempimą vaizduojančio paveikslo atitikimas nepatikrintas."
+          "imageReview": "Tiksliai šį gulimą tempimą vaizduojančio paveikslo atitikimas nepatikrintas.",
+          "legacyTitle": "Hamstringų tempimas gulint",
+          "demoImage": "https://images.squarespace-cdn.com/content/v1/670dbf05046f4e0324f0553e/f9a8d4d0-ec6a-4af2-a1b9-c495ef91fe7b/hamstring-stretch.png?format=750w",
+          "demoUrl": "https://www.duckerphysio.com.au/blog/stretching-exercises-for-hamstring-tightness",
+          "image": null
         },
         {
           "id": "gentle-neck",
-          "title": "Švelnūs kaklo pasukimai ir pečių atpalaidavimas",
+          "title": "Neck Rotation + Scapular Retraction",
           "type": "work",
           "slotSec": 60,
           "tier": "T3",
@@ -297,7 +504,10 @@
             "posture",
             "mobility"
           ],
-          "image": null
+          "image": null,
+          "legacyTitle": "Švelnūs kaklo pasukimai ir pečių atpalaidavimas",
+          "demoImage": "https://miro.medium.com/v2/resize%3Afit%3A1360/1%2A9dfAwiJKvNCFXtn19-a0gQ.jpeg",
+          "demoUrl": "https://medium.com/readers-club/do-you-feel-neck-pain-after-sitting-for-long-hours-b941abde2f46"
         }
       ],
       "templateMinutes": 30,
@@ -306,7 +516,7 @@
         "steps": [
           {
             "id": "warm",
-            "title": "Dviratis ir mentiniai prisitraukimai",
+            "title": "Bike Warm-Up + Scapular Pull-Ups",
             "type": "work",
             "slotSec": 360,
             "tier": "T2",
@@ -321,11 +531,12 @@
               "back",
               "posture"
             ],
-            "imageKey": "cardio_bike"
+            "imageKey": "cardio_bike",
+            "legacyTitle": "Dviratis ir mentiniai prisitraukimai"
           },
           {
             "id": "pull-a",
-            "title": "Asistuoti prisitraukimai – jėga",
+            "title": "Assisted Pull-Ups — Strength",
             "type": "work",
             "slotSec": 420,
             "tier": "T1",
@@ -339,11 +550,12 @@
             "tags": [
               "back"
             ],
-            "imageKey": "pullup"
+            "imageKey": "pullup",
+            "legacyTitle": "Asistuoti prisitraukimai – jėga"
           },
           {
             "id": "split-gym",
-            "title": "Split Squat trumpu žingsniu su atrama",
+            "title": "Supported Short-Stance Split Squat",
             "type": "work",
             "slotSec": 660,
             "tier": "T1",
@@ -357,11 +569,12 @@
             "tags": [
               "quads"
             ],
-            "imageKey": "split_squat_v2"
+            "imageKey": "split_squat_v2",
+            "legacyTitle": "Split Squat trumpu žingsniu su atrama"
           },
           {
             "id": "legrow",
-            "title": "Supersetas: Leg Extension + Chest-Supported Row",
+            "title": "Leg Extension + Chest-Supported Row",
             "type": "work",
             "slotSec": 480,
             "tier": "T2",
@@ -381,7 +594,8 @@
                 "tags": [
                   "quads"
                 ],
-                "imageKey": "leg_extension"
+                "imageKey": "leg_extension",
+                "legacyTitle": "Leg Extension"
               },
               {
                 "id": "row",
@@ -393,15 +607,17 @@
                   "back",
                   "posture"
                 ],
-                "imageKey": "chest_supported_row"
+                "imageKey": "chest_supported_row",
+                "legacyTitle": "Chest-Supported Row"
               }
             ],
             "comment": "3 ratai: A pratimas → 10 s perėjimas → B pratimas → 60 s poilsis.",
-            "details": "3 ratai · A → 10 s → B → 60 s poilsis."
+            "details": "3 ratai · A → 10 s → B → 60 s poilsis.",
+            "legacyTitle": "Supersetas: Leg Extension + Chest-Supported Row"
           },
           {
             "id": "backface",
-            "title": "Supersetas: 45° Back Extension + TRX Face Pull",
+            "title": "45° Back Extension + TRX Face Pull",
             "type": "work",
             "slotSec": 300,
             "tier": "T2",
@@ -422,7 +638,8 @@
                   "back",
                   "glutes"
                 ],
-                "imageKey": "back_extension"
+                "imageKey": "back_extension",
+                "legacyTitle": "45° Back Extension"
               },
               {
                 "id": "trx",
@@ -433,15 +650,17 @@
                 "tags": [
                   "posture"
                 ],
-                "imageKey": null
+                "imageKey": null,
+                "legacyTitle": "TRX Face Pull"
               }
             ],
             "comment": "2 ratai: A pratimas → 10 s perėjimas → B pratimas → 45 s poilsis.",
-            "details": "2 ratai · A → 10 s → B → 45 s poilsis."
+            "details": "2 ratai · A → 10 s → B → 45 s poilsis.",
+            "legacyTitle": "Supersetas: 45° Back Extension + TRX Face Pull"
           },
           {
             "id": "bike",
-            "title": "Dviratis – 2 zona",
+            "title": "Zone 2 Cycling",
             "type": "work",
             "slotSec": 900,
             "tier": "T3",
@@ -455,11 +674,12 @@
             "tags": [
               "conditioning"
             ],
-            "imageKey": "cardio_bike"
+            "imageKey": "cardio_bike",
+            "legacyTitle": "Dviratis – 2 zona"
           },
           {
             "id": "transition",
-            "title": "Įrangos paruošimas ir perėjimai",
+            "title": "Equipment Transitions",
             "type": "work",
             "slotSec": 360,
             "tier": "T3",
@@ -470,7 +690,8 @@
             "restSec": 0,
             "comment": "6 min svoriams, įrangai ir perėjimams; tai ne papildoma sunki serija.",
             "details": "6 min svoriams, įrangai ir perėjimams; tai ne papildoma sunki serija.",
-            "tags": []
+            "tags": [],
+            "legacyTitle": "Įrangos paruošimas ir perėjimai"
           }
         ],
         "totalSec": 3480,
@@ -492,7 +713,7 @@
       "steps": [
         {
           "id": "pf",
-          "title": "360° kvėpavimas ir dubens dugnas",
+          "title": "360° Breathing + Pelvic Floor",
           "type": "work",
           "slotSec": 180,
           "tier": "T1",
@@ -506,11 +727,11 @@
           "segments": [
             {
               "name": "Kvėpavimas",
-              "sec": 50
+              "sec": 51
             },
             {
               "name": "Lėti susitraukimai su atpalaidavimu",
-              "sec": 80
+              "sec": 79
             },
             {
               "name": "Greiti sutraukimai ir ramybė",
@@ -521,11 +742,12 @@
             "core",
             "pelvic_floor"
           ],
-          "imageKey": "breathing"
+          "imageKey": "breathing",
+          "legacyTitle": "360° kvėpavimas ir dubens dugnas"
         },
         {
           "id": "sll",
-          "title": "Tiesios kojos kėlimas sėdint per kliūtį",
+          "title": "Seated Straight-Leg Lift",
           "type": "work",
           "slotSec": 180,
           "tier": "T1",
@@ -539,11 +761,12 @@
           "tags": [
             "hip_flexion"
           ],
-          "imageKey": "seated_straight_leg_lift"
+          "imageKey": "seated_straight_leg_lift",
+          "legacyTitle": "Tiesios kojos kėlimas sėdint per kliūtį"
         },
         {
           "id": "band-march",
-          "title": "Kelio kėlimas su guma",
+          "title": "Band-Resisted March",
           "type": "work",
           "slotSec": 180,
           "tier": "T2",
@@ -557,10 +780,11 @@
           "tags": [
             "hip_flexion"
           ],
-          "imageKey": "band_march"
+          "imageKey": "band_march",
+          "legacyTitle": "Kelio kėlimas su guma"
         },
         {
-          "title": "POILSIS / perėjimas",
+          "title": "Rest / Transition",
           "type": "rest",
           "slotSec": 30,
           "tier": "T3",
@@ -571,7 +795,7 @@
         },
         {
           "id": "handstand",
-          "title": "Handstand prie sienos",
+          "title": "Wall Handstand",
           "type": "work",
           "slotSec": 120,
           "tier": "T2",
@@ -586,10 +810,11 @@
             "skill",
             "shoulders"
           ],
-          "imageKey": "handstand"
+          "imageKey": "handstand",
+          "legacyTitle": "Handstand prie sienos"
         },
         {
-          "title": "POILSIS / perėjimas",
+          "title": "Rest / Transition",
           "type": "rest",
           "slotSec": 30,
           "tier": "T3",
@@ -600,7 +825,7 @@
         },
         {
           "id": "arms4",
-          "title": "Supersetas: tricepsai + bicepsai",
+          "title": "DB Overhead Triceps Extension + Strict DB Curl",
           "type": "work",
           "slotSec": 570,
           "tier": "T2",
@@ -613,7 +838,7 @@
           "parts": [
             {
               "id": "tri-overhead",
-              "title": "Tricepsų tiesimas virš galvos",
+              "title": "DB Overhead Triceps Extension",
               "workSec": 40,
               "sets": 4,
               "reps": "8–15",
@@ -621,11 +846,12 @@
               "tags": [
                 "triceps"
               ],
-              "imageKey": "overhead_triceps"
+              "imageKey": "overhead_triceps",
+              "legacyTitle": "Tricepsų tiesimas virš galvos"
             },
             {
               "id": "strict",
-              "title": "Strict DB Curl su supinacija",
+              "title": "Strict DB Curl",
               "workSec": 60,
               "sets": 4,
               "reps": "8–12 rankai",
@@ -633,14 +859,17 @@
               "tags": [
                 "biceps"
               ],
-              "imageKey": "supinating_curl"
+              "imageKey": "supinating_curl",
+              "legacyTitle": "Strict DB Curl su supinacija"
             }
           ],
           "comment": "4 ratai: A pratimas → 10 s perėjimas → B pratimas → 45 s poilsis.",
-          "details": "4 ratai · A → 10 s → B → 45 s poilsis."
+          "details": "4 ratai · A → 10 s → B → 45 s poilsis.",
+          "legacyTitle": "Supersetas: tricepsai + bicepsai",
+          "imageKey": "overhead_triceps"
         },
         {
-          "title": "POILSIS / perėjimas",
+          "title": "Rest / Transition",
           "type": "rest",
           "slotSec": 30,
           "tier": "T3",
@@ -651,7 +880,7 @@
         },
         {
           "id": "er",
-          "title": "Išorinė peties rotacija su guma",
+          "title": "Band External Rotation",
           "type": "work",
           "slotSec": 150,
           "tier": "T2",
@@ -666,7 +895,8 @@
             "posture",
             "shoulders"
           ],
-          "imageKey": "band_external_rotation"
+          "imageKey": "band_external_rotation",
+          "legacyTitle": "Išorinė peties rotacija su guma"
         },
         {
           "id": "serratus",
@@ -685,11 +915,12 @@
             "posture",
             "shoulders"
           ],
-          "imageKey": "wall_slides"
+          "imageKey": "wall_slides",
+          "legacyTitle": "Serratus Wall Slides"
         },
         {
           "id": "yoga-tuesday",
-          "title": "Joga: pečių juostos atvėrimas",
+          "title": "Vinyasa Flow — Shoulder Mobility",
           "slotSec": 90,
           "type": "work",
           "tier": "T2",
@@ -702,31 +933,84 @@
             "mobility",
             "posture"
           ],
-          "comment": "Sėdėk arba klūpėk; rankų kryžius į vieną pusę → į kitą → menčių apvalinimas ir atvėrimas. Tai švelni peties rotacijos mobilizacija prieš darbą.",
-          "details": "Sėdėk arba klūpėk; rankų kryžius į vieną pusę → į kitą → menčių apvalinimas ir atvėrimas. Tai švelni peties rotacijos mobilizacija prieš darbą.",
+          "comment": "Pečių ir mentės judesiai, lengvas pasipriešinimas savo kūno svoriu. Flow: susiję judesiai pagal kvėpavimą, kartojamas visas ciklas 1 k.",
+          "details": "Pečių ir mentės judesiai, lengvas pasipriešinimas savo kūno svoriu. Flow: susiję judesiai pagal kvėpavimą, kartojamas visas ciklas 1 k.",
           "segments": [
             {
-              "name": "Eagle Arms – dešinė viršuje",
-              "sec": 30,
-              "cue": "Klūpėk aukštai arba sėdėk, sukryžiuok alkūnes ir švelniai kelk dilbius neįtempdamas kaklo.",
-              "pose": "eagleR"
+              "name": "Cat-Cow",
+              "sec": 10,
+              "cue": "Įkvėpk atverdama(s) krūtinę, iškvėpk suapvalindama(s) nugarą.",
+              "pose": "catcow",
+              "round": 1
             },
             {
-              "name": "Eagle Arms – kairė viršuje",
-              "sec": 30,
-              "cue": "Pakeisk rankų kryžių, alkūnės ties krūtine, iškvėpk ir išlaikyk pečius žemai.",
-              "pose": "eagleL"
+              "name": "Thread the Needle — Left",
+              "sec": 9,
+              "cue": "Kairę ranką pervesk po dešine, be spaudimo petyje.",
+              "pose": "threadL",
+              "round": 1
             },
             {
-              "name": "Klūpėjimas su menčių apvalinimu ir atvėrimu",
-              "sec": 30,
-              "cue": "Ištiesk rankas į priekį, apvalink viršutinę nugarą, tada atverk rankas ir krūtinę; judėk lėtai.",
-              "pose": "scapopen"
+              "name": "Thread the Needle — Right",
+              "sec": 8,
+              "cue": "Dešinę ranką pervesk po kaire, be spaudimo petyje.",
+              "pose": "threadR",
+              "round": 1
+            },
+            {
+              "name": "Puppy Pose",
+              "sec": 8,
+              "cue": "Delnai į priekį, klubai virš kelių, neleisk juosmeniui įlinkti.",
+              "pose": "puppy",
+              "round": 1
+            },
+            {
+              "name": "Tabletop",
+              "sec": 8,
+              "cue": "Delnai po pečiais, keliai po klubais. Kvėpuok.",
+              "pose": "catcow",
+              "round": 1
+            },
+            {
+              "name": "Plank Pose",
+              "sec": 8,
+              "cue": "Iš Down Dog perkelk pečius virš riešų. Pilvas aktyvus.",
+              "pose": "plank",
+              "round": 1
+            },
+            {
+              "name": "Knees-Down Lowering",
+              "sec": 8,
+              "cue": "Nuleisk kelius, sulenk alkūnes arti liemens ir lėtai leisk krūtinę. Jokių skausmų.",
+              "pose": "lower",
+              "round": 1
+            },
+            {
+              "name": "Low Cobra",
+              "sec": 8,
+              "cue": "Įkvėpk, švelniai kelk krūtinę. Alkūnės sulenktos, juosmuo ilgas.",
+              "pose": "cobra",
+              "round": 1
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 10,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 1
+            },
+            {
+              "name": "Child's Pose",
+              "sec": 13,
+              "cue": "Pastumk klubus link kulnų, rankas ištiesk priekyje. Ilsėkis.",
+              "pose": "child",
+              "round": 1
             }
           ],
           "image": null,
           "imageKey": null,
-          "imageReview": "Senoji iliustracija pašalinta iš rodymo, nes rodė kitus pratimus. Kiekviena fazė rodoma atskirai su teisingu pavadinimu ir instrukcija."
+          "imageReview": "",
+          "legacyTitle": "Joga: pečių juostos atvėrimas"
         }
       ],
       "templateMinutes": 27.5,
@@ -747,7 +1031,7 @@
       "steps": [
         {
           "id": "pf",
-          "title": "360° kvėpavimas ir dubens dugnas",
+          "title": "360° Breathing + Pelvic Floor",
           "type": "work",
           "slotSec": 180,
           "tier": "T1",
@@ -761,11 +1045,11 @@
           "segments": [
             {
               "name": "Kvėpavimas",
-              "sec": 50
+              "sec": 51
             },
             {
               "name": "Lėti susitraukimai su atpalaidavimu",
-              "sec": 80
+              "sec": 79
             },
             {
               "name": "Greiti sutraukimai ir ramybė",
@@ -776,11 +1060,12 @@
             "core",
             "pelvic_floor"
           ],
-          "imageKey": "breathing"
+          "imageKey": "breathing",
+          "legacyTitle": "360° kvėpavimas ir dubens dugnas"
         },
         {
           "id": "ab-wheel",
-          "title": "Ab Wheel klūpant",
+          "title": "Kneeling Ab Wheel",
           "type": "work",
           "slotSec": 240,
           "tier": "T1",
@@ -794,10 +1079,11 @@
           "tags": [
             "core"
           ],
-          "imageKey": "ab_wheel"
+          "imageKey": "ab_wheel",
+          "legacyTitle": "Ab Wheel klūpant"
         },
         {
-          "title": "POILSIS / perėjimas",
+          "title": "Rest / Transition",
           "type": "rest",
           "slotSec": 30,
           "tier": "T3",
@@ -808,7 +1094,7 @@
         },
         {
           "id": "copenhagen",
-          "title": "Copenhagen atrama keliu",
+          "title": "Knee-Supported Copenhagen Plank",
           "type": "work",
           "slotSec": 180,
           "tier": "T1",
@@ -824,11 +1110,12 @@
             "hips",
             "lateral_core"
           ],
-          "imageKey": "copenhagen_short"
+          "imageKey": "copenhagen_short",
+          "legacyTitle": "Copenhagen atrama keliu"
         },
         {
           "id": "sideleg",
-          "title": "Šoninė atrama su viršutinės kojos kėlimu",
+          "title": "Side Plank Leg Raise",
           "type": "work",
           "slotSec": 180,
           "tier": "T1",
@@ -843,10 +1130,11 @@
             "hips",
             "lateral_core"
           ],
-          "imageKey": "sideplank_leg_raise"
+          "imageKey": "sideplank_leg_raise",
+          "legacyTitle": "Šoninė atrama su viršutinės kojos kėlimu"
         },
         {
-          "title": "POILSIS / perėjimas",
+          "title": "Rest / Transition",
           "type": "rest",
           "slotSec": 30,
           "tier": "T3",
@@ -857,7 +1145,7 @@
         },
         {
           "id": "bridge",
-          "title": "Vienos kojos sėdmenų tiltelis",
+          "title": "Single-Leg Glute Bridge",
           "type": "work",
           "slotSec": 240,
           "tier": "T2",
@@ -873,11 +1161,15 @@
             "glutes",
             "core"
           ],
-          "imageReview": "Ankstesnėje programoje iliustracija nebuvo patvirtinta kaip tiksliai atitinkanti pratimą."
+          "imageReview": "Ankstesnėje programoje iliustracija nebuvo patvirtinta kaip tiksliai atitinkanti pratimą.",
+          "legacyTitle": "Vienos kojos sėdmenų tiltelis",
+          "demoImage": "https://www.mensjournal.com/.image/c_fill%2Cw_1200%2Ch_1038%2Cg_faces%3Acenter/MTk4NjQwMTAxNDk5MDg2MTg3/single-leg-glute-bridge-bodyweight-leg-exercises.jpg",
+          "demoUrl": "https://www.mensjournal.com/health-fitness/best-exercises-to-help-fix-bad-posture-according-to-the-experts",
+          "image": null
         },
         {
           "id": "bear",
-          "title": "Bear-Plank su hantelio pertempimu",
+          "title": "Bear-Plank DB Drag",
           "type": "work",
           "slotSec": 210,
           "tier": "T2",
@@ -892,10 +1184,11 @@
             "core",
             "lateral_core"
           ],
-          "imageKey": "bear_plank_drag"
+          "imageKey": "bear_plank_drag",
+          "legacyTitle": "Bear-Plank su hantelio pertempimu"
         },
         {
-          "title": "POILSIS / perėjimas",
+          "title": "Rest / Transition",
           "type": "rest",
           "slotSec": 30,
           "tier": "T3",
@@ -921,11 +1214,12 @@
             "mobility",
             "hamstrings"
           ],
-          "imageKey": "hamstring_sweeps"
+          "imageKey": "hamstring_sweeps",
+          "legacyTitle": "Hamstring Sweeps"
         },
         {
           "id": "yoga-wednesday",
-          "title": "Joga: aktyvūs klubai ir pritraukiamieji",
+          "title": "Vinyasa Flow — Hip Mobility",
           "slotSec": 180,
           "type": "work",
           "tier": "T2",
@@ -938,43 +1232,182 @@
             "mobility",
             "posture"
           ],
-          "comment": "Keturpėda → pritraukiamųjų aktyvus atitraukimas kairė/dešinė → pusinis špagato atitraukimas kairė/dešinė → palaipsnis atsistojimas. Stiprink judesio kontrolę, nebandyk spausti tempimo.",
-          "details": "Keturpėda → pritraukiamųjų aktyvus atitraukimas kairė/dešinė → pusinis špagato atitraukimas kairė/dešinė → palaipsnis atsistojimas. Stiprink judesio kontrolę, nebandyk spausti tempimo.",
+          "comment": "Klubų kontrolė ir švelnus dinaminis užpakalinės grandinės judėjimas. Flow: susiję judesiai pagal kvėpavimą, kartojamas visas ciklas 2 k.",
+          "details": "Klubų kontrolė ir švelnus dinaminis užpakalinės grandinės judėjimas. Flow: susiję judesiai pagal kvėpavimą, kartojamas visas ciklas 2 k.",
           "segments": [
             {
-              "name": "Adductor Rock Back – kairė koja",
-              "sec": 40,
-              "cue": "Keturpėdoje ištiesk kairę koją į šoną ir lėtai stumk dubenį atgal.",
-              "pose": "adductorL"
+              "name": "Tabletop",
+              "sec": 7,
+              "cue": "Delnai po pečiais, keliai po klubais. Kvėpuok.",
+              "pose": "catcow",
+              "round": 1
             },
             {
-              "name": "Adductor Rock Back – dešinė koja",
-              "sec": 40,
-              "cue": "Pakeisk kojas per keturpėdą, neapvalink juosmens.",
-              "pose": "adductorR"
+              "name": "Adductor Rock Back — Left",
+              "sec": 7,
+              "cue": "Ištiesk kairę koją į šoną, klubus lėtai stumk atgal.",
+              "pose": "adductorL",
+              "round": 1
             },
             {
-              "name": "Half Split Rock – kairė",
-              "sec": 40,
-              "cue": "Iš įtūpsto patrauk dubenį atgal, ištiesk priekinę kairę koją ir grįžk; 4–6 kartus.",
-              "pose": "halfSplitL"
+              "name": "Adductor Rock Back — Right",
+              "sec": 7,
+              "cue": "Ištiesk dešinę koją į šoną, klubus lėtai stumk atgal.",
+              "pose": "adductorR",
+              "round": 1
             },
             {
-              "name": "Half Split Rock – dešinė",
-              "sec": 40,
-              "cue": "Pakeisk priekines kojas; judesys iš klubo, tik švelni tempimo jėga.",
-              "pose": "halfSplitR"
+              "name": "Downward-Facing Dog",
+              "sec": 8,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 1
             },
             {
-              "name": "Aktyvus atsistojimas iš pritūpimo",
-              "sec": 20,
-              "cue": "Iš atraminio žemo pritūpimo išsitiesk lėtai, kontroliuok kelį.",
-              "pose": "squatstand"
+              "name": "Low Lunge — Left",
+              "sec": 7,
+              "cue": "Kairė pėda priekyje, dešinys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeL",
+              "round": 1
+            },
+            {
+              "name": "Half Split — Left",
+              "sec": 7,
+              "cue": "Kairė koja ištiesta priekyje; dubuo juda atgal, stuburas neutralus.",
+              "pose": "halfSplitL",
+              "round": 1
+            },
+            {
+              "name": "Low Lunge — Left",
+              "sec": 7,
+              "cue": "Kairė pėda priekyje, dešinys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeL",
+              "round": 1
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 8,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 1
+            },
+            {
+              "name": "Low Lunge — Right",
+              "sec": 7,
+              "cue": "Dešinė pėda priekyje, kairys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeR",
+              "round": 1
+            },
+            {
+              "name": "Half Split — Right",
+              "sec": 7,
+              "cue": "Dešinė koja ištiesta priekyje; dubuo juda atgal, stuburas neutralus.",
+              "pose": "halfSplitR",
+              "round": 1
+            },
+            {
+              "name": "Low Lunge — Right",
+              "sec": 7,
+              "cue": "Dešinė pėda priekyje, kairys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeR",
+              "round": 1
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 8,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 1
+            },
+            {
+              "name": "Tabletop",
+              "sec": 7,
+              "cue": "Delnai po pečiais, keliai po klubais. Kvėpuok.",
+              "pose": "catcow",
+              "round": 2
+            },
+            {
+              "name": "Adductor Rock Back — Left",
+              "sec": 7,
+              "cue": "Ištiesk kairę koją į šoną, klubus lėtai stumk atgal.",
+              "pose": "adductorL",
+              "round": 2
+            },
+            {
+              "name": "Adductor Rock Back — Right",
+              "sec": 7,
+              "cue": "Ištiesk dešinę koją į šoną, klubus lėtai stumk atgal.",
+              "pose": "adductorR",
+              "round": 2
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 8,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 2
+            },
+            {
+              "name": "Low Lunge — Left",
+              "sec": 7,
+              "cue": "Kairė pėda priekyje, dešinys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeL",
+              "round": 2
+            },
+            {
+              "name": "Half Split — Left",
+              "sec": 7,
+              "cue": "Kairė koja ištiesta priekyje; dubuo juda atgal, stuburas neutralus.",
+              "pose": "halfSplitL",
+              "round": 2
+            },
+            {
+              "name": "Low Lunge — Left",
+              "sec": 7,
+              "cue": "Kairė pėda priekyje, dešinys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeL",
+              "round": 2
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 8,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 2
+            },
+            {
+              "name": "Low Lunge — Right",
+              "sec": 7,
+              "cue": "Dešinė pėda priekyje, kairys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeR",
+              "round": 2
+            },
+            {
+              "name": "Half Split — Right",
+              "sec": 7,
+              "cue": "Dešinė koja ištiesta priekyje; dubuo juda atgal, stuburas neutralus.",
+              "pose": "halfSplitR",
+              "round": 2
+            },
+            {
+              "name": "Low Lunge — Right",
+              "sec": 7,
+              "cue": "Dešinė pėda priekyje, kairys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeR",
+              "round": 2
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 14,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 2
             }
           ],
           "image": null,
           "imageKey": null,
-          "imageReview": "Senoji iliustracija pašalinta iš rodymo, nes rodė kitus pratimus. Kiekviena fazė rodoma atskirai su teisingu pavadinimu ir instrukcija."
+          "imageReview": "",
+          "legacyTitle": "Joga: aktyvūs klubai ir pritraukiamieji"
         }
       ],
       "templateMinutes": 26,
@@ -995,7 +1428,7 @@
       "steps": [
         {
           "id": "pf",
-          "title": "360° kvėpavimas ir dubens dugnas",
+          "title": "360° Breathing + Pelvic Floor",
           "type": "work",
           "slotSec": 180,
           "tier": "T1",
@@ -1009,11 +1442,11 @@
           "segments": [
             {
               "name": "Kvėpavimas",
-              "sec": 50
+              "sec": 51
             },
             {
               "name": "Lėti susitraukimai su atpalaidavimu",
-              "sec": 80
+              "sec": 79
             },
             {
               "name": "Greiti sutraukimai ir ramybė",
@@ -1024,11 +1457,12 @@
             "core",
             "pelvic_floor"
           ],
-          "imageKey": "breathing"
+          "imageKey": "breathing",
+          "legacyTitle": "360° kvėpavimas ir dubens dugnas"
         },
         {
           "id": "reverse",
-          "title": "Atvirkštinis preso lenkimas (Reverse Crunch)",
+          "title": "Reverse Crunch",
           "type": "work",
           "slotSec": 150,
           "tier": "T2",
@@ -1042,10 +1476,11 @@
           "tags": [
             "core"
           ],
-          "imageKey": "reverse_crunch"
+          "imageKey": "reverse_crunch",
+          "legacyTitle": "Atvirkštinis preso lenkimas (Reverse Crunch)"
         },
         {
-          "title": "POILSIS / perėjimas",
+          "title": "Rest / Transition",
           "type": "rest",
           "slotSec": 30,
           "tier": "T3",
@@ -1056,7 +1491,7 @@
         },
         {
           "id": "floorpress",
-          "title": "Close-Grip hantelių spaudimas gulint",
+          "title": "Close-Grip DB Floor Press",
           "type": "work",
           "slotSec": 285,
           "tier": "T2",
@@ -1070,10 +1505,11 @@
           "tags": [
             "triceps"
           ],
-          "imageKey": "floor_press"
+          "imageKey": "floor_press",
+          "legacyTitle": "Close-Grip hantelių spaudimas gulint"
         },
         {
-          "title": "POILSIS / perėjimas",
+          "title": "Rest / Transition",
           "type": "rest",
           "slotSec": 30,
           "tier": "T3",
@@ -1084,7 +1520,7 @@
         },
         {
           "id": "bandface",
-          "title": "Face Pull su guma + išorinė rotacija",
+          "title": "Band Face Pull + External Rotation",
           "type": "work",
           "slotSec": 150,
           "tier": "T2",
@@ -1099,11 +1535,12 @@
             "posture",
             "shoulders"
           ],
-          "imageKey": "facepull_external_rotation"
+          "imageKey": "facepull_external_rotation",
+          "legacyTitle": "Face Pull su guma + išorinė rotacija"
         },
         {
           "id": "yoga-thursday",
-          "title": "Joga: krūtinės ląsta ir šonai",
+          "title": "Vinyasa Flow — Thoracic Rotation",
           "slotSec": 150,
           "type": "work",
           "tier": "T2",
@@ -1116,47 +1553,95 @@
             "mobility",
             "posture"
           ],
-          "comment": "Keturpėda: Thread the Needle į abi puses → Puppy Pose → pereik į klūpimą ir Gate Pose abiem pusėms. Pereik lėtai, kontroliuok pečius ir krūtinės ląstą; juosmens neversk.",
-          "details": "Keturpėda: Thread the Needle į abi puses → Puppy Pose → pereik į klūpimą ir Gate Pose abiem pusėms. Pereik lėtai, kontroliuok pečius ir krūtinės ląstą; juosmens neversk.",
+          "comment": "Krūtinės ląstos rotacija ir peties mobilumas; be jėga spaudžiamo atsilošimo. Flow: susiję judesiai pagal kvėpavimą, kartojamas visas ciklas 1 k.",
+          "details": "Krūtinės ląstos rotacija ir peties mobilumas; be jėga spaudžiamo atsilošimo. Flow: susiję judesiai pagal kvėpavimą, kartojamas visas ciklas 1 k.",
           "segments": [
             {
-              "name": "Thread the Needle – kairė",
-              "sec": 30,
-              "cue": "Kairę ranką pervesk PO DEŠINE atramine ranka, tarp delno ir kelių; kairys petys ir ausis ant kilimėlio.",
-              "pose": "threadL"
+              "name": "Cat-Cow",
+              "sec": 15,
+              "cue": "Įkvėpk atverdama(s) krūtinę, iškvėpk suapvalindama(s) nugarą.",
+              "pose": "catcow",
+              "round": 1
             },
             {
-              "name": "Thread the Needle – dešinė",
-              "sec": 30,
-              "cue": "Dešinę ranką pervesk PO KAIRE atramine ranka, tarp delno ir kelių; dešinys petys ir ausis ant kilimėlio.",
-              "pose": "threadR"
+              "name": "Thread the Needle — Left",
+              "sec": 12,
+              "cue": "Kairę ranką pervesk po dešine, be spaudimo petyje.",
+              "pose": "threadL",
+              "round": 1
             },
             {
-              "name": "Puppy Pose",
-              "sec": 30,
-              "cue": "Iš keturpėdos delnus vesk į priekį, dubuo lieka virš kelių, krūtinė žemyn; nespausk pečių.",
-              "pose": "puppy"
+              "name": "Thread the Needle — Right",
+              "sec": 12,
+              "cue": "Dešinę ranką pervesk po kaire, be spaudimo petyje.",
+              "pose": "threadR",
+              "round": 1
             },
             {
-              "name": "Gate Pose – kairė koja ištiesta",
-              "sec": 30,
-              "cue": "Klūpėk ant dešinio kelio, kairę koją ištiesk į šoną. Dešinę ranką kelk virš galvos ir švelniai lenkis kairėn. Juosmens nespausk.",
-              "pose": "kneelSideL"
+              "name": "Downward-Facing Dog",
+              "sec": 15,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 1
             },
             {
-              "name": "Gate Pose – dešinė koja ištiesta",
-              "sec": 30,
-              "cue": "Pakeisk šonus: kairys kelis ant žemės, dešinė koja ištiesta. Kaire ranka siek virš galvos į dešinę, krūtinę laikyk atvertą.",
-              "pose": "kneelSideR"
+              "name": "Low Lunge — Left",
+              "sec": 14,
+              "cue": "Kairė pėda priekyje, dešinys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeL",
+              "round": 1
+            },
+            {
+              "name": "Low Lunge Twist — Left",
+              "sec": 12,
+              "cue": "Kairė koja priekyje, atverk kairę ranką aukštyn.",
+              "pose": "twistL",
+              "round": 1
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 15,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 1
+            },
+            {
+              "name": "Low Lunge — Right",
+              "sec": 14,
+              "cue": "Dešinė pėda priekyje, kairys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeR",
+              "round": 1
+            },
+            {
+              "name": "Low Lunge Twist — Right",
+              "sec": 12,
+              "cue": "Dešinė koja priekyje, atverk dešinę ranką aukštyn.",
+              "pose": "twistR",
+              "round": 1
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 15,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 1
+            },
+            {
+              "name": "Child's Pose",
+              "sec": 14,
+              "cue": "Pastumk klubus link kulnų, rankas ištiesk priekyje. Ilsėkis.",
+              "pose": "child",
+              "round": 1
             }
           ],
           "image": null,
           "imageKey": null,
-          "imageReview": "Senoji iliustracija pašalinta iš rodymo, nes rodė kitus pratimus. Kiekviena fazė rodoma atskirai su teisingu pavadinimu ir instrukcija."
+          "imageReview": "",
+          "legacyTitle": "Joga: krūtinės ląsta ir šonai"
         },
         {
           "id": "warriorL",
-          "title": "Warrior II – kairė",
+          "title": "Warrior II — Left",
           "type": "work",
           "slotSec": 45,
           "tier": "T3",
@@ -1170,11 +1655,12 @@
           "tags": [
             "mobility"
           ],
-          "imageKey": "warrior_ii"
+          "imageKey": "warrior_ii",
+          "legacyTitle": "Warrior II – kairė"
         },
         {
           "id": "warriorR",
-          "title": "Warrior II – dešinė",
+          "title": "Warrior II — Right",
           "type": "work",
           "slotSec": 45,
           "tier": "T3",
@@ -1188,7 +1674,8 @@
           "tags": [
             "mobility"
           ],
-          "imageKey": "warrior_ii"
+          "imageKey": "warrior_ii",
+          "legacyTitle": "Warrior II – dešinė"
         },
         {
           "id": "chair",
@@ -1206,7 +1693,8 @@
           "tags": [
             "mobility"
           ],
-          "imageKey": "chair_pose"
+          "imageKey": "chair_pose",
+          "legacyTitle": "Chair Pose"
         },
         {
           "id": "goddess",
@@ -1224,11 +1712,12 @@
           "tags": [
             "mobility"
           ],
-          "imageKey": "goddess_squat"
+          "imageKey": "goddess_squat",
+          "legacyTitle": "Goddess Squat"
         },
         {
           "id": "hip90",
-          "title": "90/90 klubų perjungimai",
+          "title": "90/90 Hip Switches",
           "type": "work",
           "slotSec": 90,
           "tier": "T3",
@@ -1242,11 +1731,12 @@
           "tags": [
             "mobility"
           ],
-          "imageKey": "hip_90_90"
+          "imageKey": "hip_90_90",
+          "legacyTitle": "90/90 klubų perjungimai"
         },
         {
           "id": "open",
-          "title": "Open Book – krūtinės rotacija",
+          "title": "Open Book Rotation",
           "type": "work",
           "slotSec": 90,
           "tier": "T3",
@@ -1261,11 +1751,12 @@
             "mobility",
             "posture"
           ],
-          "imageKey": "open_book"
+          "imageKey": "open_book",
+          "legacyTitle": "Open Book – krūtinės rotacija"
         },
         {
           "id": "ham-static",
-          "title": "Hamstringų tempimas gulint",
+          "title": "Supine Hamstring Stretch",
           "type": "work",
           "slotSec": 180,
           "tier": "T3",
@@ -1280,7 +1771,11 @@
             "mobility",
             "hamstrings"
           ],
-          "imageReview": "Tiksliai šį gulimą tempimą vaizduojančio paveikslo atitikimas nepatikrintas."
+          "imageReview": "Tiksliai šį gulimą tempimą vaizduojančio paveikslo atitikimas nepatikrintas.",
+          "legacyTitle": "Hamstringų tempimas gulint",
+          "demoImage": "https://images.squarespace-cdn.com/content/v1/670dbf05046f4e0324f0553e/f9a8d4d0-ec6a-4af2-a1b9-c495ef91fe7b/hamstring-stretch.png?format=750w",
+          "demoUrl": "https://www.duckerphysio.com.au/blog/stretching-exercises-for-hamstring-tightness",
+          "image": null
         }
       ],
       "templateMinutes": 25.75,
@@ -1289,7 +1784,7 @@
         "steps": [
           {
             "id": "warm",
-            "title": "Dviratis ir mentiniai prisitraukimai",
+            "title": "Bike Warm-Up + Scapular Pull-Ups",
             "type": "work",
             "slotSec": 360,
             "tier": "T2",
@@ -1304,11 +1799,12 @@
               "back",
               "posture"
             ],
-            "imageKey": "cardio_bike"
+            "imageKey": "cardio_bike",
+            "legacyTitle": "Dviratis ir mentiniai prisitraukimai"
           },
           {
             "id": "pull-b",
-            "title": "Asistuoti prisitraukimai – apimtis",
+            "title": "Assisted Pull-Ups — Volume",
             "type": "work",
             "slotSec": 540,
             "tier": "T1",
@@ -1322,11 +1818,12 @@
             "tags": [
               "back"
             ],
-            "imageKey": "pullup"
+            "imageKey": "pullup",
+            "legacyTitle": "Asistuoti prisitraukimai – apimtis"
           },
           {
             "id": "split-gym",
-            "title": "Split Squat trumpu žingsniu su atrama",
+            "title": "Supported Short-Stance Split Squat",
             "type": "work",
             "slotSec": 660,
             "tier": "T1",
@@ -1340,7 +1837,8 @@
             "tags": [
               "quads"
             ],
-            "imageKey": "split_squat_v2"
+            "imageKey": "split_squat_v2",
+            "legacyTitle": "Split Squat trumpu žingsniu su atrama"
           },
           {
             "id": "leg-b",
@@ -1358,11 +1856,12 @@
             "tags": [
               "quads"
             ],
-            "imageKey": "leg_extension"
+            "imageKey": "leg_extension",
+            "legacyTitle": "Leg Extension"
           },
           {
             "id": "faceham",
-            "title": "Supersetas: TRX Face Pull + Hamstring Curl",
+            "title": "TRX Face Pull + Seated Hamstring Curl",
             "type": "work",
             "slotSec": 405,
             "tier": "T2",
@@ -1383,7 +1882,8 @@
                   "posture"
                 ],
                 "imageKey": null,
-                "sets": 3
+                "sets": 3,
+                "legacyTitle": "TRX Face Pull"
               },
               {
                 "id": "ham-curl",
@@ -1394,7 +1894,8 @@
                 "tags": [
                   "hamstrings"
                 ],
-                "imageKey": "seated_ham_curl"
+                "imageKey": "seated_ham_curl",
+                "legacyTitle": "Seated Hamstring Curl"
               }
             ],
             "comment": "2 ratai: A pratimas → 10 s perėjimas → B pratimas → 45 s poilsis.",
@@ -1410,11 +1911,12 @@
                 "posture",
                 "shoulders"
               ]
-            }
+            },
+            "legacyTitle": "Supersetas: TRX Face Pull + Hamstring Curl"
           },
           {
             "id": "back",
-            "title": "45° nugaros tiesimas",
+            "title": "45° Back Extension",
             "type": "work",
             "slotSec": 210,
             "tier": "T2",
@@ -1430,7 +1932,8 @@
               "glutes",
               "hamstrings"
             ],
-            "imageKey": "back_extension"
+            "imageKey": "back_extension",
+            "legacyTitle": "45° nugaros tiesimas"
           },
           {
             "id": "stairs",
@@ -1447,11 +1950,12 @@
             "details": "8 min RPE 4–5, jei skauda kelį ar kojos pervargusios, keisk lengvu dviračiu.",
             "tags": [
               "conditioning"
-            ]
+            ],
+            "legacyTitle": "StairMaster"
           },
           {
             "id": "transition",
-            "title": "Įrangos paruošimas ir perėjimai",
+            "title": "Equipment Transitions",
             "type": "work",
             "slotSec": 360,
             "tier": "T3",
@@ -1462,7 +1966,8 @@
             "restSec": 0,
             "comment": "6 min svoriams, įrangai ir perėjimams; tai ne papildoma sunki serija.",
             "details": "6 min svoriams, įrangai ir perėjimams; tai ne papildoma sunki serija.",
-            "tags": []
+            "tags": [],
+            "legacyTitle": "Įrangos paruošimas ir perėjimai"
           }
         ],
         "totalSec": 3525,
@@ -1484,7 +1989,7 @@
       "steps": [
         {
           "id": "pf",
-          "title": "360° kvėpavimas ir dubens dugnas",
+          "title": "360° Breathing + Pelvic Floor",
           "type": "work",
           "slotSec": 180,
           "tier": "T1",
@@ -1498,26 +2003,25 @@
           "segments": [
             {
               "name": "Kvėpavimas",
-              "sec": 50
+              "sec": 70,
+              "round": 1
             },
             {
               "name": "Lėti susitraukimai su atpalaidavimu",
-              "sec": 80
-            },
-            {
-              "name": "Greiti sutraukimai ir ramybė",
-              "sec": 50
+              "sec": 110,
+              "round": 2
             }
           ],
           "tags": [
             "core",
             "pelvic_floor"
           ],
-          "imageKey": "breathing"
+          "imageKey": "breathing",
+          "legacyTitle": "360° kvėpavimas ir dubens dugnas"
         },
         {
           "id": "band-march-friday",
-          "title": "Kelio kėlimas su pasipriešinimo guma",
+          "title": "Band-Resisted March",
           "type": "work",
           "slotSec": 180,
           "tier": "T2",
@@ -1531,10 +2035,11 @@
           "tags": [
             "hip_flexion"
           ],
-          "imageKey": "band_march"
+          "imageKey": "band_march",
+          "legacyTitle": "Kelio kėlimas su pasipriešinimo guma"
         },
         {
-          "title": "POILSIS / perėjimas",
+          "title": "Rest / Transition",
           "type": "rest",
           "slotSec": 30,
           "tier": "T3",
@@ -1545,7 +2050,7 @@
         },
         {
           "id": "sll",
-          "title": "Tiesios kojos kėlimas sėdint per kliūtį",
+          "title": "Seated Straight-Leg Lift",
           "type": "work",
           "slotSec": 180,
           "tier": "T1",
@@ -1559,10 +2064,11 @@
           "tags": [
             "hip_flexion"
           ],
-          "imageKey": "seated_straight_leg_lift"
+          "imageKey": "seated_straight_leg_lift",
+          "legacyTitle": "Tiesios kojos kėlimas sėdint per kliūtį"
         },
         {
-          "title": "POILSIS / perėjimas",
+          "title": "Rest / Transition",
           "type": "rest",
           "slotSec": 30,
           "tier": "T3",
@@ -1573,7 +2079,7 @@
         },
         {
           "id": "ab-wheel",
-          "title": "Ab Wheel klūpant",
+          "title": "Kneeling Ab Wheel",
           "type": "work",
           "slotSec": 150,
           "tier": "T1",
@@ -1587,11 +2093,12 @@
           "tags": [
             "core"
           ],
-          "imageKey": "ab_wheel"
+          "imageKey": "ab_wheel",
+          "legacyTitle": "Ab Wheel klūpant"
         },
         {
           "id": "airplane",
-          "title": "Hip Airplanes laikantis atramos",
+          "title": "Supported Hip Airplanes",
           "type": "work",
           "slotSec": 210,
           "tier": "T3",
@@ -1605,10 +2112,11 @@
           "tags": [
             "hips"
           ],
-          "imageKey": "hip_airplanes"
+          "imageKey": "hip_airplanes",
+          "legacyTitle": "Hip Airplanes laikantis atramos"
         },
         {
-          "title": "POILSIS / perėjimas",
+          "title": "Rest / Transition",
           "type": "rest",
           "slotSec": 30,
           "tier": "T3",
@@ -1619,7 +2127,7 @@
         },
         {
           "id": "yoga-friday",
-          "title": "Joga: klubo priekis ir liemens rotacija",
+          "title": "Vinyasa Flow — Lunge & Rotation",
           "slotSec": 270,
           "type": "work",
           "tier": "T2",
@@ -1632,47 +2140,221 @@
             "mobility",
             "posture"
           ],
-          "comment": "Stovimas kontroliuotas lenkimasis iš klubų → įtūpstas ir liemens rotacija į abi puses → atsigulk ant nugaros ir lengvai atverk klubus Figure Four. Tempimas švelnus.",
-          "details": "Stovimas kontroliuotas lenkimasis iš klubų → įtūpstas ir liemens rotacija į abi puses → atsigulk ant nugaros ir lengvai atverk klubus Figure Four. Tempimas švelnus.",
+          "comment": "Dinaminis klubo lenkėjų judėjimas, stuburo kontrolė, perėjimai į stovėjimą. Flow: susiję judesiai pagal kvėpavimą, kartojamas visas ciklas 2 k.",
+          "details": "Dinaminis klubo lenkėjų judėjimas, stuburo kontrolė, perėjimai į stovėjimą. Flow: susiję judesiai pagal kvėpavimą, kartojamas visas ciklas 2 k.",
           "segments": [
             {
-              "name": "Stovint sulėtintas hip hinge",
-              "sec": 50,
-              "cue": "Išstovėjimo keliai minkšti, tiesiu liemeniu lenkis iš klubų, tada ištiesk rankas aukštyn.",
-              "pose": "hinge"
+              "name": "Mountain Pose",
+              "sec": 8,
+              "cue": "Išsitiesk, rankos šonuose, įkvėpk.",
+              "pose": "mountain",
+              "round": 1
             },
             {
-              "name": "Žemas įtūpstas su rotacija – kairė",
-              "sec": 60,
-              "cue": "Kairė pėda tarp rankų, galinis kelias ant žemės. Kairę ranką atverk į viršų, krūtinė pasisuka.",
-              "pose": "twistL"
+              "name": "Standing Forward Fold",
+              "sec": 9,
+              "cue": "Iš klubo lenkis pirmyn sulenktais keliais, neversk tempimo.",
+              "pose": "hinge",
+              "round": 1
             },
             {
-              "name": "Žemas įtūpstas su rotacija – dešinė",
-              "sec": 60,
-              "cue": "Pakeisk kojas ir atverk dešinę ranką, dubuo stabilus.",
-              "pose": "twistR"
+              "name": "Downward-Facing Dog",
+              "sec": 10,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 1
             },
             {
-              "name": "Gulimas Figure Four – kairė",
-              "sec": 50,
-              "cue": "Atsigulk, kairę kulkšnį uždėk ant dešinio kelio ir švelniai pritrauk šlaunį.",
-              "pose": "figureL"
+              "name": "Plank Pose",
+              "sec": 8,
+              "cue": "Iš Down Dog perkelk pečius virš riešų. Pilvas aktyvus.",
+              "pose": "plank",
+              "round": 1
             },
             {
-              "name": "Gulimas Figure Four – dešinė",
-              "sec": 50,
-              "cue": "Pakeisk puses, ramus kvėpavimas.",
-              "pose": "figureR"
+              "name": "Knees-Down Lowering",
+              "sec": 9,
+              "cue": "Nuleisk kelius, sulenk alkūnes arti liemens ir lėtai leisk krūtinę. Jokių skausmų.",
+              "pose": "lower",
+              "round": 1
+            },
+            {
+              "name": "Low Cobra",
+              "sec": 9,
+              "cue": "Įkvėpk, švelniai kelk krūtinę. Alkūnės sulenktos, juosmuo ilgas.",
+              "pose": "cobra",
+              "round": 1
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 10,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 1
+            },
+            {
+              "name": "Low Lunge — Left",
+              "sec": 9,
+              "cue": "Kairė pėda priekyje, dešinys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeL",
+              "round": 1
+            },
+            {
+              "name": "Low Lunge Twist — Left",
+              "sec": 9,
+              "cue": "Kairė koja priekyje, atverk kairę ranką aukštyn.",
+              "pose": "twistL",
+              "round": 1
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 10,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 1
+            },
+            {
+              "name": "Low Lunge — Right",
+              "sec": 9,
+              "cue": "Dešinė pėda priekyje, kairys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeR",
+              "round": 1
+            },
+            {
+              "name": "Low Lunge Twist — Right",
+              "sec": 9,
+              "cue": "Dešinė koja priekyje, atverk dešinę ranką aukštyn.",
+              "pose": "twistR",
+              "round": 1
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 10,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 1
+            },
+            {
+              "name": "Standing Forward Fold",
+              "sec": 9,
+              "cue": "Iš klubo lenkis pirmyn sulenktais keliais, neversk tempimo.",
+              "pose": "hinge",
+              "round": 1
+            },
+            {
+              "name": "Mountain Pose",
+              "sec": 16,
+              "cue": "Išsitiesk, rankos šonuose, įkvėpk.",
+              "pose": "mountain",
+              "round": 1
+            },
+            {
+              "name": "Standing Forward Fold",
+              "sec": 9,
+              "cue": "Iš klubo lenkis pirmyn sulenktais keliais, neversk tempimo.",
+              "pose": "hinge",
+              "round": 2
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 10,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 2
+            },
+            {
+              "name": "Plank Pose",
+              "sec": 8,
+              "cue": "Iš Down Dog perkelk pečius virš riešų. Pilvas aktyvus.",
+              "pose": "plank",
+              "round": 2
+            },
+            {
+              "name": "Knees-Down Lowering",
+              "sec": 9,
+              "cue": "Nuleisk kelius, sulenk alkūnes arti liemens ir lėtai leisk krūtinę. Jokių skausmų.",
+              "pose": "lower",
+              "round": 2
+            },
+            {
+              "name": "Low Cobra",
+              "sec": 9,
+              "cue": "Įkvėpk, švelniai kelk krūtinę. Alkūnės sulenktos, juosmuo ilgas.",
+              "pose": "cobra",
+              "round": 2
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 10,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 2
+            },
+            {
+              "name": "Low Lunge — Left",
+              "sec": 9,
+              "cue": "Kairė pėda priekyje, dešinys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeL",
+              "round": 2
+            },
+            {
+              "name": "Low Lunge Twist — Left",
+              "sec": 9,
+              "cue": "Kairė koja priekyje, atverk kairę ranką aukštyn.",
+              "pose": "twistL",
+              "round": 2
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 10,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 2
+            },
+            {
+              "name": "Low Lunge — Right",
+              "sec": 9,
+              "cue": "Dešinė pėda priekyje, kairys kelis ant kilimėlio; kelk krūtinę.",
+              "pose": "lungeR",
+              "round": 2
+            },
+            {
+              "name": "Low Lunge Twist — Right",
+              "sec": 8,
+              "cue": "Dešinė koja priekyje, atverk dešinę ranką aukštyn.",
+              "pose": "twistR",
+              "round": 2
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 10,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 2
+            },
+            {
+              "name": "Standing Forward Fold",
+              "sec": 8,
+              "cue": "Iš klubo lenkis pirmyn sulenktais keliais, neversk tempimo.",
+              "pose": "hinge",
+              "round": 2
+            },
+            {
+              "name": "Mountain Pose",
+              "sec": 8,
+              "cue": "Išsitiesk, rankos šonuose, įkvėpk.",
+              "pose": "mountain",
+              "round": 2
             }
           ],
           "image": null,
           "imageKey": null,
-          "imageReview": "Senoji iliustracija pašalinta iš rodymo, nes rodė kitus pratimus. Kiekviena fazė rodoma atskirai su teisingu pavadinimu ir instrukcija."
+          "imageReview": "",
+          "legacyTitle": "Joga: klubo priekis ir liemens rotacija"
         },
         {
           "id": "deep",
-          "title": "Gilus pritūpimas + siekimas virš galvos",
+          "title": "Deep Squat + Overhead Reach",
           "type": "work",
           "slotSec": 90,
           "tier": "T3",
@@ -1686,7 +2368,8 @@
           "tags": [
             "mobility"
           ],
-          "imageKey": "deep_squat_reach"
+          "imageKey": "deep_squat_reach",
+          "legacyTitle": "Gilus pritūpimas + siekimas virš galvos"
         },
         {
           "id": "sweep",
@@ -1705,7 +2388,8 @@
             "mobility",
             "hamstrings"
           ],
-          "imageKey": "hamstring_sweeps"
+          "imageKey": "hamstring_sweeps",
+          "legacyTitle": "Hamstring Sweeps"
         }
       ],
       "templateMinutes": 23.5,
@@ -1726,7 +2410,7 @@
       "steps": [
         {
           "id": "pf",
-          "title": "360° kvėpavimas ir dubens dugnas",
+          "title": "360° Breathing + Pelvic Floor",
           "type": "work",
           "slotSec": 180,
           "tier": "T1",
@@ -1740,11 +2424,11 @@
           "segments": [
             {
               "name": "Kvėpavimas",
-              "sec": 50
+              "sec": 51
             },
             {
               "name": "Lėti susitraukimai su atpalaidavimu",
-              "sec": 80
+              "sec": 79
             },
             {
               "name": "Greiti sutraukimai ir ramybė",
@@ -1755,11 +2439,12 @@
             "core",
             "pelvic_floor"
           ],
-          "imageKey": "breathing"
+          "imageKey": "breathing",
+          "legacyTitle": "360° kvėpavimas ir dubens dugnas"
         },
         {
           "id": "reverse",
-          "title": "Atvirkštinis preso lenkimas (Reverse Crunch)",
+          "title": "Reverse Crunch",
           "type": "work",
           "slotSec": 150,
           "tier": "T2",
@@ -1773,10 +2458,11 @@
           "tags": [
             "core"
           ],
-          "imageKey": "reverse_crunch"
+          "imageKey": "reverse_crunch",
+          "legacyTitle": "Atvirkštinis preso lenkimas (Reverse Crunch)"
         },
         {
-          "title": "POILSIS / perėjimas",
+          "title": "Rest / Transition",
           "type": "rest",
           "slotSec": 30,
           "tier": "T3",
@@ -1787,7 +2473,7 @@
         },
         {
           "id": "handstand",
-          "title": "Handstand prie sienos",
+          "title": "Wall Handstand",
           "type": "work",
           "slotSec": 120,
           "tier": "T2",
@@ -1802,11 +2488,12 @@
             "skill",
             "shoulders"
           ],
-          "imageKey": "handstand"
+          "imageKey": "handstand",
+          "legacyTitle": "Handstand prie sienos"
         },
         {
           "id": "shoulderpress",
-          "title": "Hantelio spaudimas pusiau klūpint",
+          "title": "Half-Kneeling One-Arm DB Press",
           "type": "work",
           "slotSec": 405,
           "tier": "T2",
@@ -1820,10 +2507,11 @@
           "tags": [
             "shoulders"
           ],
-          "imageKey": "half_kneeling_press"
+          "imageKey": "half_kneeling_press",
+          "legacyTitle": "Hantelio spaudimas pusiau klūpint"
         },
         {
-          "title": "POILSIS / perėjimas",
+          "title": "Rest / Transition",
           "type": "rest",
           "slotSec": 30,
           "tier": "T3",
@@ -1834,7 +2522,7 @@
         },
         {
           "id": "arms3",
-          "title": "Supersetas: bicepsai + tricepsai",
+          "title": "Strict DB Curl + DB Lying Triceps Extension",
           "type": "work",
           "slotSec": 450,
           "tier": "T2",
@@ -1847,7 +2535,7 @@
           "parts": [
             {
               "id": "strict",
-              "title": "Strict DB Curl su supinacija",
+              "title": "Strict DB Curl",
               "workSec": 60,
               "sets": 3,
               "reps": "8–12 rankai",
@@ -1855,11 +2543,12 @@
               "tags": [
                 "biceps"
               ],
-              "imageKey": "supinating_curl"
+              "imageKey": "supinating_curl",
+              "legacyTitle": "Strict DB Curl su supinacija"
             },
             {
               "id": "tri-lying",
-              "title": "Tricepsų tiesimas gulint",
+              "title": "DB Lying Triceps Extension",
               "workSec": 40,
               "sets": 3,
               "reps": "8–15",
@@ -1867,15 +2556,20 @@
               "tags": [
                 "triceps"
               ],
-              "imageKey": null
+              "imageKey": null,
+              "legacyTitle": "Tricepsų tiesimas gulint",
+              "demoUrl": "https://www.janereactionfitness.com/blog/ways-to-progress-or-regress-exercises",
+              "demoImage": "https://images.squarespace-cdn.com/content/v1/5d88549b8d4d424a6f99ea63/1662328040061-ILX144MIXXK8IPVT1WQX/skullcrushers.jpg"
             }
           ],
           "comment": "3 ratai: A pratimas → 10 s perėjimas → B pratimas → 45 s poilsis.",
-          "details": "3 ratai · A → 10 s → B → 45 s poilsis."
+          "details": "3 ratai · A → 10 s → B → 45 s poilsis.",
+          "legacyTitle": "Supersetas: bicepsai + tricepsai",
+          "imageKey": "supinating_curl"
         },
         {
           "id": "hammer",
-          "title": "Hammer Curl su hanteliais",
+          "title": "DB Hammer Curl",
           "type": "work",
           "slotSec": 270,
           "tier": "T2",
@@ -1889,11 +2583,12 @@
           "tags": [
             "biceps"
           ],
-          "imageKey": "hammer_curl"
+          "imageKey": "hammer_curl",
+          "legacyTitle": "Hammer Curl su hanteliais"
         },
         {
           "id": "lsit",
-          "title": "Tuck L-Sit ant jogos blokų",
+          "title": "Tuck L-Sit on Yoga Blocks",
           "type": "work",
           "slotSec": 150,
           "tier": "T2",
@@ -1908,11 +2603,12 @@
             "core",
             "hip_flexion"
           ],
-          "imageKey": "tuck_lsit"
+          "imageKey": "tuck_lsit",
+          "legacyTitle": "Tuck L-Sit ant jogos blokų"
         },
         {
           "id": "split-home",
-          "title": "Split Squat laikantis atramos namuose",
+          "title": "Hand-Supported Split Squat",
           "type": "work",
           "slotSec": 240,
           "tier": "T3",
@@ -1926,7 +2622,8 @@
           "tags": [
             "quads"
           ],
-          "imageKey": "split_squat_v2"
+          "imageKey": "split_squat_v2",
+          "legacyTitle": "Split Squat laikantis atramos namuose"
         }
       ],
       "templateMinutes": 33.75,
@@ -1947,7 +2644,7 @@
       "steps": [
         {
           "id": "pf",
-          "title": "Ramus dubens dugno ir kvėpavimo blokas",
+          "title": "360° Breathing + Pelvic Floor",
           "type": "work",
           "slotSec": 180,
           "tier": "T1",
@@ -1961,11 +2658,11 @@
           "segments": [
             {
               "name": "Kvėpavimas",
-              "sec": 50
+              "sec": 51
             },
             {
               "name": "Lėti susitraukimai su atpalaidavimu",
-              "sec": 80
+              "sec": 79
             },
             {
               "name": "Greiti sutraukimai ir ramybė",
@@ -1976,11 +2673,12 @@
             "core",
             "pelvic_floor"
           ],
-          "imageKey": "breathing"
+          "imageKey": "breathing",
+          "legacyTitle": "Ramus dubens dugno ir kvėpavimo blokas"
         },
         {
           "id": "yoga-sunday",
-          "title": "Joga: švelnus atsistatymas",
+          "title": "Recovery Yoga Flow — Gentle Mobility",
           "slotSec": 180,
           "type": "work",
           "tier": "T2",
@@ -1993,41 +2691,172 @@
             "mobility",
             "posture"
           ],
-          "comment": "Ant nugaros: Butterfly → keliai prie krūtinės → švelni rotacija į kairę ir į dešinę. Atsistatymo flow; jokių priverstinių amplitudžių.",
-          "details": "Ant nugaros: Butterfly → keliai prie krūtinės → švelni rotacija į kairę ir į dešinę. Atsistatymo flow; jokių priverstinių amplitudžių.",
+          "comment": "Švelnus atkuriamasis srautas, vienas ar du kvėpavimai pozoje; ne jėgos treniruotė. Flow: susiję judesiai pagal kvėpavimą, kartojamas visas ciklas 2 k.",
+          "details": "Švelnus atkuriamasis srautas, vienas ar du kvėpavimai pozoje; ne jėgos treniruotė. Flow: susiję judesiai pagal kvėpavimą, kartojamas visas ciklas 2 k.",
           "segments": [
             {
+              "name": "Tabletop",
+              "sec": 15,
+              "cue": "Delnai po pečiais, keliai po klubais. Kvėpuok.",
+              "pose": "catcow",
+              "round": 1
+            },
+            {
+              "name": "Child's Pose",
+              "sec": 8,
+              "cue": "Pastumk klubus link kulnų, rankas ištiesk priekyje. Ilsėkis.",
+              "pose": "child",
+              "round": 1
+            },
+            {
+              "name": "Tabletop",
+              "sec": 6,
+              "cue": "Delnai po pečiais, keliai po klubais. Kvėpuok.",
+              "pose": "catcow",
+              "round": 1
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 8,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 1
+            },
+            {
+              "name": "Tabletop",
+              "sec": 6,
+              "cue": "Delnai po pečiais, keliai po klubais. Kvėpuok.",
+              "pose": "catcow",
+              "round": 1
+            },
+            {
+              "name": "Knees to Chest",
+              "sec": 7,
+              "cue": "Gulint švelniai pritrauk kelius, venk spaudimo juosmeniui.",
+              "pose": "kneechest",
+              "round": 1
+            },
+            {
               "name": "Supine Butterfly",
-              "sec": 55,
-              "cue": "Gulint sulenk kelius ir suglausk padus; keliai atsiveria tik tiek, kiek patogu.",
-              "pose": "butterfly"
+              "sec": 7,
+              "cue": "Gulint suglausk padus ir atverk kelius tiek, kiek patogu.",
+              "pose": "butterfly",
+              "round": 1
             },
             {
-              "name": "Kelių pritraukimas prie krūtinės",
-              "sec": 45,
-              "cue": "Gulint švelniai apkabink kelius, lėtai kvėpuok, juosmens netrauk per jėgą.",
-              "pose": "kneechest"
+              "name": "Supine Figure Four — Left",
+              "sec": 8,
+              "cue": "Gulint kairė kulkšnis ant dešinio kelio, švelnus tempimas.",
+              "pose": "figureL",
+              "round": 1
             },
             {
-              "name": "Gulimas stuburo pasukimas – kairė",
-              "sec": 40,
-              "cue": "Kelius lėtai nuleisk į kairę, pečiai lieka ant žemės, nespausk juosmens.",
-              "pose": "supineTwistL"
+              "name": "Supine Figure Four — Right",
+              "sec": 8,
+              "cue": "Gulint dešinė kulkšnis ant kairio kelio, švelnus tempimas.",
+              "pose": "figureR",
+              "round": 1
             },
             {
-              "name": "Gulimas stuburo pasukimas – dešinė",
-              "sec": 40,
-              "cue": "Pakeisk pusę, kvėpuok ramiai.",
-              "pose": "supineTwistR"
+              "name": "Supine Spinal Twist — Left",
+              "sec": 7,
+              "cue": "Gulint keliai į kairę, pečiai lieka ant grindų.",
+              "pose": "supineTwistL",
+              "round": 1
+            },
+            {
+              "name": "Supine Spinal Twist — Right",
+              "sec": 7,
+              "cue": "Gulint keliai į dešinę, pečiai lieka ant grindų.",
+              "pose": "supineTwistR",
+              "round": 1
+            },
+            {
+              "name": "Tabletop",
+              "sec": 14,
+              "cue": "Delnai po pečiais, keliai po klubais. Kvėpuok.",
+              "pose": "catcow",
+              "round": 2
+            },
+            {
+              "name": "Child's Pose",
+              "sec": 8,
+              "cue": "Pastumk klubus link kulnų, rankas ištiesk priekyje. Ilsėkis.",
+              "pose": "child",
+              "round": 2
+            },
+            {
+              "name": "Tabletop",
+              "sec": 6,
+              "cue": "Delnai po pečiais, keliai po klubais. Kvėpuok.",
+              "pose": "catcow",
+              "round": 2
+            },
+            {
+              "name": "Downward-Facing Dog",
+              "sec": 8,
+              "cue": "Pakelk klubus aukštyn. Keliai minkšti, nugara ilga.",
+              "pose": "downward",
+              "round": 2
+            },
+            {
+              "name": "Tabletop",
+              "sec": 6,
+              "cue": "Delnai po pečiais, keliai po klubais. Kvėpuok.",
+              "pose": "catcow",
+              "round": 2
+            },
+            {
+              "name": "Knees to Chest",
+              "sec": 7,
+              "cue": "Gulint švelniai pritrauk kelius, venk spaudimo juosmeniui.",
+              "pose": "kneechest",
+              "round": 2
+            },
+            {
+              "name": "Supine Butterfly",
+              "sec": 7,
+              "cue": "Gulint suglausk padus ir atverk kelius tiek, kiek patogu.",
+              "pose": "butterfly",
+              "round": 2
+            },
+            {
+              "name": "Supine Figure Four — Left",
+              "sec": 8,
+              "cue": "Gulint kairė kulkšnis ant dešinio kelio, švelnus tempimas.",
+              "pose": "figureL",
+              "round": 2
+            },
+            {
+              "name": "Supine Figure Four — Right",
+              "sec": 8,
+              "cue": "Gulint dešinė kulkšnis ant kairio kelio, švelnus tempimas.",
+              "pose": "figureR",
+              "round": 2
+            },
+            {
+              "name": "Supine Spinal Twist — Left",
+              "sec": 7,
+              "cue": "Gulint keliai į kairę, pečiai lieka ant grindų.",
+              "pose": "supineTwistL",
+              "round": 2
+            },
+            {
+              "name": "Supine Spinal Twist — Right",
+              "sec": 14,
+              "cue": "Gulint keliai į dešinę, pečiai lieka ant grindų.",
+              "pose": "supineTwistR",
+              "round": 2
             }
           ],
           "image": null,
           "imageKey": null,
-          "imageReview": "Senoji iliustracija pašalinta iš rodymo, nes rodė kitus pratimus. Kiekviena fazė rodoma atskirai su teisingu pavadinimu ir instrukcija."
+          "imageReview": "",
+          "legacyTitle": "Joga: švelnus atsistatymas"
         },
         {
           "id": "sll",
-          "title": "Tiesios kojos kėlimas sėdint per kliūtį",
+          "title": "Seated Straight-Leg Lift",
           "type": "work",
           "slotSec": 180,
           "tier": "T1",
@@ -2041,11 +2870,12 @@
           "tags": [
             "hip_flexion"
           ],
-          "imageKey": "seated_straight_leg_lift"
+          "imageKey": "seated_straight_leg_lift",
+          "legacyTitle": "Tiesios kojos kėlimas sėdint per kliūtį"
         },
         {
           "id": "copenhagen",
-          "title": "Copenhagen atrama keliu",
+          "title": "Knee-Supported Copenhagen Plank",
           "type": "work",
           "slotSec": 180,
           "tier": "T1",
@@ -2061,11 +2891,12 @@
             "hips",
             "lateral_core"
           ],
-          "imageKey": "copenhagen_short"
+          "imageKey": "copenhagen_short",
+          "legacyTitle": "Copenhagen atrama keliu"
         },
         {
           "id": "side-static",
-          "title": "Šoninė atrama statinė",
+          "title": "Side Plank Hold",
           "type": "work",
           "slotSec": 180,
           "tier": "T1",
@@ -2080,11 +2911,12 @@
             "hips",
             "lateral_core"
           ],
-          "imageKey": "sideplank_leg_raise"
+          "imageKey": "sideplank_leg_raise",
+          "legacyTitle": "Šoninė atrama statinė"
         },
         {
           "id": "open",
-          "title": "Open Book – krūtinės rotacija",
+          "title": "Open Book Rotation",
           "type": "work",
           "slotSec": 90,
           "tier": "T3",
@@ -2099,7 +2931,8 @@
             "mobility",
             "posture"
           ],
-          "imageKey": "open_book"
+          "imageKey": "open_book",
+          "legacyTitle": "Open Book – krūtinės rotacija"
         },
         {
           "id": "ankle",
@@ -2117,7 +2950,8 @@
           "tags": [
             "mobility"
           ],
-          "imageKey": "ankle_rocks"
+          "imageKey": "ankle_rocks",
+          "legacyTitle": "Ankle Rocks"
         },
         {
           "id": "sweep",
@@ -2136,7 +2970,8 @@
             "mobility",
             "hamstrings"
           ],
-          "imageKey": "hamstring_sweeps"
+          "imageKey": "hamstring_sweeps",
+          "legacyTitle": "Hamstring Sweeps"
         }
       ],
       "templateMinutes": 19,

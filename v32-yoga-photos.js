@@ -3,6 +3,11 @@
    to its original source. No pseudo-anatomical SVG substitutions. */
 (function(){
  const photos={
+ plank:{url:"https://images.yogajournal.jp/article/35932/6Lx1mCJlILSt12LelEYpix1A36mYNUySgDAnNsyu.jpeg",source:"https://yogajournal.jp/4705",credit:"Yoga Journal Japan"},
+ lower:{url:"https://static.tildacdn.com/tild3962-6539-4362-b439-336631656538/35_--1028__.jpg",source:"https://yoga-academy.online/katalog-asan/chaturanga-dandasana",credit:"Yoga Academy – knees-down variation"},
+ mountain:{url:"https://static.lessons.com/assets/images/content/lessons-mountain-yoga-pose.jpeg",source:"https://lessons.com/yoga-poses/mountain-pose",credit:"Mountain Pose reference"},
+ child:{url:"https://physyoga.com/uploads/2024/11/Balasana.jpg",source:"https://physyoga.com/tips/several-principles-of-proper-positioning-in-yoga-practice-must-be-known",credit:"Balasana reference"},
+
  catcow:{url:"https://assets-global.website-files.com/61384703bca2db472ca04cfa/634e3736a3e8c547340b01a6_Cat-Cow.webp",source:"https://www.shvasa.com/yoga-blog/how-to-practice-cat-cow-pose",credit:"Shvasa"},
  downward:{url:"https://images.squarespace-cdn.com/content/v1/5f1daf4f2056001e991b9508/77527598-b869-4d89-b318-c869a76b8b38/downward-dog-bent-knees.JPG",source:"https://yogalife.tv/blog/benefits-adho-mukha-svanasana",credit:"Becca Hewes Yoga"},
  lungeL:{url:"https://cdn.yogajournal.com/wp-content/uploads/2008/05/Low-Lunge-Mod-1_Andrew-Clark-1-scaled.jpg?width=768",source:"https://www.yogajournal.com/poses/low-lunge",credit:"Yoga Journal",mirror:true},

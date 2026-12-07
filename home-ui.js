@@ -229,7 +229,7 @@
           const kg=result?.sets?.[0]?.kg||(yesterday==="2026-12-05"?reference[weightId]:"")||"";
           const sets=result?.sets?.length||Number(p.sets||step.sets||0);
           const count=(result?.sets||[]).map(x=>x.reps||((x.left||x.right)?(x.left||"–")+"/"+(x.right||"–"):"")).filter(Boolean).join(" / ");
-          flatten.push({id,weightId,title:alias==="row1"?"Vienos rankos trauka, remiantis suoliuku":p.title,
+          flatten.push({id,weightId,title:alias==="row1"?"One-Arm Bench-Supported Row":p.title,
             weight:kg,sets,reps:count||"—"});
         }
       }

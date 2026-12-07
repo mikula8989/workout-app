@@ -548,7 +548,15 @@ function renderPoseGuide(step){
     img.alt=step.title+": pratimo iliustracija";
     img.loading="eager";
     img.decoding="async";
-    img.onerror=()=>box.classList.add("hidden");
+    img.onerror=()=>{
+      // Broken image must not remove the whole instruction card.
+      img.style.display="none";
+      const fail=document.createElement("span");
+      fail.textContent="Illustration unavailable · Open demonstration";
+      button.appendChild(fail);
+      const q=step.demoUrl||"https://www.youtube.com/results?search_query="+encodeURIComponent(step.title+" exercise tutorial");
+      button.onclick=()=>window.open(q,"_blank","noopener,noreferrer");
+    };
     button.appendChild(img);
     button.onclick=()=>openExerciseImage(localImage,step.title);
     art.appendChild(button);
@@ -580,6 +588,13 @@ function renderPoseGuide(step){
     img.alt=step.title + " technique demonstration";
     img.loading="eager";
     img.referrerPolicy="no-referrer";
+    img.onerror=()=>{
+      img.style.display="none";
+      const fallback=document.createElement("span");
+      fallback.className="exercise-demo-fallback";
+      fallback.textContent="Image unavailable · Open verified technique page";
+      art.appendChild(fallback);
+    };
 
     if(step.demoUrl){
       const link=document.createElement("a");
@@ -600,7 +615,15 @@ function renderPoseGuide(step){
     return;
   }
 
-  box.classList.add("hidden");
+  // No linked photo: still show a practical video search instead of blank UI.
+  const link=document.createElement("a");
+  link.href=step.demoUrl||"https://www.youtube.com/results?search_query="+encodeURIComponent(step.title+" exercise technique");
+  link.target="_blank";link.rel="noopener noreferrer";link.className="exercise-demo-fallback";
+  link.textContent="View "+step.title+" demonstration";
+  art.appendChild(link);
+  document.getElementById("poseGuideName").textContent=step.title;
+  document.getElementById("poseGuideSide").textContent="Open technique video";
+  box.classList.remove("hidden");
 }
 
 function renderTimers(){

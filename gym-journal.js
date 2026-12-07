@@ -10,7 +10,7 @@ const bench={
  row1:{date:BENCH_DATE,weight:"16",count:3,unit:"kg gyra vienoje rankoje",note:"3 serijos kiekvienai rankai; pakartojimai nežinomi"},
  leg:{date:BENCH_DATE,weight:"30",count:3,unit:"kg leg extension treniruoklyje",note:"3 serijos; pakartojimai nežinomi"}
 };
-const names={split:"Split Squat trumpu žingsniu su atrama",row1:"Vienos rankos trauka, remiantis suoliuku",row:"Chest-Supported Row",leg:"Leg Extension",trx:"TRX Face Pull",back:"45° Back Extension",pullA:"Asistuoti prisitraukimai – jėga",pullB:"Asistuoti prisitraukimai – apimtis",ham:"Seated Hamstring Curl"};
+const names={split:"Supported Short-Stance Split Squat",row1:"One-Arm Bench-Supported Row",row:"Chest-Supported Row",leg:"Leg Extension",trx:"TRX Face Pull",back:"45° Back Extension",pullA:"Assisted Pull-Ups — Strength",pullB:"Assisted Pull-Ups — Volume",ham:"Seated Hamstring Curl"};
 const canonical=id=>({"split-gym":"split","leg-a":"leg","leg-b":"leg","row":"row","trx":"trx","back":"back","pull-a":"pullA","pull-b":"pullB","ham-curl":"ham"}[id]||id);
 const variants={row:[{id:"row1",title:names.row1,sets:3,reps:"8–12 kiekvienai rankai",comment:"Viena ranka remiasi į suoliuką, liemuo stabilus ir beveik horizontalus; kelk gyrą link klubo, nesuk nugaros.",unilateral:true}],trx:[{id:"bandface",title:"Face Pull su guma",sets:3,reps:"10–15",comment:"Gumą trauk link veido, išoriškai pasuk dilbius, pečiai nejuda prie ausų."}]};
 const state={active:false,type:"A",date:"",index:0};

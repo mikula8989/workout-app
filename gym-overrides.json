@@ -1,5 +1,5 @@
 {
-  "version": "v25-2026-12-03",
+  "version": "v33-2026-12-07",
   "days": {
     "monday": {
       "later": "Optional Gym A when scheduled: split squat · leg extension · pull-up skill · row · back extension · bike",
@@ -8,7 +8,7 @@
         "steps": [
           {
             "id": "warm",
-            "title": "Dviratis ir mentiniai prisitraukimai",
+            "title": "Bike Warm-Up + Scapular Pull-Ups",
             "type": "work",
             "slotSec": 360,
             "tier": "T2",
@@ -23,11 +23,12 @@
               "back",
               "posture"
             ],
-            "imageKey": "cardio_bike"
+            "imageKey": "cardio_bike",
+            "legacyTitle": "Dviratis ir mentiniai prisitraukimai"
           },
           {
             "id": "pull-a",
-            "title": "Asistuoti prisitraukimai – jėga",
+            "title": "Assisted Pull-Ups — Strength",
             "type": "work",
             "slotSec": 420,
             "tier": "T1",
@@ -41,11 +42,12 @@
             "tags": [
               "back"
             ],
-            "imageKey": "pullup"
+            "imageKey": "pullup",
+            "legacyTitle": "Asistuoti prisitraukimai – jėga"
           },
           {
             "id": "split-gym",
-            "title": "Split Squat trumpu žingsniu su atrama",
+            "title": "Supported Short-Stance Split Squat",
             "type": "work",
             "slotSec": 660,
             "tier": "T1",
@@ -59,11 +61,12 @@
             "tags": [
               "quads"
             ],
-            "imageKey": "split_squat_v2"
+            "imageKey": "split_squat_v2",
+            "legacyTitle": "Split Squat trumpu žingsniu su atrama"
           },
           {
             "id": "legrow",
-            "title": "Supersetas: Leg Extension + Chest-Supported Row",
+            "title": "Leg Extension + Chest-Supported Row",
             "type": "work",
             "slotSec": 480,
             "tier": "T2",
@@ -83,7 +86,8 @@
                 "tags": [
                   "quads"
                 ],
-                "imageKey": "leg_extension"
+                "imageKey": "leg_extension",
+                "legacyTitle": "Leg Extension"
               },
               {
                 "id": "row",
@@ -95,15 +99,17 @@
                   "back",
                   "posture"
                 ],
-                "imageKey": "chest_supported_row"
+                "imageKey": "chest_supported_row",
+                "legacyTitle": "Chest-Supported Row"
               }
             ],
             "comment": "3 ratai: A pratimas → 10 s perėjimas → B pratimas → 60 s poilsis.",
-            "details": "3 ratai · A → 10 s → B → 60 s poilsis."
+            "details": "3 ratai · A → 10 s → B → 60 s poilsis.",
+            "legacyTitle": "Supersetas: Leg Extension + Chest-Supported Row"
           },
           {
             "id": "backface",
-            "title": "Supersetas: 45° Back Extension + TRX Face Pull",
+            "title": "45° Back Extension + TRX Face Pull",
             "type": "work",
             "slotSec": 300,
             "tier": "T2",
@@ -124,7 +130,8 @@
                   "back",
                   "glutes"
                 ],
-                "imageKey": "back_extension"
+                "imageKey": "back_extension",
+                "legacyTitle": "45° Back Extension"
               },
               {
                 "id": "trx",
@@ -135,15 +142,17 @@
                 "tags": [
                   "posture"
                 ],
-                "imageKey": null
+                "imageKey": null,
+                "legacyTitle": "TRX Face Pull"
               }
             ],
             "comment": "2 ratai: A pratimas → 10 s perėjimas → B pratimas → 45 s poilsis.",
-            "details": "2 ratai · A → 10 s → B → 45 s poilsis."
+            "details": "2 ratai · A → 10 s → B → 45 s poilsis.",
+            "legacyTitle": "Supersetas: 45° Back Extension + TRX Face Pull"
           },
           {
             "id": "bike",
-            "title": "Dviratis – 2 zona",
+            "title": "Zone 2 Cycling",
             "type": "work",
             "slotSec": 900,
             "tier": "T3",
@@ -157,11 +166,12 @@
             "tags": [
               "conditioning"
             ],
-            "imageKey": "cardio_bike"
+            "imageKey": "cardio_bike",
+            "legacyTitle": "Dviratis – 2 zona"
           },
           {
             "id": "transition",
-            "title": "Įrangos paruošimas ir perėjimai",
+            "title": "Equipment Transitions",
             "type": "work",
             "slotSec": 360,
             "tier": "T3",
@@ -172,7 +182,8 @@
             "restSec": 0,
             "comment": "6 min svoriams, įrangai ir perėjimams; tai ne papildoma sunki serija.",
             "details": "6 min svoriams, įrangai ir perėjimams; tai ne papildoma sunki serija.",
-            "tags": []
+            "tags": [],
+            "legacyTitle": "Įrangos paruošimas ir perėjimai"
           }
         ],
         "totalSec": 3480,
@@ -186,7 +197,7 @@
         "steps": [
           {
             "id": "warm",
-            "title": "Dviratis ir mentiniai prisitraukimai",
+            "title": "Bike Warm-Up + Scapular Pull-Ups",
             "type": "work",
             "slotSec": 360,
             "tier": "T2",
@@ -201,11 +212,12 @@
               "back",
               "posture"
             ],
-            "imageKey": "cardio_bike"
+            "imageKey": "cardio_bike",
+            "legacyTitle": "Dviratis ir mentiniai prisitraukimai"
           },
           {
             "id": "pull-b",
-            "title": "Asistuoti prisitraukimai – apimtis",
+            "title": "Assisted Pull-Ups — Volume",
             "type": "work",
             "slotSec": 540,
             "tier": "T1",
@@ -219,11 +231,12 @@
             "tags": [
               "back"
             ],
-            "imageKey": "pullup"
+            "imageKey": "pullup",
+            "legacyTitle": "Asistuoti prisitraukimai – apimtis"
           },
           {
             "id": "split-gym",
-            "title": "Split Squat trumpu žingsniu su atrama",
+            "title": "Supported Short-Stance Split Squat",
             "type": "work",
             "slotSec": 660,
             "tier": "T1",
@@ -237,7 +250,8 @@
             "tags": [
               "quads"
             ],
-            "imageKey": "split_squat_v2"
+            "imageKey": "split_squat_v2",
+            "legacyTitle": "Split Squat trumpu žingsniu su atrama"
           },
           {
             "id": "leg-b",
@@ -255,11 +269,12 @@
             "tags": [
               "quads"
             ],
-            "imageKey": "leg_extension"
+            "imageKey": "leg_extension",
+            "legacyTitle": "Leg Extension"
           },
           {
             "id": "faceham",
-            "title": "Supersetas: TRX Face Pull + Hamstring Curl",
+            "title": "TRX Face Pull + Seated Hamstring Curl",
             "type": "work",
             "slotSec": 405,
             "tier": "T2",
@@ -280,7 +295,8 @@
                   "posture"
                 ],
                 "imageKey": null,
-                "sets": 3
+                "sets": 3,
+                "legacyTitle": "TRX Face Pull"
               },
               {
                 "id": "ham-curl",
@@ -291,7 +307,8 @@
                 "tags": [
                   "hamstrings"
                 ],
-                "imageKey": "seated_ham_curl"
+                "imageKey": "seated_ham_curl",
+                "legacyTitle": "Seated Hamstring Curl"
               }
             ],
             "comment": "2 ratai: A pratimas → 10 s perėjimas → B pratimas → 45 s poilsis.",
@@ -307,11 +324,12 @@
                 "posture",
                 "shoulders"
               ]
-            }
+            },
+            "legacyTitle": "Supersetas: TRX Face Pull + Hamstring Curl"
           },
           {
             "id": "back",
-            "title": "45° nugaros tiesimas",
+            "title": "45° Back Extension",
             "type": "work",
             "slotSec": 210,
             "tier": "T2",
@@ -327,7 +345,8 @@
               "glutes",
               "hamstrings"
             ],
-            "imageKey": "back_extension"
+            "imageKey": "back_extension",
+            "legacyTitle": "45° nugaros tiesimas"
           },
           {
             "id": "stairs",
@@ -344,11 +363,12 @@
             "details": "8 min RPE 4–5, jei skauda kelį ar kojos pervargusios, keisk lengvu dviračiu.",
             "tags": [
               "conditioning"
-            ]
+            ],
+            "legacyTitle": "StairMaster"
           },
           {
             "id": "transition",
-            "title": "Įrangos paruošimas ir perėjimai",
+            "title": "Equipment Transitions",
             "type": "work",
             "slotSec": 360,
             "tier": "T3",
@@ -359,7 +379,8 @@
             "restSec": 0,
             "comment": "6 min svoriams, įrangai ir perėjimams; tai ne papildoma sunki serija.",
             "details": "6 min svoriams, įrangai ir perėjimams; tai ne papildoma sunki serija.",
-            "tags": []
+            "tags": [],
+            "legacyTitle": "Įrangos paruošimas ir perėjimai"
           }
         ],
         "totalSec": 3525,

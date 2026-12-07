@@ -734,3 +734,8 @@ details#compactGym{display:block;padding:0!important;overflow:hidden}
 #v25YogaStage .v32-photo-credit{display:block;text-align:right;font-size:10px;color:#b8c5cc;padding:5px 0}
 #v25YogaStage .v26-pose-cue{font-size:14px;line-height:1.4;margin:8px 1px 2px;color:#f1f1f1}
 #v25YogaStage .v26-pose-head.is-transition>strong{opacity:.8}
+
+/* v33: keep yoga pose photo, English title and short cue visible together */
+#v25YogaStage .v26-pose-head strong{font-size:15px}
+#v25YogaStage .v26-pose-cue{font-size:13px;line-height:1.35}
+.exercise-demo-fallback{display:block;padding:18px;color:#d4e4ee;text-decoration:underline;font-weight:650}

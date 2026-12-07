@@ -72,7 +72,7 @@ function v25GymBicepsRule(steps){
    const keep=step.parts.filter(p=>!p.tags?.includes("biceps"));
    if(keep.length){
     const p=keep[0];
-    out.push({...step,id:step.id+"-be-bicepso",title:p.title+" (salės dieną)",mode:"reps",sets:step.sets,reps:p.reps,
+    out.push({...step,id:step.id+"-be-bicepso",title:p.title+" (gym day)",mode:"reps",sets:step.sets,reps:p.reps,
       tags:p.tags||[],comment:p.comment,parts:undefined,slotSec:Math.max(180,step.sets*(p.workSec+step.restSec)),workSec:p.workSec});
    }
    continue;
@@ -93,7 +93,7 @@ function v25FatigueReduce(steps){
 }
 function v25MakeupCandidate(tag){
  const biceps=tag==="biceps";
- return {title:biceps?"Papildomas Hammer Curl":"Papildomas Close-Grip Floor Press",id:"makeup-"+tag,tier:"T2",type:"work",
+ return {title:biceps?"Extra DB Hammer Curl":"Extra Close-Grip DB Floor Press",id:"makeup-"+tag,tier:"T2",type:"work",
  mode:"reps",sets:2,reps:biceps?"10–15":"8–15",workSec:50,restSec:75,slotSec:330,tags:[tag],adaptive:true,
  comment:biceps?"2 papildomos serijos namuose, neutralus hantelių suėmimas, 3 s lėtas leidimas.":"2 papildomos serijos hantelių spaudimo gulint, alkūnės 30–45°, iškvėpk stumdamas.",
  makeupTag:tag};
@@ -274,20 +274,21 @@ function v32Prep(){
  return step&&step.type!=="rest"&&stepIndex>0&&steps[stepIndex-1]?.type!=="rest"
    ?Math.min(10,Math.floor(step.slotSec/4)):0;
 }
+// Dynamic Vinyasa: connected postures are one repeated flow, no artificial
+// ten-second silence between each yoga pose. The 10 s preparation applies
+// only when arriving from another exercise, never between consecutive asanas.
 function v32PoseSchedule(step){
- const seg=step?.segments||[],prep=v32Prep(),transition=10;
- if(!seg.length)return [];
- const available=Math.max(seg.length*5,step.slotSec-prep-transition*(seg.length-1));
- const sum=seg.reduce((n,x)=>n+x.sec,0)||1;
- let cursor=prep;
+ const seg=step?.segments||[],prep=v32Prep();if(!seg.length)return [];
+ const usable=Math.max(seg.length,step.slotSec-prep),base=seg.reduce((n,x)=>n+(x.sec||1),0)||1;
+ let cursor=prep,allocated=0;
  return seg.map((pose,i)=>{
-  if(i)cursor+=transition;
-  const length=i===seg.length-1?Math.max(1,step.slotSec-cursor):
-    Math.max(1,Math.floor(available*pose.sec/sum));
-  const result={pose,start:cursor,end:cursor+length,transitionStart:i?cursor-transition:0};
-  cursor+=length;return result;
+  const length=i===seg.length-1 ? Math.max(1,usable-allocated):
+    Math.max(1,Math.floor(usable*(pose.sec||1)/base));
+  const result={pose,start:cursor,end:cursor+length};
+  cursor+=length;allocated+=length;return result;
  });
 }
+
 function v25SetLabel(){
  const step=activeStep();if(!step)return;
  const panel=document.getElementById("v25SetPanel"),stage=document.getElementById("v25YogaStage");
@@ -305,7 +306,7 @@ function v25SetLabel(){
    stepTitle.textContent=step.title;details.textContent=step.comment||step.details||"";
  }
  if(stage){
-   const parts=step.segments||[];
+   const parts=step.id?.startsWith("yoga-")?(step.segments||[]):[];
    stage.classList.toggle("hidden",!parts.length);
    if(parts.length){
      const schedule=v32PoseSchedule(step),t=stepElapsed;
@@ -315,7 +316,7 @@ function v25SetLabel(){
      }
      transition=t<item.start;
      remaining=transition?item.start-t:Math.max(0,item.end-t);
-     const phaseKey=step.id+":"+item.pose.name+(transition?":paruošti":":dirbti");
+     const phaseKey=step.id+":"+schedule.indexOf(item)+":"+(item.pose.round||1)+":"+item.pose.name+(transition?":paruošti":":dirbti");
      if(stage.dataset.activePose!==phaseKey){
        stage.dataset.activePose=phaseKey;
        stage.innerHTML='<div class="v26-phase-clock"></div>'+
@@ -335,6 +336,11 @@ function v25SetLabel(){
      const main=stage.querySelector(".v26-pose-head");
      if(main)main.classList.toggle("is-transition",transition);
      if(!inPrep && !transition && stepTitle)stepTitle.textContent=item.pose.name;
+     // Announce every new pose exactly once, including repeated rounds.
+     if(!transition&&t>=item.start&&stage.dataset.lastAnnounced!==phaseKey){
+       stage.dataset.lastAnnounced=phaseKey;
+       window.workoutVoiceSay?.(item.pose.name,phaseKey);
+     }
      if(!inPrep && details)details.textContent=item.pose.cue||step.comment||"";
    }
  }
@@ -350,7 +356,10 @@ function v25SetLabel(){
  if(following)following.textContent="Pratimai ir serijos keičiami automatiškai. Nieko spausti nereikia.";
  if(btn)btn.classList.add("hidden");
  if(kind==="work"&&step.mode==="superset"&&active){
-   if(v25PartRef!==active){v25PartRef=active;renderProgression({...active,type:"work",mode:"reps",sets:active.sets||step.sets,reps:active.reps});}
+   if(v25PartRef!==active){v25PartRef=active;
+     window.workoutVoiceSay?.(active.title,step.id+":"+v25State.round+":"+active.id+":"+stepIndex);
+     renderProgression({...active,type:"work",mode:"reps",sets:active.sets||step.sets,reps:active.reps});
+     renderPoseGuide({...active,type:"work"});}
    document.getElementById("stepTitle").textContent=active.title;
    document.getElementById("stepDetails").textContent=active.comment||step.comment||"";
  }else if(step.mode==="superset"){
@@ -500,7 +509,7 @@ if(armSubmit)armSubmit.onclick=()=>{
 const armDate=document.getElementById("v26ArmDate");if(armDate)armDate.value=localDateKey();
 
 const oldStart=startSession;
-startSession=async function(){v25StepRef=null;v25PartRef=null;v25State=null;v25Done={};v25MorningDay=localDateKey();await oldStart();if(!gymRun)beep("start");};
+startSession=async function(){v25StepRef=null;v25PartRef=null;v25State=null;v25Done={};v25MorningDay=localDateKey();const stage=document.getElementById("v25YogaStage");if(stage){stage.dataset.activePose="";stage.dataset.lastAnnounced="";}await oldStart();if(!gymRun)beep("start");};
 const begin=document.getElementById("startBtn");if(begin)begin.onclick=()=>{gymRun=false;startSession();};
 const oldSave=adaptSaveSessionReview;
 // Return the existing session review to its save button, now wrapped above.
