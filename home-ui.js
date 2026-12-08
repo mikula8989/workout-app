@@ -51,8 +51,8 @@
   move(morningDetail.content,equipment);move(morningDetail.content,sequence);
   const adaptive=get("adaptiveCard");
   move(morningDetail.content,adaptive);
-  // 2. Gym history is shown first. Do not invite another gym session straight
-  // after a completed workout; keep manual access in the expanded details.
+  // 2. Gym A/B are always available. Recovery is advisory only.
+  // Never gate manual gym training behind attendance, date or collapsed details.
   const gym=el("details","card compact-gym");gym.id="compactGym";
   const gymSummary=el("summary","compact-gym-summary");
   const gymSummaryLeft=el("span","compact-gym-summary-label","SPORTO SALĖ");
@@ -80,10 +80,11 @@
   gymStatus.append(gymStatusTitle,yesterdayToggle,gymStatusLine,gymStatusNext,yesterdayTable,yesterdayHint,cloudStatus);
   gym.append(gymStatus);
   const launcher=get("gymJournalLaunch");
-  const gymLaunchArea=el("div","compact-gym-launch-area");
+  const gymLaunchArea=el("section","card compact-gym-launch-area");
   gymLaunchArea.id="compactGymLaunchArea";
   move(gymLaunchArea,launcher);
-  gym.append(gymLaunchArea);
+  // Keep the live A/B launch buttons OUTSIDE the collapsed gym history panel.
+  // Reusing the original nodes preserves their click handlers and session state.
   const gymDetails=disclosure("Sporto salės grafikas ir planas","Keisti dieną / peržiūrėti");
   gymDetails.details.id="compactGymDetails";
   gym.append(gymDetails.details);
@@ -121,7 +122,7 @@
   const tabs=get("dayTabs");
   if(tabs&&tabs.parentNode===home)tabs.after(host);
   else home.append(host);
-  host.append(morning,gym,balance.details,extra.details);
+  host.append(morning,gymLaunchArea,gym,balance.details,extra.details);
   function refresh(){
     const day=typeof adaptGetDisplayDay==="function"?adaptGetDisplayDay():window.PROGRAM?.days?.[window.currentDayKey];
     const duration=day?.totalSec ?? day?.steps?.reduce((a,s)=>a+(Number(s.slotSec)||0),0);
@@ -207,11 +208,12 @@
         " ne anksčiau kaip "+formatDate(new Date(new Date(yesterday+"T12:00:00").getTime()+3*86400000).toISOString().slice(0,10))
       : recovery ? "Atsistatymas po paskutinės treniruotės" :
         "Kita rekomenduojama treniruotė: Gym "+tomorrowType;
-    gymLaunchArea.classList.toggle("hidden",!!recovery || hasGymYesterday);
+    // Do not block gym training even if yesterday was Gym A/B.
+    gymLaunchArea.classList.remove("hidden");
     gymDetails.details.classList.add("hidden");
     yesterdayTable.classList.toggle("hidden",!hasGymYesterday);
     gymSummaryState.textContent=hasGymYesterday?"✓ Vakar Gym "+yesterdayGym.type:
-      recovery?"Atsistatymas":recent?"Paskutinė: Gym "+recent.type:"Pasirink Gym A arba B";
+      recovery?"Atsistatymas · galima rinktis":recent?"Paskutinė: Gym "+recent.type:"Istorija";
     yesterdayHint.classList.toggle("hidden",!hasGymYesterday);
     cloudStatus.classList.toggle("hidden",!hasGymYesterday);
     if(hasGymYesterday){

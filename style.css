@@ -739,3 +739,26 @@ details#compactGym{display:block;padding:0!important;overflow:hidden}
 #v25YogaStage .v26-pose-head strong{font-size:15px}
 #v25YogaStage .v26-pose-cue{font-size:13px;line-height:1.35}
 .exercise-demo-fallback{display:block;padding:18px;color:#d4e4ee;text-decoration:underline;font-weight:650}
+
+/* v34: Gym A and B are always tappable, regardless of recovery/history.
+   Launch buttons live outside the collapsible history details. */
+#compactGymLaunchArea { margin: 0; padding: 14px; border-radius: 20px; }
+#compactGymLaunchArea #gymJournalLaunch {
+  padding:0!important; margin:0!important; border:0!important;
+  background:transparent!important; box-shadow:none!important;
+}
+#compactGymLaunchArea #gymJournalLaunch h2 {
+  margin:0 0 4px; font-size:17px; line-height:1.35;
+}
+#compactGymLaunchArea #gymJournalLaunch p { margin:0 0 12px; font-size:12px; line-height:1.4; color:var(--muted); }
+#compactGymLaunchArea .gj-buttons { margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+#compactGymLaunchArea .gj-buttons button {
+  display:block!important; min-width:0; width:100%; min-height:56px;
+  padding:14px 10px; font-size:18px; font-weight:850;
+  color:var(--bg); background:var(--text); border:1px solid var(--text);
+  border-radius:15px;
+}
+#compactGymLaunchArea .gj-buttons button:last-child {color:var(--text);background:transparent;border-color:var(--line)}
+#compactGymLaunchArea.hidden {display:block!important}
+#gymJournalView .gj-header {position:sticky;top:0;z-index:10;background:#111; padding:12px 0}
+#gymJournalView .gj-card {min-height:180px}

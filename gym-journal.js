@@ -89,6 +89,20 @@ function plan(type){
 function currentRecord(){
  const db=read();return db.records?.[state.date]?.[state.type]||{items:{},order:[],variants:{},completed:false};
 }
+// Importing an older journal must never leave the active gym on a blank step.
+// Repair only the navigation order; never erase saved sets or exercise data.
+function ensureOrder(){
+ const valid=plan(state.type).map(x=>x.id),record=currentRecord();
+ const current=Array.isArray(record.order)?record.order:[];
+ const repaired=[...new Set(current.filter(id=>valid.includes(id)))];
+ for(const id of valid)if(!repaired.includes(id))repaired.push(id);
+ if(repaired.join("|")!==current.join("|")){
+   const db=read();
+   const rec=db.records?.[state.date]?.[state.type];
+   if(rec){rec.order=repaired;save(db);}
+ }
+ return repaired;
+}
 function writeRecord(fn){
  const db=read();db.records=db.records||{};db.records[state.date]=db.records[state.date]||{};
  const rec=db.records[state.date][state.type]||{items:{},order:[],variants:{},completed:false};
@@ -117,7 +131,22 @@ function entry(ex){
  return {done:false,note:"",sets:Array.from({length:Math.max(1,ex.sets)},()=>({kg,reps:"",left:"",right:"",rir:""}))};
 }
 function render(){
- const rec=currentRecord(),ex=exerciseAt(state.index);if(!ex)return;
+ const order=ensureOrder();
+ if(!order.length){
+   $("gjTitle").textContent="Gym planas šiuo metu nepasiekiamas";
+   $("gjInstructions").textContent="Grįžk ir pasirink Gym A arba Gym B dar kartą.";
+   return;
+ }
+ state.index=Math.min(Math.max(0,state.index),order.length-1);
+ const rec=currentRecord(),ex=exerciseAt(state.index);
+ if(!ex){
+   $("gjTitle").textContent="Nepavyko parodyti pratimo";
+   $("gjInstructions").textContent="Pasirink kitą pratimą viršuje arba grįžk į planą.";
+   return;
+ }
+ // Keep the manual journal visible throughout Next / Previous navigation.
+ const view=$("gymJournalView");
+ if(state.active&&view){view.classList.remove("hidden");homeView.classList.add("hidden");}
  const ent=entry(ex),old=previous(ex.id);
  $("gjTitle").textContent=ex.title;
  $("gjHeading").textContent="Gym "+state.type+" · be laikmačio";
@@ -150,11 +179,17 @@ function collect(){
  data.done=$("gjDone").checked;data.note=$("gjNote").value;data.title=ex.title;
  writeRecord(r=>{r.items[ex.id]=data;});
 }
-function goto(i){collect();state.index=Math.max(0,Math.min(i,currentRecord().order.length-1));render();}
+function goto(i){
+ collect();
+ const order=ensureOrder();
+ state.index=Math.max(0,Math.min(Number(i)||0,order.length-1));
+ render();
+}
 function open(type,date,exerciseId){
  const items=plan(type);if(!items.length){alert("Nėra sporto salės plano.");return;}
  state.type=type;state.date=date||localDateKey();state.index=0;state.active=true;
  writeRecord(r=>{if(!r.order?.length)r.order=items.map(x=>x.id);});
+ ensureOrder();
  if(exerciseId){const index=currentRecord().order.indexOf(exerciseId);if(index>=0)state.index=index;}
  homeView.classList.add("hidden");sessionView.classList.add("hidden");doneView.classList.add("hidden");
  $("gymJournalView").classList.remove("hidden");render();
@@ -200,7 +235,13 @@ function initialize(){
  $("gjOpenA").onclick=()=>open("A");$("gjOpenB").onclick=()=>open("B");
  $("gjExit").onclick=()=>close(false);$("gjSave").onclick=()=>close(false);$("gjFinish").onclick=()=>close(true);
  $("gjPrev").onclick=()=>goto(state.index-1);$("gjNext").onclick=()=>goto(state.index+1);
- $("gjMove").onclick=()=>{collect();writeRecord(r=>{const i=state.index;if(i+1<r.order.length)[r.order[i],r.order[i+1]]=[r.order[i+1],r.order[i]];});state.index++;render();};
+ $("gjMove").onclick=()=>{
+   collect();
+   ensureOrder();
+   writeRecord(r=>{const i=state.index;if(i+1<r.order.length)[r.order[i],r.order[i+1]]=[r.order[i+1],r.order[i]];});
+   state.index=Math.min(state.index+1,currentRecord().order.length-1);
+   render();
+ };
  $("gjPicker").onchange=x=>goto(Number(x.target.value));
  $("gjVariant").onchange=x=>{collect();const id=currentRecord().order[state.index];writeRecord(r=>{r.variants[id]=x.target.value;});render();};
  $("gjSets").oninput=collect;$("gjDone").onchange=collect;$("gjNote").oninput=collect;
