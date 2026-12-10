@@ -762,3 +762,189 @@ details#compactGym{display:block;padding:0!important;overflow:hidden}
 #compactGymLaunchArea.hidden {display:block!important}
 #gymJournalView .gj-header {position:sticky;top:0;z-index:10;background:#111; padding:12px 0}
 #gymJournalView .gj-card {min-height:180px}
+
+
+/* v35 — single-image, phone-first workout display.
+   Old v17-v33 selectors intentionally overridden here with higher specificity. */
+#phaseCard{
+  min-height:0 !important;
+  justify-content:flex-start !important;
+  padding:16px 14px 18px !important;
+  box-sizing:border-box;
+}
+#phaseCard #phaseType{font-size:11px;letter-spacing:.13em;margin:0 0 4px}
+#phaseCard #stepTitle{
+  margin:4px 0 10px !important;
+  font-size:clamp(20px,5vw,28px) !important;
+  line-height:1.15;
+  overflow-wrap:break-word;
+}
+#phaseCard #stepTimer{
+  display:block;
+  order:0;
+  font-size:clamp(48px,12vw,65px) !important;
+  line-height:1;
+  margin:3px 0 13px !important;
+  font-variant-numeric:tabular-nums;
+}
+#phaseCard:not(.yoga-mode) #poseGuide{
+  display:block;
+  max-width:100% !important;
+  width:100% !important;
+  box-sizing:border-box;
+  margin:0 auto 12px !important;
+  overflow:hidden !important;
+  border-radius:15px;
+}
+#phaseCard:not(.yoga-mode) #poseGuide.hidden{display:none!important}
+#phaseCard:not(.yoga-mode) #poseArt{
+  display:flex !important;
+  width:100% !important;
+  max-width:100% !important;
+  height:min(29svh,230px) !important;
+  max-height:230px !important;
+  min-height:0 !important;
+  aspect-ratio:auto !important;
+  margin:0!important;
+  padding:0!important;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden !important;
+  box-sizing:border-box;
+  background-color:#f6f3ed;
+}
+#phaseCard:not(.yoga-mode) #poseArt .exercise-image-open,
+#phaseCard:not(.yoga-mode) #poseArt .exercise-demo-link{
+  display:flex !important;
+  align-items:center;
+  justify-content:center;
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  aspect-ratio:auto !important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  overflow:hidden;
+}
+#phaseCard:not(.yoga-mode) #poseArt .exercise-demo-img{
+  display:block;
+  max-height:100% !important;
+  max-width:100% !important;
+  width:100% !important;
+  height:100% !important;
+  object-fit:contain !important;
+  object-position:center !important;
+}
+#phaseCard:not(.yoga-mode) .pose-guide-caption{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:6px 10px 8px !important;
+  line-height:1.3;
+  font-size:12px !important;
+}
+#phaseCard:not(.yoga-mode) .pose-guide-caption strong{
+  min-width:0;
+  font-size:12px;
+  overflow-wrap:anywhere;
+}
+#phaseCard:not(.yoga-mode) .pose-guide-caption .muted{
+  font-size:10px!important;
+  flex:0 0 auto;
+}
+#phaseCard:not(.yoga-mode) #poseArt.has-missing-media{
+  height:auto !important;
+  max-height:none!important;
+  aspect-ratio:auto !important;
+  background:#26272b!important;
+  color:#e4e9ec;
+}
+#phaseCard:not(.yoga-mode) #poseArt.has-missing-media .exercise-image-open,
+#phaseCard:not(.yoga-mode) #poseArt.has-missing-media .exercise-demo-link{
+  height:auto!important;
+  min-height:50px!important;
+  background:transparent!important;
+}
+#phaseCard:not(.yoga-mode) #poseArt.has-missing-media .exercise-demo-fallback,
+#phaseCard:not(.yoga-mode) #poseArt.has-missing-media .exercise-image-open.is-missing{
+  padding:12px!important;
+  font-size:13px;
+  color:#e2ebf5!important;
+  text-align:center;
+}
+#phaseCard:not(.yoga-mode) #stepDetails{
+  font-size:clamp(14px,3.8vw,16px)!important;
+  line-height:1.45!important;
+  margin:3px 0 12px!important;
+}
+
+/* Yoga shows ONLY the active pose and its short cue — no old white image card. */
+#phaseCard.yoga-mode #poseGuide,
+#phaseCard.yoga-mode #stepTimer,
+#phaseCard.yoga-mode #stepTitle,
+#phaseCard.yoga-mode #stepDetails,
+#phaseCard.yoga-mode #techniqueBox,
+#phaseCard.yoga-mode #v25SetPanel{display:none!important}
+#phaseCard.yoga-mode #v25YogaStage{
+  display:block;
+  width:100%;
+  box-sizing:border-box;
+  min-width:0;
+  padding:10px!important;
+  margin:4px 0 0!important;
+  border-radius:16px;
+}
+#phaseCard.yoga-mode #v25YogaStage.hidden{display:none!important}
+#phaseCard.yoga-mode #v25YogaStage .v26-phase-clock{
+  font-size:19px;
+  font-variant-numeric:tabular-nums;
+  margin:0 0 9px;
+}
+#phaseCard.yoga-mode #v25YogaStage .v26-pose-head{
+  gap:8px;
+  margin:0 0 8px;
+  line-height:1.25;
+}
+#phaseCard.yoga-mode #v25YogaStage .v26-pose-head strong{font-size:17px}
+#phaseCard.yoga-mode #v25YogaStage .v32-photo-wrap{
+  width:100%;
+  height:min(34svh,255px)!important;
+  max-height:255px!important;
+  min-height:0!important;
+  overflow:hidden;
+  box-sizing:border-box;
+  border-radius:12px;
+  background:#e9e9e5;
+}
+#phaseCard.yoga-mode #v25YogaStage .v32-photo{
+  display:block;
+  width:100%;
+  height:100%;
+  max-height:100%!important;
+  max-width:100%!important;
+  object-fit:contain!important;
+}
+#phaseCard.yoga-mode #v25YogaStage .v32-photo-wrap.is-photo-missing{
+  height:auto!important;
+  min-height:48px!important;
+  background:#272a2c;
+  padding:12px;
+}
+#phaseCard.yoga-mode #v25YogaStage .v32-photo-missing-link{font-size:13px;color:#d7e9f4}
+#phaseCard.yoga-mode #v25YogaStage .v32-photo-credit{
+  text-align:left;
+  font-size:10px;
+  margin:4px 0;
+  padding:0;
+}
+#phaseCard.yoga-mode #v25YogaStage .v26-pose-cue{
+  margin:8px 0 0;
+  font-size:14px;
+  line-height:1.38;
+}
+@media(max-height:700px){
+  #phaseCard:not(.yoga-mode) #poseArt{height:min(25svh,180px)!important}
+  #phaseCard.yoga-mode #v25YogaStage .v32-photo-wrap{height:min(28svh,190px)!important}
+}

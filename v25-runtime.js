@@ -324,11 +324,16 @@ function v25SetLabel(){
          '<strong>'+item.pose.name+'</strong><p>'+(item.pose.cue||"")+'</p>');
        const externalPhoto=stage.querySelector(".v32-photo");
        if(externalPhoto)externalPhoto.onerror=()=>{
-         externalPhoto.style.display="none";
-         const fallback=document.createElement("p");
-         fallback.className="tiny muted";
-         fallback.textContent="Nuotrauka neprieinama neprisijungus prie interneto. Atidaryk šaltinio nuorodą.";
-         externalPhoto.parentElement?.appendChild(fallback);
+         const wrapper=externalPhoto.closest(".v32-photo-wrap");
+         if(!wrapper)return;
+         wrapper.classList.add("is-photo-missing");
+         const source=wrapper.nextElementSibling?.href;
+         const fallback=document.createElement("a");
+         fallback.className="v32-photo-missing-link";
+         fallback.href=source||"https://www.youtube.com/results?search_query="+encodeURIComponent(item.pose.name+" yoga pose tutorial");
+         fallback.target="_blank";fallback.rel="noopener noreferrer";
+         fallback.textContent="Photo unavailable · Open pose demonstration";
+         wrapper.replaceChildren(fallback);
        };
      }
      const clock=stage.querySelector(".v26-phase-clock");
@@ -515,7 +520,11 @@ const oldSave=adaptSaveSessionReview;
 // Return the existing session review to its save button, now wrapped above.
 const saveBtn=document.getElementById("doneBtn");if(saveBtn)saveBtn.onclick=()=>adaptSaveSessionReview();
 const yogaStage=document.getElementById("v25YogaStage");
-const phaseCard=document.getElementById("phaseCard"),timerNode=document.getElementById("stepTimer");
-if(yogaStage&&phaseCard&&timerNode)phaseCard.insertBefore(yogaStage,timerNode);
+const phaseCard=document.getElementById("phaseCard");
+const timerNode=document.getElementById("stepTimer"),poseGuide=document.getElementById("poseGuide");
+// For ALL exercises keep the timer above the photo. The active yoga stage
+// goes below the timer; the legacy poseGuide stays hidden for yoga.
+if(phaseCard&&timerNode&&poseGuide)phaseCard.insertBefore(timerNode,poseGuide);
+if(yogaStage&&phaseCard&&poseGuide)phaseCard.insertBefore(yogaStage,poseGuide);
 if(PROGRAM)renderHome();
 })();

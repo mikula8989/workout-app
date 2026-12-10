@@ -525,6 +525,14 @@ function renderPoseGuide(step){
   const box=document.getElementById("poseGuide");
   const art=document.getElementById("poseArt");
   if(!box || !art) return;
+  // Yoga already renders the exact ACTIVE pose in #v25YogaStage.
+  // Never show the legacy fallback card (the blank white duplicate).
+  if(step?.id?.startsWith("yoga-") && step.segments?.length){
+    box.classList.add("hidden");
+    art.replaceChildren();
+    return;
+  }
+  art.classList.remove("has-missing-media");
 
   art.innerHTML="";
   art.classList.remove("mirror","exercise-demo-art","exercise-landscape-art");
@@ -549,11 +557,11 @@ function renderPoseGuide(step){
     img.loading="eager";
     img.decoding="async";
     img.onerror=()=>{
-      // Broken image must not remove the whole instruction card.
-      img.style.display="none";
-      const fail=document.createElement("span");
-      fail.textContent="Illustration unavailable · Open demonstration";
-      button.appendChild(fail);
+      // A broken URL must never leave a tall blank image card.
+      art.classList.add("has-missing-media");
+      button.replaceChildren();
+      button.textContent="Open technique demonstration";
+      button.classList.add("is-missing");
       const q=step.demoUrl||"https://www.youtube.com/results?search_query="+encodeURIComponent(step.title+" exercise tutorial");
       button.onclick=()=>window.open(q,"_blank","noopener,noreferrer");
     };
@@ -589,10 +597,13 @@ function renderPoseGuide(step){
     img.loading="eager";
     img.referrerPolicy="no-referrer";
     img.onerror=()=>{
-      img.style.display="none";
-      const fallback=document.createElement("span");
+      art.classList.add("has-missing-media");
+      img.remove();
+      const fallback=document.createElement("a");
       fallback.className="exercise-demo-fallback";
-      fallback.textContent="Image unavailable · Open verified technique page";
+      fallback.href=step.demoUrl||"https://www.youtube.com/results?search_query="+encodeURIComponent(step.title+" exercise tutorial");
+      fallback.target="_blank";fallback.rel="noopener noreferrer";
+      fallback.textContent="Open technique demonstration";
       art.appendChild(fallback);
     };
 
@@ -615,7 +626,8 @@ function renderPoseGuide(step){
     return;
   }
 
-  // No linked photo: still show a practical video search instead of blank UI.
+  // Missing image must be a compact link, not an empty white rectangle.
+  art.classList.add("has-missing-media");
   const link=document.createElement("a");
   link.href=step.demoUrl||"https://www.youtube.com/results?search_query="+encodeURIComponent(step.title+" exercise technique");
   link.target="_blank";link.rel="noopener noreferrer";link.className="exercise-demo-fallback";
@@ -637,7 +649,9 @@ function renderStep(){
   $("#phaseType").textContent = s.type==="rest" ? "POILSIS / perėjimas" : "PRATIMAS";
   $("#stepTitle").textContent=s.title;
   $("#stepDetails").textContent=s.comment || s.details || "";
-  $("#phaseCard").className="phase-card " + (s.type==="rest" ? "rest" : "work");
+  const isYoga=s.id?.startsWith("yoga-")&&s.segments?.length>0;
+  $("#phaseCard").className="phase-card " + (s.type==="rest" ? "rest" : "work")+(isYoga?" yoga-mode":"");
+  $("#phaseType").textContent=isYoga?"YOGA FLOW":(s.type==="rest" ? "POILSIS / perėjimas" : "PRATIMAS");
   $("#nextTitle").textContent=steps[stepIndex+1]?.title || "Treniruotė baigta";
 
   const rows = [
