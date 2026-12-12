@@ -1,0 +1,1152 @@
+"use strict";
+/* Treniruotės v2 — one clean runtime.
+   - Morning: timed session that always fits its planned length (timestamp-based, resumable).
+   - Gym: no timer, fast set logging with progression advice.
+   - Data: own "wa2.*" keys. v1 data is only READ (one-time import), never modified. */
+(() => {
+const VERSION = "2.0.0";
+const K = {
+  lifts: "wa2.lifts", sessions: "wa2.sessions", gym: "wa2.gym", settings: "wa2.settings",
+  active: "wa2.active", manual: "wa2.manualSets", program: "wa2.program", imported: "wa2.importedV1"
+};
+const WEEK = ["monday","tuesday","wednesday","thursday","friday","saturday","sunday"];
+const DAY_SHORT = ["Pr","An","Tr","Kt","Pn","Št","Sk"];
+const DAY_LONG = ["Pirmadienis","Antradienis","Trečiadienis","Ketvirtadienis","Penktadienis","Šeštadienis","Sekmadienis"];
+const MONTH_GEN = ["sausio","vasario","kovo","balandžio","gegužės","birželio","liepos","rugpjūčio","rugsėjo","spalio","lapkričio","gruodžio"];
+const TAG_LT = {quads:"Keturgalviai",biceps:"Bicepsai",triceps:"Tricepsai",hips:"Klubų kontrolė",hip_flexion:"Klubo lenkiamieji",
+  lateral_core:"Šoninis presas",adductors:"Pritraukiamieji",posture:"Laikysena",hamstrings:"Šlaunų galas",glutes:"Sėdmenys",
+  back:"Nugara",shoulders:"Pečiai",core:"Presas",pelvic_floor:"Dubens dugnas",skill:"Įgūdžiai",mobility:"Mobilumas",conditioning:"Ištvermė"};
+const BALANCE_TAGS = ["quads","biceps","triceps","back","posture","shoulders","core","lateral_core","hip_flexion","hips","adductors","hamstrings","glutes","mobility"];
+const TAG_RANK = {quads:0,biceps:0,triceps:0,hips:0,hip_flexion:0,lateral_core:0,adductors:0,posture:0,pelvic_floor:0,
+  hamstrings:1,glutes:1,back:1,shoulders:1,core:2,skill:2,conditioning:3,mobility:3};
+const TIER_LT = {T1:"Svarbiausia",T2:"Pagrindinė",T3:"Papildoma"};
+const FATIGUE = [["", "Gerai"],["legs","Pavargusios kojos"],["sleep","Prastas miegas"],["joint","Skauda sąnarį"]];
+// v1 gym-journal ids, kept so imported history lines up with the same exercises.
+const GYM_CANON = {"split-gym":"split","leg-a":"leg","leg-b":"leg","row":"row","trx":"trx","back":"back","pull-a":"pullA","pull-b":"pullB","ham-curl":"ham"};
+const V1_GYM_NAMES = {split:"Supported Short-Stance Split Squat",row1:"One-Arm Bench-Supported Row",row:"Chest-Supported Row",leg:"Leg Extension",
+  trx:"TRX Face Pull",back:"45° Back Extension",pullA:"Assisted Pull-Ups — Strength",pullB:"Assisted Pull-Ups — Volume",ham:"Seated Hamstring Curl",bandface:"Face Pull su guma"};
+const GYM_VARIANTS = {
+  row:[{id:"row1",title:"One-Arm Bench-Supported Row",sets:3,reps:"8–12 kiekvienai rankai",tags:["back"],imageKey:"one_arm_db_row",
+    comment:"Viena ranka remiasi į suoliuką, liemuo stabilus ir beveik horizontalus; kelk gyrą link klubo, nesuk nugaros."}],
+  trx:[{id:"bandface",title:"Face Pull su guma",sets:3,reps:"10–15",tags:["posture","shoulders"],imageKey:"facepull_external_rotation",
+    comment:"Gumą trauk link veido, išoriškai pasuk dilbius, pečiai nekyla prie ausų."}]
+};
+
+/* ---------------- utilities ---------------- */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = v => String(v ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const fmt = sec => { sec = Math.max(0, Math.round(sec)); return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); };
+const mins = sec => Math.round(sec/60);
+const num = v => { const n = parseFloat(String(v ?? "").replace(",", ".")); return Number.isFinite(n) ? n : null; };
+const load = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch { return fb; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast("Nepavyko išsaugoti: telefono atmintis pilna?"); } };
+const clone = o => JSON.parse(JSON.stringify(o));
+function dateKey(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function today(){ return dateKey(new Date()); }
+function addDays(key, n){ const d = new Date(key+"T12:00:00"); d.setDate(d.getDate()+n); return dateKey(d); }
+function dayKeyOf(key){ return WEEK[(new Date(key+"T12:00:00").getDay()+6)%7]; }
+function daysBetween(a, b){ return Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00"))/86400000); }
+function prettyDate(key){ const d = new Date(key+"T12:00:00"); return MONTH_GEN[d.getMonth()]+" "+d.getDate()+" d."; }
+function shortDate(key){ return key.slice(5).replace("-", "-"); }
+function exKey(title){ return String(title || "").trim().toLowerCase(); }
+function fmtW(w){ const n = num(w); return n === null ? "–" : (Math.round(n*10)/10)+" kg"; }
+let toastTimer = null;
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.add("hidden"), 2600); }
+
+/* ---------------- state ---------------- */
+let P = null;                       // merged program
+let LEGACY = {};                    // legacy title -> current title (lowercase)
+let EXINFO = {};                    // exKey -> {title,imageKey,image,tags}
+let settings = Object.assign({sound:true, voice:true, gymTrimT3:false, cap:0, fatigue:{value:"",date:""}, lightUntil:"", lastLightStart:""}, load(K.settings, {}));
+let selectedDay = null;             // dayKey shown on Today tab
+const saveSettings = () => save(K.settings, settings);
+
+/* ---------------- program ---------------- */
+function mergeProgram(base, patch){
+  if (!patch) return base;
+  const merged = {...base, ...patch, days:{...(base.days||{})}};
+  for (const [k, v] of Object.entries(patch.days || {})) merged.days[k] = {...(base.days?.[k]||{}), ...v};
+  return merged;
+}
+async function fetchJson(url){ const r = await fetch(url, {cache:"no-cache"}); if (!r.ok) throw new Error(url+" "+r.status); return r.json(); }
+async function loadProgram(){
+  try {
+    let prog = await fetchJson("../program.json");
+    for (const f of ["../program-overrides.json","../gym-overrides.json"]) {
+      try { prog = mergeProgram(prog, await fetchJson(f)); } catch {}
+    }
+    P = prog; save(K.program, P);
+  } catch (e) {
+    P = load(K.program, null) || load("workoutProgram", null);
+    if (!P) throw e;
+  }
+  indexProgram();
+}
+function eachExercise(fn){
+  for (const day of Object.values(P.days || {})) {
+    for (const s of day.steps || []) { fn(s); (s.parts||[]).forEach(fn); }
+    for (const s of day.gymPlan?.steps || []) { fn(s); (s.parts||[]).forEach(fn); }
+  }
+  Object.values(GYM_VARIANTS).flat().forEach(fn);
+}
+function indexProgram(){
+  LEGACY = {}; EXINFO = {};
+  eachExercise(s => {
+    if (!s || s.type === "rest" || !s.title) return;
+    const k = exKey(s.title);
+    if (s.legacyTitle) LEGACY[exKey(s.legacyTitle)] = k;
+    if (!EXINFO[k]) EXINFO[k] = {title:s.title, imageKey:s.imageKey, image:s.image, tags:s.tags||[]};
+  });
+}
+const canonKey = title => { const k = exKey(title); return LEGACY[k] || k; };
+function imageFor(item){
+  if (!item) return null;
+  if (typeof item.image === "string" && item.image.trim()) return item.image.startsWith("./") ? "../"+item.image.slice(2) : item.image;
+  if (item.imageKey) return "../assets/exercises/"+item.imageKey+".webp";
+  const info = EXINFO[canonKey(item.title)];
+  if (info && info !== item && (info.imageKey || info.image)) return imageFor(info);
+  return null;
+}
+function scheme(sets, reps){
+  sets = Number(sets) || 0; if (!sets) return null;
+  const r = String(reps || "");
+  if (/\d\s*s\b|sek|min/i.test(r) || /rat/i.test(r)) return null;
+  const m = r.match(/(\d+)\s*[–-]\s*(\d+)/);
+  if (m) return {sets, min:+m[1], max:+m[2]};
+  const one = r.match(/^\s*(\d+)\b/);
+  return one ? {sets, min:+one[1], max:+one[1]} : null;
+}
+const isUnilateral = reps => /kiekvienai|rankai|\/\s*(leg|arm|side)/i.test(String(reps||""));
+const isAssisted = title => /assisted|asistuot/i.test(String(title||""));
+
+/* ---------------- storage access ---------------- */
+const lifts = () => load(K.lifts, {});
+const sessions = () => load(K.sessions, {});
+const gyms = () => load(K.gym, {});
+function addLift(title, entry){
+  const all = lifts(), k = canonKey(title);
+  const list = (all[k] || []).filter(e => e.date !== entry.date);
+  list.push(entry); list.sort((a,b)=>a.date.localeCompare(b.date));
+  all[k] = list.slice(-60); save(K.lifts, all);
+}
+
+/* ---------------- v1 import (read-only) ---------------- */
+function importV1(force){
+  if (!force && load(K.imported, null)) return null;
+  const stats = {lifts:0, gym:0, sessions:0};
+  const L = lifts(), S = sessions(), G = gyms(), M = load(K.manual, {});
+  const pushLift = (title, e) => {
+    const k = canonKey(title); const list = L[k] || [];
+    if (list.some(x => x.date === e.date)) return;
+    list.push(e); list.sort((a,b)=>a.date.localeCompare(b.date)); L[k] = list; stats.lifts++;
+  };
+  // morning progression history: "dayKey::title" -> {date,weight,reps,rir,pain}
+  for (const [key, v] of Object.entries(load("workoutProgressHistoryV1", {}) || {})) {
+    if (!v?.date) continue;
+    const title = key.split("::").slice(1).join("::");
+    pushLift(title, {date:v.date, w:v.weight ?? "", reps:(v.reps||[]).map(Number).filter(n=>n>0), rir:v.rir ?? "", pain:v.pain ?? "", src:"v1"});
+  }
+  // gym journal
+  const gj = load("gymJournalV27", {}) || {};
+  for (const [date, types] of Object.entries(gj.records || {})) {
+    for (const [type, rec] of Object.entries(types || {})) {
+      if (!rec?.completed && !Object.keys(rec?.items || {}).length) continue; // opened but never used
+      if (!G[date]) { G[date] = {type, status: rec.completed ? "done" : (date < today() ? "done" : "in_progress"), items:{}, order:[], imported:true}; stats.gym++; }
+      for (const [id, item] of Object.entries(rec.items || {})) {
+        const title = gymIdTitle(id) || item.title || id;
+        const sets = (item.sets || []).map(s => ({kg:s.kg||"", reps: s.reps || minSide(s.left, s.right) || "", rir:s.rir||"", done: !!(s.reps || s.left || s.right)}));
+        if (!G[date].items[id]) G[date].items[id] = {sets, done: !!item.done, note:item.note||""};
+        const w = sets.find(s=>s.kg)?.kg || "";
+        const reps = sets.map(s=>Number(s.reps)).filter(n=>n>0);
+        if (w || reps.length) pushLift(title, {date, w, reps, rir: minNum(sets.map(s=>s.rir)), pain:"", src:"v1-gym"});
+      }
+    }
+  }
+  if (!Object.keys(gj.records || {}).length && gj.baseline) {
+    for (const [id, b] of Object.entries(gj.baseline)) pushLift(gymIdTitle(id) || id, {date:b.date, w:b.weight||"", reps:[], rir:"", pain:"", src:"v1-baseline"});
+  }
+  for (const [date, log] of Object.entries(load("workoutGymLogV1", {}) || {})) {
+    if (G[date] || !log) continue;
+    if (!["done","planned","skipped"].includes(log.status)) continue;
+    G[date] = {type: log.templateKey || (log.dayKey==="thursday"?"B":"A"), status: log.status === "planned" && date < today() ? "skipped" : log.status, items:{}, order:[], imported:true}; stats.gym++;
+  }
+  for (const [date, log] of Object.entries(load("workoutSessionLogV2", {}) || {})) {
+    if (S[date] || !log?.steps) continue;
+    S[date] = {dayKey:log.dayKey, status: log.sessionStatus === "in_progress" ? "partial" : "done", imported:true,
+      steps: log.steps.map(s => ({title:s.title, status:s.status, plannedSets:s.plannedSets||0, completedSets:s.completedSets||0, tags:s.tags||[]}))};
+    stats.sessions++;
+  }
+  for (const [date, v] of Object.entries(load("workoutManualArmSetsV26", {}) || {})) if (!M[date]) M[date] = {biceps:+v.biceps||0, triceps:+v.triceps||0};
+  save(K.lifts, L); save(K.sessions, S); save(K.gym, G); save(K.manual, M);
+  save(K.imported, {at:new Date().toISOString(), stats});
+  return stats;
+}
+function minSide(a, b){ const x = [a,b].map(Number).filter(n=>n>0); return x.length ? String(Math.min(...x)) : ""; }
+function minNum(arr){ const x = arr.filter(v => v !== "" && v != null).map(Number).filter(n => Number.isFinite(n)); return x.length ? String(Math.min(...x)) : ""; }
+
+/* ---------------- progression advice ---------------- */
+function stepFor(w){ return w < 8 ? 1 : w < 20 ? 2 : 2.5; }
+function roundW(x){ return Math.round(x*2)/2; }
+const sumReps = e => (e?.reps || []).reduce((a,b)=>a+(Number(b)||0), 0);
+function advise(title, sch){
+  const assisted = isAssisted(title);
+  const hist = (lifts()[canonKey(title)] || []).filter(e => e.date < today());
+  const last = hist[hist.length-1], prev = hist[hist.length-2];
+  const res = {weight: last?.w ?? "", reps: last?.reps || [], text:"", tone:"", last};
+  if (!sch) return res;
+  if (!last) { res.text = assisted ? "Pirmas įrašas: įrašyk asistavimo svorį ir pakartojimus." : `Pirmas įrašas: rinkis svorį, su kuriuo ${sch.max} pakartojimų liktų 1–2 atsargoje.`; return res; }
+  const w = num(last.w);
+  const n = sch.sets;
+  const full = e => e && (e.reps||[]).length >= n && e.reps.slice(0,n).every(r=>r>0);
+  const top = e => full(e) && e.reps.slice(0,n).every(r=>r>=sch.max);
+  const low = e => e && (e.reps||[]).some(r=>r>0 && r<sch.min);
+  const sameW = (a,b) => a && b && String(a.w) === String(b.w);
+  const up = assisted ? "mažink asistavimą" : "didink svorį";
+  const down = assisted ? "padidink asistavimą" : "sumažink svorį";
+  if (Number(last.pain) >= 4) {
+    if (w !== null) res.weight = roundW(assisted ? w*1.1 : w*0.9);
+    res.text = `Praeitą kartą skausmas ${last.pain}/10 – ${down} ~10 % arba trumpink amplitudę.`; res.tone = "warn"; return res;
+  }
+  if (!(last.reps||[]).some(r=>r>0)) { res.text = `Žinomas svoris ${fmtW(last.w)}. Įrašyk pakartojimus – tada galėsiu patarti tiksliau.`; return res; }
+  if (top(last) && top(prev) && sameW(last, prev)) {
+    if (w !== null) res.weight = roundW(assisted ? Math.max(0, w - stepFor(w)) : w + stepFor(w));
+    res.reps = [];
+    res.text = `Viršutinė riba (${sch.max}) pasiekta 2 kartus – ${up}: ${fmtW(res.weight)} (arba mažiausias turimas žingsnis). Pakartojimai vėl nuo ${sch.min}.`;
+    res.tone = "up"; return res;
+  }
+  if (top(last)) { res.text = `Viršutinė riba pasiekta. Pakartok su ${fmtW(last.w)} – jei vėl pavyks, kitą kartą ${up}.`; res.tone = "good"; return res; }
+  if (low(last) && low(prev) && sameW(last, prev)) {
+    if (w !== null) res.weight = roundW(assisted ? w + stepFor(w) : Math.max(0, w - stepFor(w)));
+    res.text = `Du kartus nepasiekta ${sch.min} – ${down}: ${fmtW(res.weight)}. Švari technika svarbiau už svorį.`; res.tone = "warn"; return res;
+  }
+  if (Number(last.rir) === 0 && low(last)) { res.text = "Praeitą kartą ėjai iki ribos (RIR 0). Tas pats svoris, sustok likus 1–2 pakartojimams."; return res; }
+  const total = sumReps(last);
+  res.text = `Tas pats svoris. Tikslas – bent ${total+1} pakartojimų iš viso (praeitą kartą ${total}).`;
+  return res;
+}
+function lastLine(e){
+  if (!e) return "";
+  const reps = (e.reps||[]).length ? e.reps.join("/") : "pakartojimai neįrašyti";
+  return `Praeitą kartą (${shortDate(e.date)}): ${e.w !== "" && e.w != null ? fmtW(e.w)+" × " : ""}${reps}`;
+}
+function deloadSignal(){
+  const L = lifts(), t = today(); let declining = 0, pains = 0;
+  for (const list of Object.values(L)) {
+    const recent = list.filter(e => daysBetween(e.date, t) <= 28 && (e.reps||[]).length);
+    if (recent.length >= 3) {
+      const [a,b,c] = recent.slice(-3);
+      if (a.w === b.w && b.w === c.w && sumReps(a) > sumReps(b) && sumReps(b) > sumReps(c)) declining++;
+    }
+    pains += list.filter(e => daysBetween(e.date, t) <= 14 && Number(e.pain) >= 4).length;
+  }
+  if (lightActive()) return null;
+  if (declining >= 2) return "Keliuose pratimuose rezultatai krenta 3 kartus iš eilės su tuo pačiu svoriu.";
+  if (pains >= 2) return "Per 2 savaites kelis kartus pažymėtas skausmas ≥ 4/10.";
+  // six straight weeks with ≥3 workouts and no light week
+  const S = sessions(), G = gyms(); let streak = 0;
+  for (let w = 1; w <= 8; w++) {
+    let n = 0;
+    for (let d = 0; d < 7; d++) { const k = addDays(t, -(w*7) + d); if (S[k]?.status === "done" || G[k]?.status === "done") n++; }
+    if (n >= 3) streak++; else break;
+  }
+  const lastLight = settings.lastLightStart ? daysBetween(settings.lastLightStart, t) : 999;
+  if (streak >= 6 && lastLight > 42) return "Jau 6+ savaites treniruojiesi be lengvesnės savaitės.";
+  return null;
+}
+// The time limit is a choice for one day only; tomorrow starts with the full session again.
+const capToday = () => settings.capDate === today() ? (settings.cap || 0) : 0;
+const lightActive = (date=today()) => !!settings.lightUntil && date <= settings.lightUntil;
+
+/* ---------------- gym plans ---------------- */
+function gymPlanRaw(type){ return P?.days?.[type === "B" ? "thursday" : "monday"]?.gymPlan || null; }
+function gymIdTitle(id){
+  for (const type of ["A","B"]) { const it = gymItems(type).find(x => x.id === id); if (it) return it.title; }
+  return V1_GYM_NAMES[id] || null;
+}
+function gymItems(type, rec){
+  const plan = gymPlanRaw(type); if (!plan) return [];
+  const out = [];
+  for (const step of plan.steps || []) {
+    if (step.type === "rest" || step.id === "transition") continue;
+    if (step.parts?.length) {
+      const names = step.parts.map(p=>p.title);
+      step.parts.forEach(p => out.push({id:GYM_CANON[p.id]||p.id, title:p.title, sets:Number(p.sets||step.sets||0), reps:p.reps||"", comment:p.comment||step.comment||"",
+        tags:p.tags||[], imageKey:p.imageKey, image:p.image, tier:step.tier, superset:names.filter(n=>n!==p.title)}));
+    } else {
+      const checklist = step.mode === "timed";
+      out.push({id:GYM_CANON[step.id]||step.id, title:step.title, sets:checklist?0:Number(step.sets||0), reps:step.reps||"", comment:step.comment||step.details||"",
+        tags:step.tags||[], imageKey:step.imageKey, image:step.image, tier:step.tier, checklist, minutes: checklist ? Math.round((step.slotSec||0)/60) : 0});
+    }
+  }
+  // de-duplicate ids within one plan
+  const seen = new Set(); const items = out.filter(x => !seen.has(x.id) && seen.add(x.id));
+  if (!rec) return items;
+  const variants = rec.variants || {};
+  const mapped = items.map(it => {
+    const v = (GYM_VARIANTS[it.id]||[]).find(x => x.id === variants[it.id]);
+    return v ? {...it, ...v, original:it.id, superset:[]} : it;
+  });
+  const order = (rec.order||[]).filter(id => mapped.some(m => (m.original||m.id) === id || m.id === id));
+  const rest = mapped.filter(m => !order.includes(m.original||m.id));
+  return [...order.map(id => mapped.find(m => (m.original||m.id) === id)).filter(Boolean), ...rest];
+}
+function lastGymDone(before=today()){
+  const G = gyms();
+  const done = Object.keys(G).filter(d => d < before && G[d]?.status === "done").sort();
+  return done.length ? {date:done[done.length-1], ...G[done[done.length-1]]} : null;
+}
+function suggestedGym(){ const l = lastGymDone(); return l ? (l.type === "A" ? "B" : "A") : "A"; }
+const gymActiveOn = date => ["planned","in_progress","done"].includes(gyms()[date]?.status);
+function gymNear(date, before, after){
+  const G = gyms();
+  return Object.keys(G).some(d => ["planned","in_progress","done"].includes(G[d]?.status) && daysBetween(d, date) <= before && daysBetween(d, date) >= -after);
+}
+
+/* ---------------- morning plan building ---------------- */
+function nextDateFor(dayKey){
+  const t = today(); let off = WEEK.indexOf(dayKey) - WEEK.indexOf(dayKeyOf(t)); if (off < 0) off += 7; return addDays(t, off);
+}
+function normalize(steps){
+  const out = [];
+  for (const s of steps) {
+    if (!s || !(Number(s.slotSec) > 0)) continue;
+    if (s.type === "rest" && (!out.length || out[out.length-1].type === "rest")) { if (out.length) out[out.length-1].slotSec += Number(s.slotSec); continue; }
+    out.push(s);
+  }
+  while (out.length && out[out.length-1].type === "rest") out.pop();
+  return out;
+}
+const total = steps => steps.reduce((a,s)=>a+Number(s.slotSec||0), 0);
+function reduceSets(step){
+  if (step.type === "rest" || !(step.sets >= 2)) return step;
+  const n = step.sets - 1;
+  return {...step, sets:n, slotSec:Math.max(60, Math.round(step.slotSec*n/step.sets)),
+    parts: step.parts?.map(p => ({...p, sets: Math.max(1, (p.sets||step.sets) - 1)}))};
+}
+function stepTags(s){ return s.tags?.length ? s.tags : [...new Set((s.parts||[]).flatMap(p=>p.tags||[]))]; }
+function stepRank(s){ const t = stepTags(s); return t.length ? Math.min(...t.map(x => TAG_RANK[x] ?? 3)) : 3; }
+function trimToCap(steps, cap){
+  const removed = [];
+  let list = steps.slice();
+  const tierOrder = {T3:0, T2:1};
+  const cand = () => list.map((s,i)=>({s,i})).filter(x => x.s.type !== "rest" && x.s.tier !== "T1")
+    .sort((a,b) => (tierOrder[a.s.tier] ?? 1) - (tierOrder[b.s.tier] ?? 1) || stepRank(b.s) - stepRank(a.s) || b.s.slotSec - a.s.slotSec);
+  while (total(list) > cap) {
+    const c = cand()[0]; if (!c) break;
+    removed.push(c.s.title);
+    const drop = new Set([c.i]); if (list[c.i-1]?.type === "rest") drop.add(c.i-1); else if (list[c.i+1]?.type === "rest") drop.add(c.i+1);
+    list = normalize(list.filter((_,i) => !drop.has(i)));
+  }
+  let guard = 0;
+  while (total(list) > cap && guard++ < 30) {
+    const idx = list.findIndex(s => s.tier !== "T1" && s.sets >= 2) ;
+    const any = idx >= 0 ? idx : list.findIndex(s => s.sets >= 2);
+    if (any < 0) break;
+    list[any] = reduceSets(list[any]);
+  }
+  return {steps:list, removed};
+}
+function buildMorning(dayKey, date){
+  const src = P.days[dayKey];
+  let steps = clone(src.steps || []);
+  const notes = [];
+  const baseSec = total(normalize(clone(src.steps || [])));
+  if (gymActiveOn(date)) {
+    const before = steps.length; const out = [];
+    for (const s of steps) {
+      if (s.mode === "superset" && s.parts?.some(p => p.tags?.includes("biceps"))) {
+        const keep = s.parts.filter(p => !p.tags?.includes("biceps"));
+        if (keep.length) { const p = keep[0];
+          out.push({...s, id:s.id+"-be-bicepso", title:p.title, mode:"reps", reps:p.reps, tags:p.tags||[], comment:p.comment, imageKey:p.imageKey, parts:undefined,
+            workSec:p.workSec, slotSec:Math.max(180, s.sets*((p.workSec||45)+(s.restSec||45)))}); }
+        continue;
+      }
+      if (s.tags?.includes("biceps") && !s.tags?.includes("triceps")) continue;
+      out.push(s);
+    }
+    if (out.length !== before || out.some((s,i)=>s.title !== steps[i]?.title)) notes.push("Sporto salės diena: tiesioginiai bicepsai praleidžiami.");
+    steps = out;
+    if (settings.gymTrimT3) { const n = steps.length; steps = steps.filter(s => s.type === "rest" || s.tier !== "T3"); if (steps.length < n) notes.push("Sporto salės diena: papildomi (T3) pratimai išimti."); }
+  }
+  if (gymNear(date, 2, 1)) {
+    const n = steps.length; steps = steps.filter(s => s.id !== "split-home");
+    if (steps.length < n) notes.push("Split squat namuose išimtas – šalia sporto salės kojų treniruotė.");
+  }
+  const fatigue = settings.fatigue?.date === today() && date === today() ? settings.fatigue.value : "";
+  if (fatigue || lightActive(date)) {
+    steps = steps.map(reduceSets);
+    notes.push(fatigue ? `Savijauta (${FATIGUE.find(f=>f[0]===fatigue)?.[1].toLowerCase()}): po 1 seriją mažiau.` : "Lengvesnė savaitė: po 1 seriją mažiau.");
+  }
+  steps = normalize(steps);
+  const cap = capToday();
+  if (cap && cap*60 < total(steps)) {
+    const r = trimToCap(steps, cap*60); steps = r.steps;
+    notes.push(`Laiko riba ${cap} min` + (r.removed.length ? ": išimta – " + r.removed.join(", ") + "." : ": sumažintos serijos."));
+  }
+  return {dayKey, date, label: DAY_LONG[WEEK.indexOf(dayKey)], focus: src.focus || "", equipment: src.equipment || [], steps, totalSec: total(steps), baseSec, notes};
+}
+
+/* ---------------- timeline ---------------- */
+function phasesFor(s){
+  if (s.type === "rest") return [{kind:"rest", label:"Poilsis", sub:"", cue:s.comment||"Kvėpuok ramiai ir pasiruošk kitam pratimui.", w:1}];
+  const segs = s.segments || [];
+  if (segs.length && segs.some(g => g.pose)) return segs.map((g, k) => ({kind:"pose", label:"Joga", name:g.name, sub:`Poza ${k+1}/${segs.length}` + (g.round > 1 ? ` · ${g.round} ratas` : ""), cue:g.cue||"", pose:g.pose, w:g.sec||1}));
+  if (segs.length) return segs.map(g => ({kind:"work", label:"Darbas", sub:g.name, cue:g.cue||"", w:g.sec||1}));
+  const n = Math.max(0, Number(s.sets) || 0);
+  if (s.mode === "superset" && s.parts?.length >= 2) {
+    const out = [];
+    for (let r = 0; r < Math.max(1,n); r++) {
+      out.push({kind:"work", label:"Darbas", sub:`Ratas ${r+1}/${Math.max(1,n)} · ${s.parts[0].reps||""}`, part:0, round:r, w:s.parts[0].workSec||40});
+      out.push({kind:"switch", label:"Keisk pratimą", sub:s.parts[1].title, w:s.transitionSec||10});
+      out.push({kind:"work", label:"Darbas", sub:`Ratas ${r+1}/${Math.max(1,n)} · ${s.parts[1].reps||""}`, part:1, round:r, w:s.parts[1].workSec||40});
+      if (r < n-1) out.push({kind:"rest", label:"Poilsis", sub:`Po rato ${r+1}`, w:s.restSec||45});
+    }
+    return out;
+  }
+  if (n >= 1 && (s.mode === "reps" || (n > 1 && s.workSec))) {
+    const out = [];
+    for (let r = 0; r < n; r++) {
+      out.push({kind:"work", label:"Darbas", sub:`Serija ${r+1}/${n}` + (s.reps ? " · "+s.reps : ""), round:r, w:s.workSec||45});
+      if (r < n-1) out.push({kind:"rest", label:"Poilsis tarp serijų", sub:`Kita: serija ${r+2}/${n}`, w:s.restSec||45});
+    }
+    return out;
+  }
+  return [{kind:"work", label:"Darbas", sub:s.reps||"", w:1}];
+}
+function buildTimeline(steps){
+  const tl = [], bounds = []; let t = 0;
+  steps.forEach((s, i) => {
+    const slot = Number(s.slotSec) || 0, start = t;
+    const prep = s.type === "rest" ? 0 : (i === 0 || steps[i-1].type !== "rest") ? Math.min(10, Math.floor(slot/4)) : 0;
+    if (prep) tl.push({i, kind:"prep", label:"Pasiruošk", sub:"", start:t, end:t+prep});
+    const raw = phasesFor(s), W = raw.reduce((a,p)=>a+p.w, 0) || 1, usable = slot - prep;
+    let acc = 0, cur = t + prep;
+    raw.forEach((p, k) => {
+      acc += p.w;
+      const end = k === raw.length-1 ? start + slot : t + prep + Math.round(acc/W*usable);
+      if (end > cur) { tl.push({...p, i, start:cur, end}); cur = end; }
+    });
+    t = start + slot; bounds.push({start, end:t});
+  });
+  return {tl, bounds, total:t};
+}
+
+/* ---------------- audio / voice / wake ---------------- */
+let audioCtx = null;
+function audio(){ try { audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch {} return audioCtx; }
+function beep(kind){
+  if (!settings.sound) return; const ctx = audio(); if (!ctx) return;
+  const now = ctx.currentTime;
+  const tones = kind === "count" ? [[660,0,.1]] : kind === "done" ? [[523,0,.22],[659,.26,.22],[784,.52,.42]] :
+    kind === "rest" ? [[494,0,.18],[392,.2,.28]] : [[587,0,.16],[784,.18,.26]];
+  for (const [hz, d, dur] of tones) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), at = now + d;
+    o.type = "sine"; o.frequency.setValueAtTime(hz, at);
+    g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.2, at+.015); g.gain.exponentialRampToValueAtTime(.0001, at+dur);
+    o.connect(g); g.connect(ctx.destination); o.start(at); o.stop(at+dur+.02);
+  }
+  if (navigator.vibrate && (kind === "go" || kind === "done")) navigator.vibrate(kind === "done" ? [90,80,130] : 60);
+}
+function say(text){
+  if (!settings.voice || !("speechSynthesis" in window) || !text) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text).replace(/\bDB\b/g,"dumbbell").replace(/\bTRX\b/g,"T R X").replace(/—/g,","));
+    u.lang = "en-US"; u.rate = 1.05;
+    const v = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith("en")); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch {}
+}
+let wakeLock = null;
+async function wake(on){
+  try {
+    if (on) { if ("wakeLock" in navigator && (!wakeLock || wakeLock.released) && document.visibilityState === "visible") { wakeLock = await navigator.wakeLock.request("screen"); $("#sWake").textContent = "Ekranas neužges, kol vyksta treniruotė."; } }
+    else if (wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch { $("#sWake").textContent = ""; }
+}
+
+/* ---------------- morning session runtime ---------------- */
+let A = null, T = null, loopId = null, lastNow = 0, lastPhaseKey = "", lastStepRendered = -1, lastPersist = 0;
+function startMorning(dayKey){
+  const date = dayKey === dayKeyOf(today()) ? today() : nextDateFor(dayKey);
+  const day = buildMorning(dayKey, date);
+  if (!day.steps.length) { toast("Šiai dienai pratimų nėra."); return; }
+  A = {v:2, date:today(), dayKey, day, elapsed:0, reached:[], logs:{}, running:true, startedAt:new Date().toISOString()};
+  audio(); try { speechSynthesis?.getVoices(); } catch {}
+  openSession();
+}
+function resumeMorning(){
+  A = load(K.active, null); if (!A) return; A.running = true; audio(); openSession();
+}
+function openSession(){
+  T = buildTimeline(A.day.steps);
+  lastPhaseKey = ""; lastStepRendered = -1;
+  show("session");
+  try { document.documentElement.requestFullscreen?.().catch(()=>{}); } catch {}
+  wake(true);
+  renderSegments();
+  lastNow = performance.now();
+  clearInterval(loopId); loopId = setInterval(loop, 200);
+  loop(true);
+}
+function curIndex(){ const e = Math.min(A.elapsed, T.total - 0.001); return T.bounds.findIndex(b => e >= b.start && e < b.end); }
+function curPhase(){ const e = Math.min(A.elapsed, T.total - 0.001); return T.tl.find(p => e >= p.start && e < p.end) || T.tl[T.tl.length-1]; }
+function loop(force){
+  const now = performance.now(); const dt = Math.min(5, (now - lastNow)/1000); lastNow = now;
+  if (A.running && !force) A.elapsed = Math.min(T.total, A.elapsed + dt);
+  const i = curIndex();
+  if (i >= 0) A.reached[i] = Math.max(A.reached[i] || 0, A.elapsed - T.bounds[i].start);
+  if (A.elapsed >= T.total) { finishMorning(); return; }
+  renderSession(i);
+  if (now - lastPersist > 2000 || force) { save(K.active, A); lastPersist = now; }
+}
+function renderSegments(){
+  $("#sSegments").innerHTML = A.day.steps.map(s => `<span class="seg${s.type==="rest"?" rest":""}" style="flex:${s.slotSec}"><i></i></span>`).join("");
+}
+function renderSession(i){
+  const s = A.day.steps[i], ph = curPhase();
+  const left = ph.end - A.elapsed, plen = ph.end - ph.start;
+  const key = i+":"+ph.start;
+  // phase change cues
+  if (key !== lastPhaseKey) {
+    const first = lastPhaseKey === "";
+    lastPhaseKey = key;
+    if (!first || A.elapsed < 1) {
+      beep(ph.kind === "rest" ? "rest" : ph.kind === "prep" || ph.kind === "switch" ? "count" : "go");
+      if (ph.kind === "pose") say(ph.name);
+      else if (ph.kind === "work" && s.mode === "superset" && ph.part != null) say(s.parts[ph.part].title);
+      else if ((ph.kind === "prep" || (ph.kind === "work" && ph.start === T.bounds[i].start)) && s.type !== "rest") say(s.title);
+    }
+  }
+  if (A.running && left <= 3.05 && left > 0.2 && plen >= 8) {
+    const sec = Math.ceil(left); if (A._cd !== key+":"+sec) { A._cd = key+":"+sec; beep("count"); }
+  }
+  // step-level content (only when step changes)
+  if (i !== lastStepRendered) { lastStepRendered = i; renderStepStatic(i); }
+  // header
+  $("#sTotalLeft").textContent = fmt(T.total - A.elapsed);
+  $$("#sSegments .seg i").forEach((el, k) => {
+    const b = T.bounds[k]; const f = A.elapsed >= b.end ? 1 : A.elapsed <= b.start ? 0 : (A.elapsed - b.start)/(b.end - b.start);
+    el.style.width = (f*100).toFixed(1)+"%";
+  });
+  // phase box
+  const box = $("#sPhaseBox");
+  box.className = "s-phase " + ph.kind + (A.running ? "" : " paused");
+  $("#sPhaseLabel").textContent = A.running ? ph.label : "Pauzė · " + ph.label;
+  $("#sPhaseTime").textContent = fmt(Math.ceil(left - 0.05));
+  $("#sPhaseSub").textContent = ph.kind === "prep" ? "Pradžia už " + Math.ceil(left) + " s" : (ph.sub || "");
+  $("#sPhaseBar").style.width = (Math.min(1, (A.elapsed - ph.start)/plen)*100).toFixed(1)+"%";
+  // title & media follow the phase (superset part / yoga pose)
+  let title = s.title, mediaKey = "step:"+i, media = () => mediaForItem(s), cue = s.comment || s.details || "";
+  if (s.type === "rest") { title = "Poilsis"; cue = ph.cue || cue; media = () => ""; mediaKey = "rest"; }
+  if (ph.kind === "pose") { title = ph.name; cue = ph.cue || cue; mediaKey = "pose:"+key; media = () => poseMarkup(ph); }
+  if (s.mode === "superset" && s.parts?.length) {
+    const pIdx = ph.part != null ? ph.part : ph.kind === "switch" ? 1 : 0;
+    const part = s.parts[pIdx]; title = part.title; cue = part.comment || cue; mediaKey = "part:"+i+":"+pIdx; media = () => mediaForItem(part);
+  }
+  if (ph.kind === "work" && ph.sub && s.segments?.length && !s.segments.some(g=>g.pose)) cue = ph.cue || cue;
+  $("#sTitle").textContent = title;
+  const m = $("#sMedia");
+  if (m.dataset.key !== mediaKey) { m.dataset.key = mediaKey; m.innerHTML = media(); bindPoseFallback(m); }
+  const c = $("#sCue"); if (c.dataset.text !== cue) { c.dataset.text = cue; c.textContent = cue; }
+  $("#sPause").textContent = A.running ? "Pauzė" : "Tęsti";
+  $("#sPause").classList.toggle("is-paused", !A.running);
+}
+function renderStepStatic(i){
+  const steps = A.day.steps, s = steps[i];
+  const work = steps.filter(x => x.type !== "rest"), wi = work.indexOf(s);
+  $("#sStepNo").textContent = s.type === "rest" ? "Perėjimas" : `Pratimas ${wi+1} iš ${work.length}`;
+  $("#sTier").textContent = s.type === "rest" ? "" : (TIER_LT[s.tier] || "");
+  $("#sTier").className = "tier " + (s.tier || "");
+  const next = steps.slice(i+1).find(x => x.type !== "rest");
+  $("#sNext").textContent = next ? next.title + " · " + fmt(next.slotSec) : "Pabaiga – peržiūra ir išsaugojimas";
+  renderSessionLog(s);
+}
+function mediaForItem(item){
+  const src = imageFor(item); if (!src) return "";
+  return `<button class="media-btn" type="button" data-act="zoom" data-src="${esc(src)}" aria-label="Padidinti iliustraciją"><img src="${esc(src)}" alt="${esc(item.title)} – pratimo iliustracija" decoding="async"></button>`;
+}
+function poseMarkup(ph){
+  const stage = {name:ph.name, cue:"", pose:ph.pose};
+  const photo = window.v32YogaPhotoLookup?.[ph.pose];
+  if (photo && navigator.onLine && window.v26StageMarkup) return `<div class="pose-wrap">${window.v26StageMarkup(stage)}</div>`;
+  return window.WA_POSE_DRAWING ? `<div class="pose-wrap">${window.WA_POSE_DRAWING(stage)}</div>` : "";
+}
+function bindPoseFallback(root){
+  const img = root.querySelector(".v32-photo"); if (!img) return;
+  img.onerror = () => { const wrap = root.querySelector(".pose-wrap"); const name = root.querySelector(".v26-pose-head strong")?.textContent || "";
+    const pose = A?.day && curPhase()?.pose; if (wrap && window.WA_POSE_DRAWING && pose) wrap.innerHTML = window.WA_POSE_DRAWING({name, cue:"", pose}); };
+}
+function logTargets(s){
+  if (s.type === "rest") return [];
+  const items = s.mode === "superset" && s.parts?.length ? s.parts.map(p => ({...p, sets:p.sets||s.sets})) : [s];
+  return items.map(it => ({title:it.title, sch:scheme(it.sets, it.reps), reps:it.reps})).filter(x => x.sch);
+}
+function renderSessionLog(s){
+  const box = $("#sLog"), targets = logTargets(s);
+  if (!targets.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+  box.classList.remove("hidden");
+  box.innerHTML = `<details class="log-details"${targets.some(t => A.logs[canonKey(t.title)]?.reps?.some(Boolean)) ? " open" : ""}>
+    <summary><span>Įrašyti rezultatą</span><span class="tiny muted">neprivaloma · progresui</span></summary>
+    ${targets.map(t => logBlock(t)).join("")}
+  </details>`;
+}
+function logBlock(t){
+  const k = canonKey(t.title), adv = advise(t.title, t.sch), lg = A.logs[k] || {w:"", reps:[]};
+  const reps = Array.from({length:t.sch.sets}, (_, i) => lg.reps?.[i] ?? "");
+  return `<div class="log-block" data-key="${esc(k)}" data-title="${esc(t.title)}">
+    <div class="log-head"><b>${esc(t.title)}</b><span class="tiny muted">${t.sch.sets} × ${esc(t.reps)}</span></div>
+    ${adv.last ? `<div class="tiny muted">${esc(lastLine(adv.last))}</div>` : ""}
+    <div class="advice ${adv.tone}">${esc(adv.text)}</div>
+    <div class="log-row">
+      <label class="mini">kg<input inputmode="decimal" data-f="w" value="${esc(lg.w)}" placeholder="${esc(adv.weight)}"></label>
+      ${reps.map((r,i)=>`<label class="mini">${i+1} s.<input inputmode="numeric" data-f="r" data-i="${i}" value="${esc(r)}" placeholder="${esc(adv.reps[i] ?? t.sch.max)}"></label>`).join("")}
+      <button class="btn small" type="button" data-act="logSame">= kaip planas</button>
+    </div>
+  </div>`;
+}
+function onSessionLogInput(e){
+  const inp = e.target.closest("input"); const blk = e.target.closest(".log-block"); if (!inp || !blk || !A) return;
+  const k = blk.dataset.key; const lg = A.logs[k] || (A.logs[k] = {w:"", reps:[], title:blk.dataset.title});
+  if (inp.dataset.f === "w") lg.w = inp.value.trim(); else lg.reps[+inp.dataset.i] = inp.value.trim();
+  save(K.active, A);
+}
+function fillLogFromPlaceholders(blk){
+  $$("input", blk).forEach(inp => { if (!inp.value && inp.placeholder && inp.placeholder !== "–") { inp.value = inp.placeholder; inp.dispatchEvent(new Event("input", {bubbles:true})); } });
+}
+function jumpTo(sec){ A.elapsed = Math.max(0, Math.min(T.total, sec)); lastPhaseKey = "x"; loop(true); }
+function sessionPrev(){
+  const i = curIndex(); const b = T.bounds[i];
+  if (A.elapsed - b.start > 3) return jumpTo(b.start);
+  let j = i - 1; while (j > 0 && A.day.steps[j].type === "rest") j--;
+  if (j >= 0) jumpTo(T.bounds[j].start);
+}
+function sessionNext(){
+  const i = curIndex(); if (i >= T.bounds.length - 1) { A.elapsed = T.total; loop(true); return; }
+  jumpTo(T.bounds[i+1].start);
+}
+function togglePause(){ A.running = !A.running; lastNow = performance.now(); if (A.running) { audio(); wake(true); } save(K.active, A); loop(true); }
+function stopLoop(){ clearInterval(loopId); loopId = null; wake(false); try { speechSynthesis.cancel(); } catch {} if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{}); }
+function closeSessionSheet(){
+  const wasRunning = A.running; A.running = false; save(K.active, A); loop(true);
+  sheet("Sustabdyti treniruotę?", `<p class="muted">Atlikta ${fmt(A.elapsed)} iš ${fmt(T.total)}.</p>`, [
+    ["Tęsti", "primary", () => { A.running = wasRunning || true; lastNow = performance.now(); loop(true); }],
+    ["Baigti ir išsaugoti", "", () => finishMorning()],
+    ["Tęsti vėliau", "", () => { stopLoop(); save(K.active, A); A = null; show("shell"); renderToday(); toast("Treniruotę galėsi pratęsti iš pradžios ekrano."); }],
+    ["Atmesti (neišsaugoti)", "danger", () => { stopLoop(); localStorage.removeItem(K.active); A = null; show("shell"); renderToday(); }]
+  ]);
+}
+function finishMorning(){
+  stopLoop(); A.running = false; save(K.active, A); beep("done");
+  const rows = reviewRows();
+  $("#reviewMeta").textContent = `${A.day.label} · ${fmt(A.elapsed)} iš ${fmt(T.total)}`;
+  $("#reviewList").innerHTML = rows.map((r, k) => `<div class="review-row" data-k="${k}">
+      <div class="review-title"><b>${esc(r.title)}</b><span class="tiny muted">${r.plannedSets ? r.plannedSets+" ser." : fmt(r.plannedSec)}</span></div>
+      <div class="seg-ctl" role="radiogroup" aria-label="${esc(r.title)} būsena">
+        ${[["full","Atlikta"],["partial","Dalinai"],["skipped","Praleista"]].map(([v,l]) => `<button type="button" role="radio" aria-checked="${r.status===v}" class="${r.status===v?"on":""}" data-act="reviewSet" data-v="${v}">${l}</button>`).join("")}
+      </div></div>`).join("");
+  $("#review").dataset.rows = JSON.stringify(rows);
+  show("review");
+}
+function reviewRows(){
+  const rows = [];
+  A.day.steps.forEach((s, i) => {
+    if (s.type === "rest") return;
+    const reached = A.reached[i] || 0, slot = s.slotSec || 1, ratio = reached/slot;
+    const phases = T.tl.filter(p => p.i === i && p.kind === "work");
+    const doneWork = phases.filter(p => p.end - T.bounds[i].start <= reached + 1);
+    const items = s.mode === "superset" && s.parts?.length ? s.parts.map((p, pi) => ({p, pi})) : [{p:s, pi:null}];
+    for (const {p, pi} of items) {
+      const planned = Number(p.sets || s.sets || 0);
+      const logged = (A.logs[canonKey(p.title)]?.reps || []).filter(x => Number(x) > 0).length;
+      let completed = pi == null ? doneWork.length : doneWork.filter(x => x.part === pi).length;
+      if (planned) completed = Math.min(planned, Math.max(completed, logged));
+      const status = planned ? (completed >= planned ? "full" : completed > 0 ? "partial" : "skipped") : (ratio >= .8 ? "full" : ratio >= .15 ? "partial" : "skipped");
+      rows.push({title:p.title, status, plannedSets:planned, completedSets:planned ? completed : 0, plannedSec:slot, tags:p.tags?.length ? p.tags : stepTags(s), tier:s.tier});
+    }
+  });
+  return rows;
+}
+function saveReview(){
+  const rows = JSON.parse($("#review").dataset.rows || "[]");
+  $$("#reviewList .review-row").forEach(el => { const r = rows[+el.dataset.k]; r.status = $(".seg-ctl .on", el)?.dataset.v || r.status;
+    if (r.plannedSets) r.completedSets = r.status === "full" ? r.plannedSets : r.status === "skipped" ? 0 : Math.max(1, Math.min(r.plannedSets-1, r.completedSets || Math.floor(r.plannedSets/2))); });
+  const S = sessions();
+  S[A.date] = {dayKey:A.dayKey, status:"done", savedAt:new Date().toISOString(), durationSec:Math.round(A.elapsed), plannedSec:T.total, steps:rows};
+  save(K.sessions, S);
+  for (const [k, lg] of Object.entries(A.logs || {})) {
+    const reps = (lg.reps || []).map(Number).filter(n => n > 0);
+    if (!reps.length && !lg.w) continue;
+    addLift(lg.title || EXINFO[k]?.title || k, {date:A.date, w:lg.w || "", reps, rir:"", pain:"", src:"morning"});
+  }
+  if (settings.fatigue?.date === today()) { settings.fatigue = {value:"", date:""}; saveSettings(); }
+  localStorage.removeItem(K.active); A = null;
+  show("shell"); switchTab("Today"); toast("Išsaugota ✓");
+}
+
+/* ---------------- gym runtime (no timer) ---------------- */
+let gymOpenId = null;
+function gymRec(){ return gyms()[today()]; }
+function saveGymRec(rec){ const G = gyms(); G[today()] = rec; save(K.gym, G); }
+function startGym(type){
+  const G = gyms(); let rec = G[today()];
+  if (!rec || rec.type !== type || rec.status === "skipped" || rec.status === "planned") {
+    const keepItems = rec && rec.type === type ? rec.items : {};
+    rec = {type, status:"in_progress", startedAt:new Date().toISOString(), items:keepItems || {}, order:(rec?.type === type && rec.order) || [], variants:(rec?.type===type && rec.variants) || {}};
+  } else if (rec.status !== "done") rec.status = "in_progress";
+  saveGymRec(rec); gymOpenId = null; show("gym"); renderGym();
+  window.scrollTo(0, 0);
+}
+function gymEntry(rec, it){
+  const e = rec.items[it.id];
+  if (e) return e;
+  return {sets: Array.from({length:Math.max(0, lightActive() ? Math.max(1, Math.ceil(it.sets*0.6)) : it.sets)}, () => ({kg:"", reps:"", rir:"", done:false})), done:false, skipped:false, note:"", pain:""};
+}
+function itemState(rec, it){
+  const e = rec.items[it.id]; if (!e) return "todo";
+  if (e.skipped) return "skipped";
+  if (it.checklist) return e.done ? "done" : "todo";
+  const n = e.sets.filter(s => s.done).length;
+  return n >= e.sets.length && n > 0 ? "done" : n > 0 ? "partial" : "todo";
+}
+function renderGym(){
+  const rec = gymRec(); if (!rec) { show("shell"); return; }
+  const items = gymItems(rec.type, rec);
+  const states = items.map(it => itemState(rec, it));
+  if (gymOpenId == null || (gymOpenId !== "__none" && !items.some(it => it.id === gymOpenId))) gymOpenId = items[states.findIndex(s => s === "todo" || s === "partial")]?.id ?? null;
+  const focus = (gymPlanRaw(rec.type)?.title || "").replace(/^Sporto salė [AB]\s*[–-]\s*/, "");
+  $("#gymTitle").textContent = "Gym " + rec.type;
+  const doneN = states.filter(s => s === "done").length;
+  $("#gymCount").textContent = `${doneN}/${items.length}`;
+  $("#gymSub").textContent = (focus ? focus + " · " : "") + (rec.status === "done" ? "atlikta – gali taisyti" : (lightActive() ? "lengvesnė savaitė" : "eilę rinkis pagal laisvą įrangą"));
+  $("#gymList").innerHTML = items.map((it, idx) => gymCard(rec, it, states[idx], idx, items.length)).join("");
+}
+function gymCard(rec, it, state, idx, n){
+  const e = gymEntry(rec, it), open = it.id === gymOpenId;
+  const sch = scheme(it.sets, it.reps), adv = sch ? advise(it.title, sch) : null;
+  const img = imageFor(it);
+  const doneSets = e.sets.filter(s => s.done);
+  const summary = state === "skipped" ? "Praleista" : it.checklist ? (state === "done" ? "Atlikta" : (it.minutes ? "~"+it.minutes+" min" : "")) :
+    doneSets.length ? doneSets.map(s => (s.kg ? s.kg+"×" : "")+s.reps).join(" · ") : `${it.sets} × ${it.reps}`;
+  const variants = GYM_VARIANTS[it.original || it.id];
+  let body = "";
+  if (open) {
+    const unit = isAssisted(it.title) ? "asist. kg" : "kg";
+    body = `<div class="g-body">
+      ${img ? `<button class="g-img" type="button" data-act="zoom" data-src="${esc(img)}"><img src="${esc(img)}" alt="${esc(it.title)}" loading="lazy"></button>` : ""}
+      <p class="g-cue">${esc(it.comment)}</p>
+      ${it.superset?.length ? `<p class="tiny muted">Programoje – supersetas su: ${esc(it.superset.join(", "))}</p>` : ""}
+      ${variants ? `<label class="field">Užimta įranga? Alternatyva
+        <select data-act="variant" data-id="${esc(it.original || it.id)}"><option value="">Įprastas pratimas</option>
+        ${variants.map(v => `<option value="${esc(v.id)}"${(rec.variants||{})[it.original||it.id]===v.id?" selected":""}>${esc(v.title)}</option>`).join("")}</select></label>` : ""}
+      ${it.checklist ? `<button class="btn ${state==="done"?"":"primary"} block" type="button" data-act="gCheck" data-id="${esc(it.id)}">${state==="done"?"✓ Atlikta (atšaukti)":"Pažymėti atlikta"}</button>` : `
+        ${adv?.last ? `<div class="tiny muted">${esc(lastLine(adv.last))}</div>` : ""}
+        ${adv?.text ? `<div class="advice ${adv.tone}">${esc(adv.text)}</div>` : ""}
+        <div class="set-head"><span>#</span><span>${unit}</span><span>kartai${isUnilateral(it.reps)?" / pusei":""}</span><span>RIR</span><span></span></div>
+        ${e.sets.map((s, i) => `<div class="set-row${s.done?" done":""}" data-id="${esc(it.id)}" data-i="${i}">
+          <span class="set-n">${i+1}</span>
+          <input inputmode="decimal" data-f="kg" value="${esc(s.kg)}" placeholder="${esc(i>0 && e.sets[i-1].kg ? e.sets[i-1].kg : adv?.weight ?? "")}" aria-label="Serija ${i+1}: ${unit}">
+          <input inputmode="numeric" data-f="reps" value="${esc(s.reps)}" placeholder="${esc(adv?.reps?.[i] ?? sch?.max ?? "")}" aria-label="Serija ${i+1}: pakartojimai">
+          <input inputmode="numeric" data-f="rir" value="${esc(s.rir)}" placeholder="–" aria-label="Serija ${i+1}: RIR">
+          <button type="button" class="check" data-act="gSet" aria-label="${s.done?"Atšaukti serijos atlikimą":"Pažymėti seriją atliktą"}">${s.done?"✓":""}</button>
+        </div>`).join("")}
+        <div class="g-row-actions">
+          <button class="btn small" type="button" data-act="gAddSet" data-id="${esc(it.id)}">+ serija</button>
+          <label class="pain">Skausmas
+            <select data-act="gPain" data-id="${esc(it.id)}">${["",0,1,2,3,4,5,6,7,8,9,10].map(v => `<option value="${v}"${String(e.pain)===String(v)?" selected":""}>${v===""?"–":v+"/10"}</option>`).join("")}</select>
+          </label>
+        </div>`}
+      <textarea class="g-note" data-act="gNote" data-id="${esc(it.id)}" rows="1" placeholder="Pastaba (neprivaloma)">${esc(e.note)}</textarea>
+      <div class="g-actions">
+        ${idx < n-1 ? `<button class="btn small" type="button" data-act="gLater" data-id="${esc(it.original || it.id)}">Užimta – vėliau</button>` : ""}
+        <button class="btn small" type="button" data-act="gSkip" data-id="${esc(it.id)}">${state==="skipped"?"Grąžinti":"Praleisti"}</button>
+      </div>
+    </div>`;
+  }
+  return `<article class="g-card ${state}${open?" open":""}" data-id="${esc(it.id)}">
+    <button class="g-head-btn" type="button" data-act="gOpen" data-id="${esc(it.id)}" aria-expanded="${open}">
+      <span class="g-state" aria-hidden="true">${state==="done"?"✓":state==="skipped"?"–":idx+1}</span>
+      <span class="g-name"><b>${esc(it.title)}</b><small>${esc(summary)}</small></span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>${body}</article>`;
+}
+function gymMutate(fn, rerender=true){
+  const rec = gymRec(); if (!rec) return;
+  fn(rec); rec.updatedAt = new Date().toISOString(); saveGymRec(rec);
+  if (rerender) { const y = window.scrollY; renderGym(); window.scrollTo(0, y); }
+}
+function gymItemById(rec, id){ return gymItems(rec.type, rec).find(x => x.id === id); }
+function onGymInput(e){
+  const row = e.target.closest(".set-row"); if (!row) return;
+  const id = row.dataset.id, i = +row.dataset.i, f = e.target.dataset.f;
+  gymMutate(rec => { const it = gymItemById(rec, id); const en = rec.items[id] || (rec.items[id] = gymEntry(rec, it)); en.sets[i][f] = e.target.value.trim(); }, false);
+}
+function gymToggleSet(row){
+  const id = row.dataset.id, i = +row.dataset.i;
+  gymMutate(rec => {
+    const it = gymItemById(rec, id); const en = rec.items[id] || (rec.items[id] = gymEntry(rec, it));
+    const s = en.sets[i];
+    if (s.done) { s.done = false; return; }
+    const [kg, reps] = $$("input", row);
+    s.kg = s.kg || kg.value || kg.placeholder || ""; s.reps = s.reps || reps.value || reps.placeholder || "";
+    if (!s.reps) { toast("Įrašyk pakartojimų skaičių"); return; }
+    s.done = true; en.skipped = false;
+    if (en.sets[i+1] && !en.sets[i+1].kg) en.sets[i+1].kg = s.kg;
+    if (en.sets.every(x => x.done)) {
+      const items = gymItems(rec.type, rec); const next = items.find(x => x.id !== id && !["done","skipped"].includes(itemState(rec, x)));
+      gymOpenId = next?.id ?? id;
+      if (next) toast(`✓ ${it.title} – toliau: ${next.title}`);
+    }
+  });
+}
+function finishGymSheet(){
+  const rec = gymRec(); const items = gymItems(rec.type, rec);
+  const states = items.map(it => itemState(rec, it)); const sets = Object.values(rec.items).reduce((a, e) => a + (e.sets||[]).filter(s=>s.done).length, 0);
+  const missing = items.filter((_, i) => states[i] === "todo" || states[i] === "partial").map(it => it.title);
+  sheet("Baigti sporto salės treniruotę?", `<p>Atlikta pratimų: <b>${states.filter(s=>s==="done").length}/${items.length}</b>, serijų: <b>${sets}</b>.</p>
+    ${missing.length ? `<p class="tiny muted">Nebaigta: ${esc(missing.join(", "))}</p>` : ""}`, [
+    ["Baigti ir išsaugoti", "primary", () => finishGym()], ["Dar ne", "", () => {}]
+  ]);
+}
+function finishGym(){
+  gymMutate(rec => {
+    rec.status = "done"; rec.finishedAt = new Date().toISOString();
+    for (const it of gymItems(rec.type, rec)) {
+      const e = rec.items[it.id]; if (!e || it.checklist) continue;
+      const done = (e.sets||[]).filter(s => s.done);
+      if (!done.length) continue;
+      const kgs = done.map(s => s.kg).filter(Boolean);
+      addLift(it.title, {date:today(), w:kgs[0] || "", reps:done.map(s => Number(s.reps)||0), rir:minNum(done.map(s => s.rir)), pain:e.pain ?? "", src:"gym"});
+    }
+  }, false);
+  show("shell"); switchTab("Today"); toast("Sporto salė išsaugota ✓");
+}
+
+/* ---------------- volume ---------------- */
+function plannedWeekly(){
+  const v = {}; const add = (tags, n) => (tags||[]).forEach(t => v[t] = (v[t]||0) + n);
+  for (const dk of WEEK) for (const s of P.days[dk]?.steps || []) {
+    if (s.type === "rest") continue;
+    if (s.parts?.length) s.parts.forEach(p => add(p.tags, Number(p.sets || s.sets || 1)));
+    else add(stepTags(s), Number(s.sets) || 1);
+  }
+  for (const t of ["A","B"]) for (const it of gymItems(t)) add(it.tags, it.sets || 1);
+  return v;
+}
+function actualWeek(endDate=today()){
+  const v = {}; const add = (tags, n) => (tags||[]).forEach(t => v[t] = (v[t]||0) + n);
+  const S = sessions(), G = gyms(), M = load(K.manual, {});
+  for (let d = 0; d < 7; d++) {
+    const k = addDays(endDate, -d);
+    for (const r of S[k]?.steps || []) add(r.tags, r.plannedSets ? Number(r.completedSets)||0 : (r.status === "full" ? 1 : r.status === "partial" ? .5 : 0));
+    const g = G[k];
+    if (g?.status === "done") {
+      for (const it of gymItems(g.type, g)) {
+        const e = g.items?.[it.id];
+        const n = e ? (it.checklist ? (e.done ? 1 : 0) : (e.sets||[]).filter(s=>s.done).length) : (g.imported && !Object.keys(g.items||{}).length ? (it.sets||1) : 0);
+        add(it.tags, n);
+      }
+    }
+    if (M[k]) { add(["biceps"], +M[k].biceps||0); add(["triceps"], +M[k].triceps||0); }
+  }
+  return v;
+}
+
+/* ---------------- rendering: Today ---------------- */
+function weekStrip(){
+  const t = today(), monday = addDays(t, -WEEK.indexOf(dayKeyOf(t)));
+  const S = sessions(), G = gyms();
+  return `<div class="week" role="tablist" aria-label="Savaitės dienos">${WEEK.map((dk, i) => {
+    const d = addDays(monday, i);
+    const m = S[d]?.status, g = G[d]?.status === "done";
+    const cls = ["day", dk === selectedDay ? "sel" : "", d === t ? "today" : "", d < t ? "past" : ""].join(" ");
+    return `<button class="${cls}" type="button" role="tab" aria-selected="${dk===selectedDay}" data-act="day" data-day="${dk}">
+      <span class="dn">${DAY_SHORT[i]}</span><span class="dd">${+d.slice(8)}</span>
+      <span class="marks">${m === "done" ? '<i class="mk m"></i>' : m === "partial" ? '<i class="mk p"></i>' : ""}${g ? '<i class="mk g"></i>' : ""}</span>
+    </button>`; }).join("")}</div>`;
+}
+function renderToday(){
+  if (!P) return;
+  const t = today(), todayKey = dayKeyOf(t);
+  selectedDay = selectedDay || todayKey;
+  const isToday = selectedDay === todayKey;
+  const date = isToday ? t : nextDateFor(selectedDay);
+  const day = buildMorning(selectedDay, date);
+  const S = sessions(), done = isToday && S[t]?.status === "done" ? S[t] : null;
+  const active = load(K.active, null);
+  const activeValid = active && active.date === t;
+  if (active && !activeValid) localStorage.removeItem(K.active);
+  const work = day.steps.filter(s => s.type !== "rest");
+  const fatigue = settings.fatigue?.date === t ? settings.fatigue.value : "";
+  const deload = deloadSignal();
+
+  let html = `<header class="top">
+      <div><div class="eyebrow">${isToday ? "Šiandien · " + prettyDate(t) : "Peržiūra · " + prettyDate(date)}</div>
+      <h1 id="todayTitle">${DAY_LONG[WEEK.indexOf(selectedDay)]}</h1></div>
+    </header>${weekStrip()}`;
+
+  if (activeValid) {
+    const tt = total(active.day.steps);
+    html += `<section class="card resume">
+      <div><div class="eyebrow">Nebaigta treniruotė</div><b>${esc(active.day.label)} · liko ${fmt(tt - active.elapsed)}</b></div>
+      <div class="row"><button class="btn primary" type="button" data-act="resume">Tęsti</button>
+      <button class="btn" type="button" data-act="discardActive">Atmesti</button></div></section>`;
+  }
+  if (deload && isToday) html += `<section class="card notice"><b>Siūloma lengvesnė savaitė</b><p class="tiny">${esc(deload)} 7 dienas: mažiau serijų, tas pats svoris.</p>
+    <button class="btn small" type="button" data-act="lightOn">Įjungti lengvesnę savaitę</button></section>`;
+
+  // morning card
+  const capOpts = [0, 20, 15].filter(c => !c || c*60 < day.baseSec);
+  html += `<section class="card morning">
+    <div class="card-head"><div><div class="eyebrow">Rytinė treniruotė · su laikmačiu</div>
+      <h2>${esc(day.focus || "Rytinė treniruotė")}</h2></div>
+      <div class="dur"><b>${mins(day.totalSec)}</b><span>min</span></div></div>
+    ${done ? `<p class="done-line">✓ Atlikta ${done.savedAt ? new Date(done.savedAt).toLocaleTimeString("lt-LT",{hour:"2-digit",minute:"2-digit"}) : ""}${done.durationSec ? " · " + mins(done.durationSec) + " min" : ""}</p>` : ""}
+    <div class="opt-label">Kiek turi laiko?</div>
+    <div class="chips" role="radiogroup" aria-label="Laiko riba">${capOpts.map(c => `<button type="button" role="radio" aria-checked="${capToday()===c}" class="chip${capToday()===c?" on":""}" data-act="cap" data-v="${c}">${c ? c+" min" : "Visa · "+mins(day.baseSec)+" min"}</button>`).join("")}</div>
+    ${isToday ? `<div class="opt-label">Kaip jautiesi?</div>
+    <div class="chips" role="radiogroup" aria-label="Savijauta">${FATIGUE.map(([v,l]) => `<button type="button" role="radio" aria-checked="${fatigue===v}" class="chip${fatigue===v?" on":""}" data-act="fatigue" data-v="${v}">${l}</button>`).join("")}</div>` : ""}
+    ${day.notes.length ? `<ul class="notes">${day.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+    <button class="btn ${done ? "" : "primary"} block big" type="button" data-act="start">${done ? "Daryti dar kartą" : "Pradėti"} · ${fmt(day.totalSec)}</button>
+    <details class="plan"><summary>${work.length} pratimai · įranga ir eiga</summary>
+      <div class="chips static">${day.equipment.map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div>
+      <ol class="plan-list">${work.map(s => `<li><div><b>${esc(s.title)}</b>${s.tier==="T1"?' <span class="tier T1">Svarbiausia</span>':""}</div>
+        <span class="tiny muted">${fmt(s.slotSec)}${s.sets ? " · "+s.sets+" × "+esc(s.reps||"") : ""}</span>
+        ${s.parts?.length ? `<span class="tiny muted">Supersetas: ${esc(s.parts.map(p=>p.title).join(" + "))}</span>` : ""}</li>`).join("")}</ol>
+    </details>
+  </section>`;
+
+  // gym card
+  if (isToday) html += gymHomeCard();
+  $("#tabToday").innerHTML = html;
+}
+function gymHomeCard(){
+  const t = today(), rec = gyms()[t], last = lastGymDone(addDays(t, 1)), sug = suggestedGym(), other = sug === "A" ? "B" : "A";
+  const planTitle = type => (gymPlanRaw(type)?.title || "").replace(/^Sporto salė [AB]\s*[–-]\s*/, "");
+  const since = last ? daysBetween(last.date, t) : null;
+  let body;
+  if (rec?.status === "in_progress") body = `<button class="btn primary block big" type="button" data-act="gym" data-type="${rec.type}">Tęsti Gym ${rec.type}</button>`;
+  else if (rec?.status === "done") body = `<p class="done-line">✓ Gym ${rec.type} atlikta šiandien</p><button class="btn block" type="button" data-act="gym" data-type="${rec.type}">Peržiūrėti / taisyti</button>`;
+  else body = `<div class="gym-choice">
+      <button class="btn primary" type="button" data-act="gym" data-type="${sug}"><b>Gym ${sug}</b><small>${esc(planTitle(sug))}</small><em>rekomenduojama</em></button>
+      <button class="btn" type="button" data-act="gym" data-type="${other}"><b>Gym ${other}</b><small>${esc(planTitle(other))}</small></button>
+    </div>
+    ${since !== null && since < 3 ? `<p class="tiny warn-text">Paskutinė salė prieš ${since} d. Programa rekomenduoja bent 72 val. tarpą.</p>` : ""}
+    <div class="row wrap">
+      <button class="link" type="button" data-act="gymPlan">${rec?.status === "planned" ? "✓ Planuoju šiandien (atšaukti)" : "Planuoju vėliau šiandien"}</button>
+      <button class="link" type="button" data-act="gymYesterday">${gyms()[addDays(t,-1)]?.status === "done" ? "✓ Vakar buvau (atšaukti)" : "Vakar buvau salėje"}</button>
+    </div>`;
+  return `<section class="card gymcard">
+    <div class="card-head"><div><div class="eyebrow">Sporto salė · be laikmačio</div>
+    <h2>${last ? `Paskutinė: Gym ${last.type}` : "Dar nėra įrašų"}</h2>
+    ${last ? `<p class="tiny muted">${prettyDate(last.date)}${since !== null ? " · prieš "+since+" d." : ""}</p>` : ""}</div></div>
+    ${body}</section>`;
+}
+
+/* ---------------- rendering: Progress ---------------- */
+function renderProgress(){
+  const planned = plannedWeekly(), actual = actualWeek(), deload = deloadSignal();
+  const tags = BALANCE_TAGS.filter(t => planned[t]);
+  const L = lifts();
+  const exList = Object.entries(L).filter(([,l]) => l.length).sort((a,b) => b[1][b[1].length-1].date.localeCompare(a[1][a[1].length-1].date));
+  const S = sessions(), G = gyms(), t = today();
+  let html = `<header class="top"><div><div class="eyebrow">Paskutinės 7 dienos</div><h1>Progresas</h1></div></header>`;
+  if (lightActive()) html += `<section class="card notice"><b>Lengvesnė savaitė iki ${prettyDate(settings.lightUntil)}</b><p class="tiny">Mažiau serijų, svoris tas pats.</p><button class="btn small" type="button" data-act="lightOff">Išjungti</button></section>`;
+  else if (deload) html += `<section class="card notice"><b>Siūloma lengvesnė savaitė</b><p class="tiny">${esc(deload)}</p><button class="btn small" type="button" data-act="lightOn">Įjungti 7 dienoms</button></section>`;
+
+  // consistency grid: last 4 weeks
+  const monday = addDays(t, -WEEK.indexOf(dayKeyOf(t)) - 21);
+  html += `<section class="card"><h2>Pastovumas · 4 savaitės</h2><div class="cal">
+    ${DAY_SHORT.map(d => `<span class="cal-h">${d}</span>`).join("")}
+    ${Array.from({length:28}, (_, i) => { const d = addDays(monday, i); const m = S[d]?.status, g = G[d]?.status === "done";
+      return `<span class="cal-c${d===t?" today":""}${d>t?" future":""}" title="${d}">${m==="done"?'<i class="mk m"></i>':m==="partial"?'<i class="mk p"></i>':""}${g?'<i class="mk g"></i>':""}</span>`; }).join("")}
+  </div><p class="tiny muted legend"><i class="mk m"></i> rytas <i class="mk p"></i> dalinai <i class="mk g"></i> sporto salė</p></section>`;
+
+  html += `<section class="card"><h2>Savaitės apimtis</h2>
+    <p class="tiny muted">Atliktos serijos per 7 d., palyginus su savaitės planu (rytai + Gym A + Gym B). Skaičiuojama tik tai, kas pažymėta atlikta.</p>
+    <div class="bars">${tags.map(tag => { const a = Math.round((actual[tag]||0)*10)/10, p = planned[tag]; const f = Math.min(1, a/p);
+      return `<div class="bar-row"><span class="bar-name">${TAG_LT[tag]||tag}</span><span class="bar"><i class="${f>=.8?"ok":f>=.4?"mid":"low"}" style="width:${(f*100).toFixed(0)}%"></i></span><span class="bar-val">${a} / ${p}</span></div>`; }).join("")}</div>
+  </section>`;
+
+  html += `<section class="card"><h2>Pratimų istorija</h2>${exList.length ? `<div class="ex-list">${exList.map(([k, l]) => exRow(k, l)).join("")}</div>` : `<p class="muted">Įrašų dar nėra. Įrašyk svorį ir pakartojimus treniruotės metu – čia atsiras tavo progresas.</p>`}</section>`;
+
+  html += `<section class="card"><h2>Rankų serijos ne programoje</h2>
+    <p class="tiny muted">Jei bicepsus ar tricepsus treniravai be programėlės, įrašyk atliktas serijas – jos įsiskaičiuos į apimtį.</p>
+    <div class="row wrap manual">
+      <label class="field">Data<input type="date" id="mDate" value="${t}" max="${t}"></label>
+      <label class="field">Bicepsai<input id="mB" inputmode="numeric" placeholder="0"></label>
+      <label class="field">Tricepsai<input id="mT" inputmode="numeric" placeholder="0"></label>
+    </div><button class="btn small" type="button" data-act="manualSave">Išsaugoti</button></section>`;
+  $("#tabProgress").innerHTML = html;
+}
+function exRow(k, list){
+  const title = EXINFO[k]?.title || list[list.length-1]?.title || k;
+  const last = list[list.length-1];
+  const pts = list.slice(-10).map(e => { const w = num(e.w) || 0, r = sumReps(e); return w ? w * (1 + r/(30*Math.max(1,(e.reps||[]).length))) : r; });
+  const max = Math.max(...pts, 1), min = Math.min(...pts, 0);
+  const spark = pts.length > 1 ? `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map((v,i) => (i/(pts.length-1)*100).toFixed(1)+","+(26 - (v-min)/((max-min)||1)*24).toFixed(1)).join(" ")}"/></svg>` : "";
+  return `<details class="ex"><summary><span class="ex-name"><b>${esc(title)}</b><small>${esc(lastLine(last).replace(/^Praeitą kartą \((\d\d-\d\d)\)/,"$1"))}</small></span>${spark}</summary>
+    <table class="ex-table"><thead><tr><th>Data</th><th>Svoris</th><th>Pakartojimai</th></tr></thead><tbody>
+    ${list.slice(-8).reverse().map(e => `<tr><td>${shortDate(e.date)}</td><td>${e.w!==""&&e.w!=null?fmtW(e.w):"–"}</td><td>${(e.reps||[]).join(" / ")||"–"}${Number(e.pain)>=4?` <span class="warn-text">skausmas ${e.pain}</span>`:""}</td></tr>`).join("")}
+    </tbody></table></details>`;
+}
+
+/* ---------------- rendering: Settings ---------------- */
+let installPrompt = null;
+function renderSettings(){
+  const imp = load(K.imported, null);
+  const tog = (key, label, hint) => `<label class="toggle"><span><b>${label}</b>${hint ? `<small>${hint}</small>` : ""}</span>
+    <input type="checkbox" data-act="setting" data-key="${key}"${settings[key] ? " checked" : ""}><i></i></label>`;
+  $("#tabSettings").innerHTML = `<header class="top"><div><div class="eyebrow">Treniruotės v${VERSION}</div><h1>Nustatymai</h1></div></header>
+  <section class="card">
+    ${tog("sound","Garso signalai","Pratimų pradžia, poilsis, 3-2-1")}
+    ${tog("voice","Pratimų pavadinimai balsu","Angliškai, rytinėje treniruotėje")}
+    ${tog("gymTrimT3","Sporto salės dieną trumpinti rytą","Išimami papildomi (T3) pratimai")}
+    <label class="toggle"><span><b>Lengvesnė savaitė</b><small>${lightActive() ? "Įjungta iki " + prettyDate(settings.lightUntil) : "7 dienos: mažiau serijų, tas pats svoris"}</small></span>
+      <input type="checkbox" data-act="light"${lightActive() ? " checked" : ""}><i></i></label>
+  </section>
+  <section class="card"><h2>Atsarginė kopija</h2>
+    <p class="tiny muted">Duomenys saugomi tik šiame telefone. Kartais pasidaryk kopiją – ją galėsi atkurti kitame telefone ar naršyklėje.</p>
+    <div class="row wrap"><button class="btn" type="button" data-act="export">Atsisiųsti kopiją</button>
+    <label class="btn file">Atkurti iš kopijos<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>
+    <p id="persistInfo" class="tiny muted"></p>
+  </section>
+  <section class="card"><h2>Sena versija</h2>
+    <p class="tiny muted">${imp ? `Istorija iš senos versijos perkelta ${new Date(imp.at).toLocaleDateString("lt-LT")} (pratimų įrašų: ${imp.stats?.lifts ?? 0}, salės dienų: ${imp.stats?.gym ?? 0}, rytų: ${imp.stats?.sessions ?? 0}). Sena versija nekeičiama.` : "Duomenys dar neperkelti."}</p>
+    <div class="row wrap"><button class="btn small" type="button" data-act="reimport">Perkelti naujus įrašus dar kartą</button>
+    <a class="btn small" href="../">Atidaryti seną versiją</a></div>
+  </section>
+  ${installPrompt ? `<section class="card"><button class="btn primary block" type="button" data-act="install">Įdiegti į pradžios ekraną</button></section>` : ""}
+  <p class="tiny muted center">Programa veikia ir be interneto, kai bent kartą atidaryta.</p>`;
+  if (navigator.storage?.persisted) navigator.storage.persisted().then(p => { const el = $("#persistInfo"); if (el) el.textContent = p ? "Naršyklė pažadėjo duomenų netrinti automatiškai." : "Patarimas: įdiek programėlę į pradžios ekraną – tada naršyklė duomenų netrins."; });
+}
+
+/* ---------------- navigation ---------------- */
+function show(view){
+  for (const id of ["shell","session","review","gym"]) $("#"+id).classList.toggle("hidden", id !== view);
+  if (view !== "session") document.body.classList.remove("in-session"); else document.body.classList.add("in-session");
+}
+let currentTab = "Today";
+function switchTab(tab){
+  currentTab = tab;
+  $$(".tabbtn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  for (const t of ["Today","Progress","Settings"]) $("#tab"+t).classList.toggle("hidden", t !== tab);
+  if (tab === "Today") renderToday(); else if (tab === "Progress") renderProgress(); else renderSettings();
+  window.scrollTo(0, 0);
+}
+function sheet(title, bodyHtml, actions){
+  $("#sheetTitle").textContent = title; $("#sheetBody").innerHTML = bodyHtml;
+  const wrap = $("#sheetActions"); wrap.innerHTML = "";
+  actions.forEach(([label, cls, fn]) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn block " + cls; b.textContent = label;
+    b.onclick = () => { $("#sheet").classList.add("hidden"); fn(); }; wrap.appendChild(b); });
+  $("#sheet").classList.remove("hidden"); wrap.firstChild?.focus();
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener("click", e => {
+  const tabBtn = e.target.closest(".tabbtn"); if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const act = el.dataset.act;
+  if (["setting","light","import","variant","gPain","gNote","fatigueSelect"].includes(act)) return; // change handlers
+  switch (act) {
+    case "day": selectedDay = el.dataset.day; renderToday(); break;
+    case "cap": settings.cap = +el.dataset.v; settings.capDate = today(); saveSettings(); renderToday(); break;
+    case "fatigue": settings.fatigue = {value:el.dataset.v, date:today()}; saveSettings(); renderToday(); break;
+    case "start": startMorning(selectedDay); break;
+    case "resume": resumeMorning(); break;
+    case "discardActive": sheet("Atmesti nebaigtą treniruotę?", "<p class='muted'>Neišsaugota eiga bus prarasta.</p>", [["Atmesti","danger",() => { localStorage.removeItem(K.active); renderToday(); }],["Palikti","",()=>{}]]); break;
+    case "lightOn": settings.lightUntil = addDays(today(), 6); settings.lastLightStart = today(); saveSettings(); toast("Lengvesnė savaitė įjungta"); currentTab === "Progress" ? renderProgress() : renderToday(); break;
+    case "lightOff": settings.lightUntil = ""; saveSettings(); renderProgress(); break;
+    case "gym": startGym(el.dataset.type); break;
+    case "gymPlan": { const G = gyms(), t = today(); if (G[t]?.status === "planned") delete G[t]; else if (!G[t]) G[t] = {type:suggestedGym(), status:"planned", items:{}, order:[]}; save(K.gym, G); renderToday(); break; }
+    case "gymYesterday": { const G = gyms(), y = addDays(today(), -1); if (G[y]?.status === "done") delete G[y]; else G[y] = {type:suggestedGym(), status:"done", items:{}, order:[], quick:true}; save(K.gym, G); renderToday(); break; }
+    case "zoom": $("#zoomImg").src = el.dataset.src; $("#zoom").classList.remove("hidden"); break;
+    case "logSame": fillLogFromPlaceholders(el.closest(".log-block")); break;
+    case "reviewSet": $$("button", el.parentElement).forEach(b => { b.classList.toggle("on", b === el); b.setAttribute("aria-checked", b === el); }); break;
+    case "gOpen": gymOpenId = gymOpenId === el.dataset.id ? "__none" : el.dataset.id; { const y = window.scrollY; renderGym(); window.scrollTo(0, y); } break;
+    case "gSet": gymToggleSet(el.closest(".set-row")); break;
+    case "gAddSet": gymMutate(rec => { const it = gymItemById(rec, el.dataset.id); const en = rec.items[el.dataset.id] || (rec.items[el.dataset.id] = gymEntry(rec, it)); const last = en.sets[en.sets.length-1]; en.sets.push({kg:last?.kg||"", reps:"", rir:"", done:false}); }); break;
+    case "gCheck": gymMutate(rec => { const it = gymItemById(rec, el.dataset.id); const en = rec.items[el.dataset.id] || (rec.items[el.dataset.id] = gymEntry(rec, it)); en.done = !en.done; en.skipped = false; if (en.done) { const nx = gymItems(rec.type, rec).find(x => x.id !== it.id && !["done","skipped"].includes(itemState(rec, x))); gymOpenId = nx?.id ?? null; } }); break;
+    case "gSkip": gymMutate(rec => { const it = gymItemById(rec, el.dataset.id); const en = rec.items[el.dataset.id] || (rec.items[el.dataset.id] = gymEntry(rec, it)); en.skipped = !en.skipped; if (en.skipped) gymOpenId = null; }); break;
+    case "gLater": gymMutate(rec => { const items = gymItems(rec.type, rec).map(x => x.original || x.id); const id = el.dataset.id; rec.order = [...items.filter(x => x !== id), id]; gymOpenId = null; }); toast("Perkelta į galą"); break;
+    case "manualSave": { const d = $("#mDate").value, b = +($("#mB").value||0), tr = +($("#mT").value||0);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > today() || b < 0 || tr < 0 || b > 30 || tr > 30) { toast("Patikrink datą ir skaičius"); break; }
+      const M = load(K.manual, {}); M[d] = {biceps:b, triceps:tr}; save(K.manual, M); toast("Išsaugota"); renderProgress(); break; }
+    case "export": exportData(); break;
+    case "reimport": { const s = importV1(true); toast(`Perkelta: ${s.lifts} pratimų įrašų, ${s.gym} salės d., ${s.sessions} rytų`); renderSettings(); break; }
+    case "install": installPrompt?.prompt(); installPrompt = null; renderSettings(); break;
+  }
+});
+document.addEventListener("change", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const act = el.dataset.act;
+  if (act === "setting") { settings[el.dataset.key] = el.checked; saveSettings(); }
+  if (act === "light") { if (el.checked) { settings.lightUntil = addDays(today(), 6); settings.lastLightStart = today(); } else settings.lightUntil = ""; saveSettings(); renderSettings(); }
+  if (act === "import") importData(el.files[0]);
+  if (act === "variant") gymMutate(rec => { rec.variants = rec.variants || {}; rec.variants[el.dataset.id] = el.value; });
+  if (act === "gPain") gymMutate(rec => { const it = gymItemById(rec, el.dataset.id); const en = rec.items[el.dataset.id] || (rec.items[el.dataset.id] = gymEntry(rec, it)); en.pain = el.value; }, false);
+});
+document.addEventListener("input", e => {
+  if (e.target.closest("#gymList .set-row")) onGymInput(e);
+  else if (e.target.closest("#sLog")) onSessionLogInput(e);
+  else if (e.target.dataset?.act === "gNote") { const id = e.target.dataset.id; gymMutate(rec => { const it = gymItemById(rec, id); const en = rec.items[id] || (rec.items[id] = gymEntry(rec, it)); en.note = e.target.value; }, false); }
+});
+$("#sPause").onclick = () => togglePause();
+$("#sPrev").onclick = () => sessionPrev();
+$("#sSkip").onclick = () => sessionNext();
+$("#sClose").onclick = () => closeSessionSheet();
+$("#reviewSave").onclick = () => saveReview();
+$("#gBack").onclick = () => { show("shell"); switchTab("Today"); };
+$("#gFinish").onclick = () => finishGymSheet();
+$("#zoomClose").onclick = () => $("#zoom").classList.add("hidden");
+$("#zoom").onclick = e => { if (e.target.id === "zoom") $("#zoom").classList.add("hidden"); };
+$("#sheet").onclick = e => { if (e.target.id === "sheet") $("#sheet").classList.add("hidden"); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") { $("#sheet").classList.add("hidden"); $("#zoom").classList.add("hidden"); } });
+document.addEventListener("visibilitychange", () => {
+  if (!A || $("#session").classList.contains("hidden")) return;
+  if (document.visibilityState === "hidden") { if (A.running) { A.running = false; A._autoPaused = true; } save(K.active, A); }
+  else { wake(true); if (A._autoPaused) { A._autoPaused = false; A.running = true; lastNow = performance.now(); } loop(true); }
+});
+window.addEventListener("pagehide", () => { if (A) save(K.active, A); });
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; if (currentTab === "Settings") renderSettings(); });
+
+function exportData(){
+  const data = {app:"workout-app-v2", version:VERSION, exportedAt:new Date().toISOString(), data:{}};
+  for (const k of Object.values(K)) if (k !== K.program) data.data[k] = load(k, null);
+  const blob = new Blob([JSON.stringify(data, null, 1)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "treniruotes-kopija-"+today()+".json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function importData(file){
+  if (!file) return;
+  file.text().then(txt => {
+    const d = JSON.parse(txt); if (d.app !== "workout-app-v2" || !d.data) throw new Error("format");
+    sheet("Atkurti iš kopijos?", `<p class="muted">Kopija iš ${esc(String(d.exportedAt||"").slice(0,10))}. Dabartiniai v2 duomenys bus pakeisti.</p>`, [
+      ["Atkurti", "primary", () => { for (const [k, v] of Object.entries(d.data)) if (k.startsWith("wa2.") && v != null) save(k, v);
+        settings = Object.assign(settings, load(K.settings, {})); toast("Atkurta ✓"); switchTab("Today"); }],
+      ["Atšaukti", "", () => {}]
+    ]);
+  }).catch(() => toast("Netinkamas kopijos failas"));
+}
+
+/* ---------------- boot ---------------- */
+async function boot(){
+  try { await loadProgram(); }
+  catch (e) { $("#bootMsg").textContent = "Nepavyko įkelti programos. Patikrink internetą ir bandyk dar kartą."; return; }
+  try { const s = importV1(false); if (s) setTimeout(() => toast(`Perkelta istorija iš senos versijos (${s.lifts} įrašai)`), 600); } catch (e) { console.warn("v1 import", e); }
+  $("#boot").remove();
+  show("shell"); switchTab("Today");
+  const active = load(K.active, null);
+  if (active && active.date !== today()) localStorage.removeItem(K.active);
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js", {scope:"./"}).then(reg => { reg.active?.postMessage("ensure-cache"); navigator.serviceWorker.ready.then(r => r.active?.postMessage("ensure-cache")); }).catch(()=>{});
+  }
+  navigator.storage?.persist?.().catch(()=>{});
+}
+// midnight rollover: refresh Today when the date changes
+let lastDay = today();
+setInterval(() => { if (today() !== lastDay) { lastDay = today(); selectedDay = null; if (!$("#shell").classList.contains("hidden")) switchTab(currentTab); } }, 60000);
+window.WA2 = {get state(){ return A; }, buildMorning, buildTimeline, advise, scheme, gymItems, importV1, version:VERSION};
+boot();
+})();

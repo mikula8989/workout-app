@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0e0f11" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Treniruotės v2</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="../icon-192.png" />
+  <link rel="apple-touch-icon" href="../icon-192.png" />
+  <link rel="stylesheet" href="./style.css?v=2.0.0" />
+</head>
+<body>
+  <div id="boot" class="boot">
+    <div class="boot-logo">T</div>
+    <p id="bootMsg">Kraunama…</p>
+  </div>
+
+  <!-- ============ HOME / TABS ============ -->
+  <div id="shell" class="shell hidden">
+    <main id="tabToday" class="tab" aria-labelledby="todayTitle"></main>
+    <main id="tabProgress" class="tab hidden" aria-label="Progresas"></main>
+    <main id="tabSettings" class="tab hidden" aria-label="Nustatymai"></main>
+
+    <nav class="tabbar" aria-label="Pagrindinė navigacija">
+      <button class="tabbtn active" data-tab="Today" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>
+        <span>Šiandien</span>
+      </button>
+      <button class="tabbtn" data-tab="Progress" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>
+        <span>Progresas</span>
+      </button>
+      <button class="tabbtn" data-tab="Settings" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4m0 13.6v2.4M2.8 12h2.4m13.6 0h2.4M5.5 5.5l1.7 1.7m9.6 9.6 1.7 1.7m0-13-1.7 1.7m-9.6 9.6-1.7 1.7"/></svg>
+        <span>Nustatymai</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ============ MORNING SESSION (TIMER) ============ -->
+  <section id="session" class="session hidden" aria-label="Rytinė treniruotė">
+    <header class="s-top">
+      <button id="sClose" class="icon-btn" type="button" aria-label="Sustabdyti treniruotę">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="s-segments" id="sSegments" aria-hidden="true"></div>
+      <div class="s-left"><span class="eyebrow">Liko</span><b id="sTotalLeft">00:00</b></div>
+    </header>
+
+    <div class="s-body">
+      <div class="s-kicker"><span id="sStepNo">1/8</span><span id="sTier" class="tier"></span></div>
+      <h1 id="sTitle" class="s-title">—</h1>
+
+      <div id="sPhaseBox" class="s-phase work">
+        <div id="sPhaseLabel" class="s-phase-label">Darbas</div>
+        <div id="sPhaseTime" class="s-phase-time">00:00</div>
+        <div id="sPhaseSub" class="s-phase-sub"></div>
+        <div class="s-phase-bar"><i id="sPhaseBar"></i></div>
+      </div>
+
+      <div id="sMedia" class="s-media"></div>
+      <p id="sCue" class="s-cue"></p>
+
+      <div id="sLog" class="s-log hidden"></div>
+    </div>
+
+    <footer class="s-foot">
+      <div class="s-next"><span class="eyebrow">Toliau</span><span id="sNext">—</span></div>
+      <div class="s-controls">
+        <button id="sPrev" class="ctl" type="button" aria-label="Ankstesnis pratimas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+        </button>
+        <button id="sPause" class="ctl ctl-main" type="button">Pauzė</button>
+        <button id="sSkip" class="ctl" type="button" aria-label="Kitas pratimas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <p id="sWake" class="tiny muted center"></p>
+    </footer>
+  </section>
+
+  <!-- ============ REVIEW AFTER MORNING ============ -->
+  <section id="review" class="page hidden" aria-labelledby="reviewTitle">
+    <div class="page-inner">
+      <div class="done-badge">✓</div>
+      <h1 id="reviewTitle">Treniruotė baigta</h1>
+      <p id="reviewMeta" class="muted"></p>
+      <p class="tiny muted">Patikrink, kas iš tikrųjų atlikta – programa tuo remsis skaičiuodama savaitės apimtį.</p>
+      <div id="reviewList" class="review-list"></div>
+      <button id="reviewSave" class="btn primary block" type="button">Išsaugoti</button>
+    </div>
+  </section>
+
+  <!-- ============ GYM (NO TIMER) ============ -->
+  <section id="gym" class="page hidden" aria-labelledby="gymTitle">
+    <header class="g-top">
+      <button id="gBack" class="icon-btn" type="button" aria-label="Grįžti į pradžią">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+      </button>
+      <div class="g-head">
+        <h1 id="gymTitle">Sporto salė</h1>
+        <p id="gymSub" class="tiny muted"></p>
+      </div>
+      <span id="gymCount" class="pill"></span>
+    </header>
+    <div id="gymList" class="g-list"></div>
+    <div class="g-finish">
+      <button id="gFinish" class="btn primary block" type="button">Baigti treniruotę</button>
+      <p class="tiny muted center">Be laikmačio. Kiekviena įvestis išsaugoma iškart.</p>
+    </div>
+  </section>
+
+  <!-- ============ SHEET / MODAL ============ -->
+  <div id="sheet" class="sheet-wrap hidden" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet">
+      <h2 id="sheetTitle"></h2>
+      <div id="sheetBody" class="sheet-body"></div>
+      <div id="sheetActions" class="sheet-actions"></div>
+    </div>
+  </div>
+
+  <div id="zoom" class="zoom hidden" role="dialog" aria-modal="true" aria-label="Pratimo iliustracija">
+    <img id="zoomImg" alt="" />
+    <button id="zoomClose" class="btn" type="button">Uždaryti</button>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Yoga pose library from the main app: drawings first (offline fallback), then reference photos. -->
+  <script src="../v26-movements.js?v=2"></script>
+  <script>window.WA_POSE_DRAWING = window.v26StageMarkup || null;</script>
+  <script src="../v32-yoga-photos.js?v=2"></script>
+  <script src="./app.js?v=2.0.0"></script>
+</body>
+</html>
