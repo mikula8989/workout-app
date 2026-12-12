@@ -10,7 +10,7 @@
   <title>Treniruotės</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon-192.png" />
-  <link rel="stylesheet" href="./style.css?v=35" />
+  <link rel="stylesheet" href="./style.css?v=36" />
 </head>
 <body>
   <main id="app" class="app-shell">
@@ -164,6 +164,7 @@
       </div>
         <div id="stepTimer" class="step-timer">00:00</div>
         <p id="stepDetails" class="step-details"></p>
+        <details class="session-technique-disclosure"><summary>ⓘ Technika</summary>
         <div id="techniqueBox" class="technique-box hidden">
           <div id="setupRow" class="technique-row hidden"><strong>KAIP ATLIKTI</strong><span id="stepSetup"></span></div>
           <div id="feelRow" class="technique-row hidden"><strong>KĄ JAUSTI</strong><span id="stepFeel"></span></div>
@@ -171,14 +172,18 @@
           <div id="minuteRow" class="technique-row minute-row hidden"><strong>MINUTĖS SIGNALAS</strong><span id="stepMinuteCue"></span></div>
         </div>
 
+        </details>
+        <div id="v25YogaStage" class="v25-yoga-stage hidden"></div>
+        <p id="v25ImageWarning" class="tiny muted hidden"></p>
+      </section>
+
+      <footer class="session-footer" aria-label="Treniruotės valdymas">
         <div id="v25SetPanel" class="v25-set-panel hidden">
           <div id="v25SetLabel" class="v25-set-label"></div>
           <div id="v25SubTimer" class="v25-sub-timer"></div>
           <div id="v25Following" class="tiny muted"></div>
           <button id="v25DoneSetBtn" type="button" class="primary v25-done-btn">Automatiškai</button>
         </div>
-        <div id="v25YogaStage" class="v25-yoga-stage hidden"></div>
-        <p id="v25ImageWarning" class="tiny muted hidden"></p>
         <div id="progressionBox" class="progression-box hidden">
           <div class="progression-head">
             <div>
@@ -190,16 +195,17 @@
               <input id="progressWeight" type="number" inputmode="decimal" min="0" step="0.5" placeholder="kg" />
             </label>
           </div>
-          <div class="v25-extra-fields">
+          <div id="setInputs" class="set-inputs"></div>
+          <details class="session-progress-more">
+            <summary>Progreso detalės · RIR / ankstesni duomenys</summary>
+            <div class="v25-extra-fields">
             <label>RIR <input id="progressRir" type="number" min="0" max="10" inputmode="numeric" placeholder="RIR" /></label>
             <label>Skausmas (0–10) <input id="progressPain" type="number" min="0" max="10" inputmode="numeric" placeholder="0–10" /></label>
           </div>
           <div id="previousPerformance" class="previous-performance"></div>
-          <div id="setInputs" class="set-inputs"></div>
-          <div id="progressionGoal" class="progression-goal"></div>
+            <div id="progressionGoal" class="progression-goal"></div>
+          </details>
         </div>
-      </section>
-
       <div class="next-card">
         <div class="eyebrow">TOLIAU</div>
         <div id="nextTitle">—</div>
@@ -212,6 +218,7 @@
       </div>
 
       <div id="wakeStatus" class="tiny muted center"></div>
+      </footer>
     </section>
 
     <section id="doneView" class="view hidden done-view">
