@@ -524,7 +524,7 @@ const phaseCard=document.getElementById("phaseCard");
 const timerNode=document.getElementById("stepTimer"),poseGuide=document.getElementById("poseGuide");
 // For ALL exercises keep the timer above the photo. The active yoga stage
 // goes below the timer; the legacy poseGuide stays hidden for yoga.
-if(phaseCard&&timerNode&&poseGuide)phaseCard.insertBefore(timerNode,poseGuide);
+if(phaseCard&&timerNode&&poseGuide&&timerNode.parentElement===phaseCard)phaseCard.insertBefore(timerNode,poseGuide);
 if(yogaStage&&phaseCard&&poseGuide)phaseCard.insertBefore(yogaStage,poseGuide);
 if(PROGRAM)renderHome();
 })();
