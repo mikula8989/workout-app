@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <title>Pratimų technika</title>
+  <link rel="stylesheet" href="./technique.css?v=37">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0 auto;padding:24px 16px 54px;max-width:1220px;color:#f5f7fb;background:#101820;font:16px/1.4 Arial,sans-serif}
+    h1{font-size:clamp(28px,5vw,44px);line-height:1.04;letter-spacing:-.04em;margin:20px 0 12px}
+    p{margin:0 0 12px;color:#bdcdd5;max-width:670px;font-size:15px}
+    a{color:#abe9db;text-decoration:none}
+    nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 18px}
+    nav button,input{color:inherit;font:600 14px Arial,sans-serif;border:1px solid #405060;background:#192733;border-radius:20px;padding:10px 14px;cursor:pointer}
+    nav button[aria-pressed=true]{color:#10252c;background:#b8f2e7}
+    input{border-radius:11px;width:100%;max-width:530px;padding:14px;margin-top:8px;cursor:text}
+    input::placeholder{color:#b4c7d4}
+    main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,324px),1fr));gap:16px}
+    article{border:1px solid #364553;border-radius:16px;background:#1a2935;padding:10px;display:flex;flex-direction:column;justify-content:space-between;max-width:570px}
+    h2{font-size:17px;margin:4px 2px 10px;line-height:1.24}
+    .key{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fe502a}
+    #cards button:hover{outline:2px solid #b8f2e7}
+    #count{font-size:13px;font-weight:bold}
+    #cards img{max-height:none}
+  </style>
+</head>
+<body>
+  <a href="./" id="back">← Treniruotės</a>
+  <h1>Pratimų technika</h1>
+  <p><span class="key"></span> Oranžinė spalva žymi darbo ar tempimo vietą. Žalsva rodyklė rodo kryptį. Bakstelėk schemą ir peržiūrėk judesį po vieną fazę.</p>
+  <input id="query" type="search" aria-label="Pratimas arba kūno sritis" placeholder="Pratimas arba kūno sritis">
+  <nav aria-label="Pratimų grupės"></nav>
+  <p id="count" role="status">Kraunama…</p>
+  <main id="cards"></main>
+  <script src="./technique.js?v=37"></script>
+  <script>
+    const $=s=>document.querySelector(s), items=new Map();
+    const groups=["Visi","Namai","Salė","Joga"];
+    let filter=0;
+    function add(item,group){
+      if(item.parts?.length)return item.parts.forEach(p=>add(p,group));
+      if(item.segments?.some(p=>p.pose))return item.segments.forEach(p=>add(p,3));
+      const key=Technique.keyFor(item);
+      if(!key)return;
+      if(!items.has(key))items.set(key,{key,item,groups:new Set(),names:new Set()});
+      items.get(key).groups.add(group);
+      items.get(key).names.add(item.title||item.name);
+    }
+    const clean=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+    function draw(){
+      const query=clean($("#query").value);
+      const cards=$("#cards");cards.replaceChildren();
+      for(const row of items.values()){
+        const {item,key}=row, title=[...row.names][0];
+        if(filter&&!row.groups.has(filter))continue;
+        if(!clean([...row.names,Technique.description(key)].join(" ")).includes(query))continue;
+        const el=document.createElement("article"),h=document.createElement("h2");
+        h.textContent=title;el.append(h);
+        el.insertAdjacentHTML("beforeend",Technique.button(item));cards.append(el);
+      }
+      $("#count").textContent="Rodoma "+cards.childElementCount+" iš "+items.size;
+      document.querySelectorAll("nav button").forEach((b,i)=>b.setAttribute("aria-pressed",i===filter));
+    }
+    async function init(){
+      if(new URLSearchParams(location.search).get("v")==="2")$("#back").href="./v2/";
+      const days={};
+      for(const file of ["program","program-overrides","gym-overrides"]){
+        const {days:patch}=await (await fetch("./"+file+".json")).json();
+        for(const [k,d] of Object.entries(patch))days[k]={...days[k],...d};
+      }
+      for(const day of Object.values(days)){
+        day.steps.forEach(s=>add(s,1));
+        day.gymPlan?.steps.forEach(s=>add(s,2));
+      }
+      add({title:"One-Arm Bench-Supported Row"},2);add({title:"Face Pull su guma"},2);
+      groups.forEach((g,i)=>{
+        const b=document.createElement("button");b.textContent=g;b.onclick=()=>{filter=i;draw()};$("nav").append(b);
+      });
+      $("#query").oninput=draw;draw();
+    }
+    init().catch(()=>$("#count").textContent="Nepavyko įkelti plano. Atnaujink puslapį.");
+  </script>
+</body>
+</html>

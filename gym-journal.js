@@ -80,7 +80,7 @@ function plan(type){
   if(step.id==="transition")continue;
   const add=(p,parent)=>{
     const id=canonical(p.id),sets=Number(p.sets||parent?.sets||0);
-    rows.push({id,title:names[id]||p.title,sets,reps:p.reps||"",comment:p.comment||parent?.comment||"",unilateral:id==="split",noSets:!sets});
+    rows.push({id,imageKey:p.imageKey,title:names[id]||p.title,sets,reps:p.reps||"",comment:p.comment||parent?.comment||"",unilateral:id==="split",noSets:!sets});
   };
   if(step.parts?.length)step.parts.forEach(p=>add(p,step));else add(step,null);
  }
@@ -153,6 +153,7 @@ function render(){
  $("gjCount").textContent=(state.index+1)+" / "+rec.order.length;
  $("gjPicker").innerHTML=rec.order.map((id,i)=>'<option value="'+i+'"'+(i===state.index?' selected':'')+'>'+e(exerciseAt(i)?.title||id)+'</option>').join("");
  $("gjInstructions").textContent=ex.comment;
+ $("gjDiagram").innerHTML=Technique.button(ex,"tech-card",diagramKey(ex));
  const v=$("gjVariant"),options=variants[ex.original||ex.id]||[];
  v.classList.toggle("hidden",!options.length);
  v.innerHTML='<option value="">Įprastas pratimas</option>'+options.map(x=>'<option value="'+e(x.id)+'"'+(x.id===rec.variants?.[ex.original||ex.id]?' selected':'')+'>'+e(x.title)+'</option>').join("");
@@ -221,7 +222,7 @@ function initialize(){
  root.innerHTML=[
  '<div class="gj-header"><button id="gjExit" class="ghost">← Grįžti</button><b id="gjHeading"></b><span id="gjCount"></span></div>',
  '<div class="gj-card"><label>Pasirink pratimą <select id="gjPicker"></select></label><h2 id="gjTitle"></h2>',
- '<p id="gjInstructions" class="gj-instructions"></p><label>Alternatyva, jei užimta įranga<select id="gjVariant"></select></label>',
+ '<div id="gjDiagram"></div><p id="gjInstructions" class="gj-instructions"></p><label>Alternatyva, jei užimta įranga<select id="gjVariant"></select></label>',
  '<p id="gjPreviousResult" class="gj-history"></p><div id="gjSets"></div>',
  '<label class="gj-done"><input id="gjDone" type="checkbox"/> Pratimas atliktas</label>',
  '<label>Pastabos<textarea id="gjNote" rows="2" placeholder="Technika, pojūtis, kita įranga..."></textarea></label>',
@@ -255,5 +256,5 @@ window.WorkoutGymJournal={open,read:lastKnown,mergeFromCloud:replaceFromCloud,
   completedJournal,benchmarks:bench,ensureReportedDay,setCompleted,patchSet,
   getSession:(date,type)=>read().records?.[date]?.[type]||null,
   hasSession:(date,type)=>!!read().records?.[date]?.[type]};
-initialize();renderHome();
+initialize();if(currentDayKey && PROGRAM?.days?.[currentDayKey])renderHome();
 })();

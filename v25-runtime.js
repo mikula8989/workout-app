@@ -73,7 +73,7 @@ function v25GymBicepsRule(steps){
    if(keep.length){
     const p=keep[0];
     out.push({...step,id:step.id+"-be-bicepso",title:p.title+" (gym day)",mode:"reps",sets:step.sets,reps:p.reps,
-      tags:p.tags||[],comment:p.comment,parts:undefined,slotSec:Math.max(180,step.sets*(p.workSec+step.restSec)),workSec:p.workSec});
+      tags:p.tags||[],comment:p.comment,imageKey:p.imageKey,parts:undefined,slotSec:Math.max(180,step.sets*(p.workSec+step.restSec)),workSec:p.workSec});
    }
    continue;
   }
@@ -153,7 +153,7 @@ renderHome=function(){
  if(preview){
   const day=adaptGetDisplayDay();
   preview.innerHTML=(day.steps||[]).map(s=>'<li class="'+(s.type==="rest"?"rest-preview":"")+'"><strong>'+s.title+'</strong> <span class="muted"> · '+fmt(s.slotSec)+' · '+(s.tier||"T2")+'</span>'+
-   (s.type==="rest"?"":'<div class="tiny muted">'+(s.sets?s.sets+' ser. × '+s.reps+' · darbas '+(s.workSec||0)+' s · poilsis '+(s.restSec||0)+' s':'Laikoma / tęsiama '+fmt(s.slotSec))+'</div><div class="tiny muted">'+(s.comment||s.details||"")+'</div>')+'</li>').join("");
+   (s.type==="rest"?"":'<div class="tiny muted">'+(s.sets?s.sets+' ser. × '+s.reps+' · darbas '+(s.workSec||0)+' s · poilsis '+(s.restSec||0)+' s':'Laikoma / tęsiama '+fmt(s.slotSec))+'</div><div class="tiny muted">'+(s.comment||s.details||"")+'</div>'+Technique.links(s,diagramKey(s)))+'</li>').join("");
  }
  const count=document.getElementById("exerciseCount");if(count)count.textContent=nonRestSteps(adaptGetDisplayDay()).length+" blokų";
  const start=document.getElementById("startBtn");if(start)start.textContent="PRADĖTI "+fmt(adaptGetDisplayDay().totalSec);
@@ -322,19 +322,6 @@ function v25SetLabel(){
        stage.innerHTML='<div class="v26-phase-clock"></div>'+
         (window.v26StageMarkup?window.v26StageMarkup(item.pose):
          '<strong>'+item.pose.name+'</strong><p>'+(item.pose.cue||"")+'</p>');
-       const externalPhoto=stage.querySelector(".v32-photo");
-       if(externalPhoto)externalPhoto.onerror=()=>{
-         const wrapper=externalPhoto.closest(".v32-photo-wrap");
-         if(!wrapper)return;
-         wrapper.classList.add("is-photo-missing");
-         const source=wrapper.nextElementSibling?.href;
-         const fallback=document.createElement("a");
-         fallback.className="v32-photo-missing-link";
-         fallback.href=source||"https://www.youtube.com/results?search_query="+encodeURIComponent(item.pose.name+" yoga pose tutorial");
-         fallback.target="_blank";fallback.rel="noopener noreferrer";
-         fallback.textContent="Photo unavailable · Open pose demonstration";
-         wrapper.replaceChildren(fallback);
-       };
      }
      const clock=stage.querySelector(".v26-phase-clock");
      if(clock)clock.textContent=(transition?"PEREIK Į POZĄ · ":"DABAR · ")+fmt(remaining);
@@ -350,7 +337,7 @@ function v25SetLabel(){
    }
  }
  const warning=document.getElementById("v25ImageWarning");
- if(warning){warning.classList.toggle("hidden",!!step.segments?.length||!step.imageReview);warning.textContent=step.imageReview?"Iliustracijos patikra: "+step.imageReview:"";}
+ if(warning){warning.classList.toggle("hidden",!!step.segments?.length||!!diagramKey(step)||!step.imageReview);warning.textContent=step.imageReview?"Iliustracijos patikra: "+step.imageReview:"";}
  if(!v25State||step.type==="rest")return;
  v25SyncTimeline();
  const active=v25State.part,kind=v25State.phase;

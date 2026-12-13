@@ -1,0 +1,20 @@
+.tech-card,.tech-link,.tech-viewer button{cursor:pointer;font:inherit;min-height:0;box-shadow:none;border:0}
+.tech-card,.tech-image{display:block;width:100%;padding:0;margin:0;background:#f8fafb;border-radius:12px;object-fit:contain}
+.tech-image{max-height:min(28dvh,240px)}
+#v25YogaStage .tech-image{height:100%;max-height:100%}
+button.tech-link{display:inline-block;width:auto;margin:4px 5px 0 0;padding:7px 10px;border-radius:9px;background:#1f3840;color:#a6e5dc;font-size:12px;font-weight:650;line-height:1.35}
+dialog.tech-viewer{position:fixed;inset:0;box-sizing:border-box;width:min(95vw,680px);max-width:95vw;max-height:96dvh;margin:auto;padding:12px;background:#172634;color:white;box-shadow:0 12px 45px #0005;border:none;border-radius:20px;overflow:auto}
+.tech-viewer::backdrop{background:#071019e8}
+.tech-viewer img{width:100%;max-height:calc(94dvh - 149px);object-fit:contain;display:block;background:#f8fafb;border-radius:12px;touch-action:pan-y pinch-zoom}
+.tech-viewer header,.tech-viewer footer:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 2px 12px;font:600 16px/1.25 system-ui;text-align:left}
+.tech-viewer footer:not([hidden]){padding:12px 2px 0;font-size:14px;text-align:center}
+.tech-viewer footer[hidden]{display:none}
+.tech-viewer button{background:#294153;color:#fff;flex:none;width:48px;height:44px;padding:0;border-radius:12px;font-size:20px}
+.tech-viewer footer button{background:#abede1;color:#122d39}
+body:has(.tech-viewer[open]){overflow:hidden}
+
+.tech-hint{margin:12px 4px 0;color:#e4edf2;font:500 15px/1.4 Arial,sans-serif}
+.tech-hint:empty{display:none}
+.tech-viewer:has(.tech-hint:not(:empty)) img{max-height:calc(94dvh - 244px)}
+.tech-viewer header,.tech-viewer footer:not([hidden]){font-family:Arial,sans-serif}
+@media (max-height:480px){.tech-viewer:has(.tech-hint:not(:empty)) img{max-height:none;max-width:60%;margin:auto}}

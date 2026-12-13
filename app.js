@@ -37,7 +37,7 @@ const EXERCISE_IMAGE_FILES = Object.freeze({
   "handstand practice": "handstand",
   "knee-supported copenhagen plank": "copenhagen_short",
   "knee-supported side plank leg raise": "sideplank_leg_raise",
-  "knee-supported side plank hold": "sideplank_leg_raise",
+  "knee-supported side plank hold": "side_hold",
   "kneeling ab wheel": "ab_wheel",
   "low step-ups": "low_stepups",
   "stable step-ups": "low_stepups",
@@ -78,7 +78,12 @@ const EXERCISE_IMAGE_FILES = Object.freeze({
   "zone 2 cardio": "cardio_bike",
   "pull-ups / assisted pull-ups": "pullup"
 });
+function diagramKey(step){
+  return Technique.keyFor(step,EXERCISE_IMAGE_FILES[String(step?.title||"").trim().toLowerCase()]);
+}
 function exerciseImageForStep(step){
+  const key=diagramKey(step);
+  if(key)return Technique.src(key);
   if(!step || step.type==="rest") return null;
   if(typeof step.image==="string" && step.image.trim()) return step.image;
   if(typeof step.imageKey==="string" && step.imageKey.trim()) return "./assets/exercises/"+step.imageKey+".webp";
@@ -177,23 +182,8 @@ function renderGymPlan(day){
   title.textContent=plan.title+" · "+fmt(plan.totalSec || plan.steps.reduce((a,s)=>a+(s.slotSec||0),0));
   list.innerHTML=plan.steps.map(s=>'<li><strong>'+s.title+'</strong> <span class="muted">· '+fmt(s.slotSec||0)+' · '+(s.tier||"T2")+'</span><br><span class="muted tiny">'+(s.comment||s.details||"")+'</span>'+((s.parts||[]).length?'<div class="tiny muted">'+s.parts.map(x=>'<strong>'+x.title+'</strong> ('+x.reps+') · darbas '+x.workSec+' s · '+(x.comment||'')).join('<div class="v25-part-sep"></div>')+'</div>':"")+'</li>').join("");
   plan.steps.forEach((step,index)=>{
-    const imgSrc=exerciseImageForStep(step);
-    if(!imgSrc) return;
     const li=list.children[index];
-    if(!li) return;
-    const button=document.createElement("button");
-    button.className="gym-exercise-preview";
-    button.type="button";
-    button.setAttribute("aria-label","Rodyti pratimo iliustraciją: "+step.title);
-    const img=document.createElement("img");
-    img.src=imgSrc;
-    img.alt="";
-    img.loading="lazy";
-    const label=document.createElement("span");
-    label.textContent="Rodyti judesį";
-    button.append(img,label);
-    button.onclick=()=>openExerciseImage(imgSrc,step.title);
-    li.appendChild(button);
+    if(li)li.insertAdjacentHTML("beforeend",Technique.links(step,diagramKey(step)));
   });
 }
 
@@ -237,14 +227,15 @@ function mergeProgram(base, patch){
 async function loadProgram(){
   try{
     const res = await fetch("./program.json", {cache:"no-store"});
-    PROGRAM = await res.json();
+    let loaded = await res.json();
 
     for(const file of ["./program-overrides.json", "./gym-overrides.json"]){
       try{
         const overrideRes = await fetch(file, {cache:"no-store"});
-        if(overrideRes.ok) PROGRAM = mergeProgram(PROGRAM, await overrideRes.json());
+        if(overrideRes.ok) loaded = mergeProgram(loaded, await overrideRes.json());
       }catch(_){}
     }
+    PROGRAM = loaded;
   }catch(e){
     const cached = localStorage.getItem("workoutProgram");
     if(cached) PROGRAM = JSON.parse(cached);
@@ -543,6 +534,16 @@ function renderPoseGuide(step){
   art.removeAttribute("role");
   art.removeAttribute("aria-label");
 
+  const key=diagramKey(step);
+  if(key){
+    art.classList.add("exercise-demo-art","exercise-landscape-art");
+    art.innerHTML=Technique.button(step,"exercise-image-open tech-card",key);
+    art.querySelector("img").classList.add("exercise-demo-img");
+    document.getElementById("poseGuideName").textContent=step.title;
+    document.getElementById("poseGuideSide").textContent="Bakstelėk ir peržiūrėk fazes";
+    box.classList.remove("hidden");
+    return;
+  }
   const localImage=exerciseImageForStep(step);
   if(localImage){
     art.classList.add("exercise-demo-art","exercise-landscape-art");
@@ -1190,13 +1191,14 @@ async function finishSession(early=false,alreadyFinalized=false){
 async function loadProgram(){
   try{
     const res = await fetch("./program.json", {cache:"no-store"});
-    PROGRAM = await res.json();
+    let loaded = await res.json();
     for(const file of ["./program-overrides.json", "./gym-overrides.json"]){
       try{
         const overrideRes = await fetch(file, {cache:"no-store"});
-        if(overrideRes.ok) PROGRAM = mergeProgram(PROGRAM, await overrideRes.json());
+        if(overrideRes.ok) loaded = mergeProgram(loaded, await overrideRes.json());
       }catch(_){}
     }
+    PROGRAM = loaded;
   }catch(e){
     const cached = localStorage.getItem("workoutProgram");
     if(cached) PROGRAM = JSON.parse(cached);

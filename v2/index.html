@@ -11,7 +11,8 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="../icon-192.png" />
   <link rel="apple-touch-icon" href="../icon-192.png" />
-  <link rel="stylesheet" href="./style.css?v=2.0.0" />
+  <link rel="stylesheet" href="./style.css?v=2.1.0" />
+  <link rel="stylesheet" href="../technique.css?v=37" />
 </head>
 <body>
   <div id="boot" class="boot">
@@ -130,10 +131,7 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <!-- Yoga pose library from the main app: drawings first (offline fallback), then reference photos. -->
-  <script src="../v26-movements.js?v=2"></script>
-  <script>window.WA_POSE_DRAWING = window.v26StageMarkup || null;</script>
-  <script src="../v32-yoga-photos.js?v=2"></script>
-  <script src="./app.js?v=2.0.0"></script>
+  <script src="../technique.js?v=37"></script>
+  <script src="./app.js?v=2.1.0"></script>
 </body>
 </html>

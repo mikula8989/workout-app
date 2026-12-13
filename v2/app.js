@@ -4,7 +4,7 @@
    - Gym: no timer, fast set logging with progression advice.
    - Data: own "wa2.*" keys. v1 data is only READ (one-time import), never modified. */
 (() => {
-const VERSION = "2.0.0";
+const VERSION = "2.1.0";
 const K = {
   lifts: "wa2.lifts", sessions: "wa2.sessions", gym: "wa2.gym", settings: "wa2.settings",
   active: "wa2.active", manual: "wa2.manualSets", program: "wa2.program", imported: "wa2.importedV1"
@@ -538,17 +538,21 @@ function renderSession(i){
   $("#sPhaseSub").textContent = ph.kind === "prep" ? "Pradžia už " + Math.ceil(left) + " s" : (ph.sub || "");
   $("#sPhaseBar").style.width = (Math.min(1, (A.elapsed - ph.start)/plen)*100).toFixed(1)+"%";
   // title & media follow the phase (superset part / yoga pose)
-  let title = s.title, mediaKey = "step:"+i, media = () => mediaForItem(s), cue = s.comment || s.details || "";
+  let title = s.title, mediaKey = "step:"+i+":"+s.title, media = () => mediaForItem(s), cue = s.comment || s.details || "";
   if (s.type === "rest") { title = "Poilsis"; cue = ph.cue || cue; media = () => ""; mediaKey = "rest"; }
-  if (ph.kind === "pose") { title = ph.name; cue = ph.cue || cue; mediaKey = "pose:"+key; media = () => poseMarkup(ph); }
+  if (ph.kind === "prep" && s.segments?.[0]?.pose) {
+    mediaKey = "prep:"+s.segments[0].name;
+    media = () => poseMarkup(s.segments[0]);
+  }
+  if (ph.kind === "pose") { title = ph.name; cue = ph.cue || cue; mediaKey = "pose:"+key+":"+ph.name; media = () => poseMarkup(ph); }
   if (s.mode === "superset" && s.parts?.length) {
     const pIdx = ph.part != null ? ph.part : ph.kind === "switch" ? 1 : 0;
-    const part = s.parts[pIdx]; title = part.title; cue = part.comment || cue; mediaKey = "part:"+i+":"+pIdx; media = () => mediaForItem(part);
+    const part = s.parts[pIdx]; title = part.title; cue = part.comment || cue; mediaKey = "part:"+i+":"+pIdx+":"+part.title; media = () => mediaForItem(part);
   }
   if (ph.kind === "work" && ph.sub && s.segments?.length && !s.segments.some(g=>g.pose)) cue = ph.cue || cue;
   $("#sTitle").textContent = title;
   const m = $("#sMedia");
-  if (m.dataset.key !== mediaKey) { m.dataset.key = mediaKey; m.innerHTML = media(); bindPoseFallback(m); }
+  if (m.dataset.key !== mediaKey) { m.dataset.key = mediaKey; m.innerHTML = media(); }
   const c = $("#sCue"); if (c.dataset.text !== cue) { c.dataset.text = cue; c.textContent = cue; }
   $("#sPause").textContent = A.running ? "Pauzė" : "Tęsti";
   $("#sPause").classList.toggle("is-paused", !A.running);
@@ -564,19 +568,12 @@ function renderStepStatic(i){
   renderSessionLog(s);
 }
 function mediaForItem(item){
+  if(Technique.keyFor(item))return Technique.button(item,"tech-card media-btn");
   const src = imageFor(item); if (!src) return "";
   return `<button class="media-btn" type="button" data-act="zoom" data-src="${esc(src)}" aria-label="Padidinti iliustraciją"><img src="${esc(src)}" alt="${esc(item.title)} – pratimo iliustracija" decoding="async"></button>`;
 }
 function poseMarkup(ph){
-  const stage = {name:ph.name, cue:"", pose:ph.pose};
-  const photo = window.v32YogaPhotoLookup?.[ph.pose];
-  if (photo && navigator.onLine && window.v26StageMarkup) return `<div class="pose-wrap">${window.v26StageMarkup(stage)}</div>`;
-  return window.WA_POSE_DRAWING ? `<div class="pose-wrap">${window.WA_POSE_DRAWING(stage)}</div>` : "";
-}
-function bindPoseFallback(root){
-  const img = root.querySelector(".v32-photo"); if (!img) return;
-  img.onerror = () => { const wrap = root.querySelector(".pose-wrap"); const name = root.querySelector(".v26-pose-head strong")?.textContent || "";
-    const pose = A?.day && curPhase()?.pose; if (wrap && window.WA_POSE_DRAWING && pose) wrap.innerHTML = window.WA_POSE_DRAWING({name, cue:"", pose}); };
+  return Technique.button(ph,"tech-card media-btn");
 }
 function logTargets(s){
   if (s.type === "rest") return [];
@@ -725,7 +722,7 @@ function renderGym(){
 function gymCard(rec, it, state, idx, n){
   const e = gymEntry(rec, it), open = it.id === gymOpenId;
   const sch = scheme(it.sets, it.reps), adv = sch ? advise(it.title, sch) : null;
-  const img = imageFor(it);
+  const img = Technique.keyFor(it) ? null : imageFor(it);
   const doneSets = e.sets.filter(s => s.done);
   const summary = state === "skipped" ? "Praleista" : it.checklist ? (state === "done" ? "Atlikta" : (it.minutes ? "~"+it.minutes+" min" : "")) :
     doneSets.length ? doneSets.map(s => (s.kg ? s.kg+"×" : "")+s.reps).join(" · ") : `${it.sets} × ${it.reps}`;
@@ -734,6 +731,7 @@ function gymCard(rec, it, state, idx, n){
   if (open) {
     const unit = isAssisted(it.title) ? "asist. kg" : "kg";
     body = `<div class="g-body">
+      ${Technique.button(it,"tech-card g-img")}
       ${img ? `<button class="g-img" type="button" data-act="zoom" data-src="${esc(img)}"><img src="${esc(img)}" alt="${esc(it.title)}" loading="lazy"></button>` : ""}
       <p class="g-cue">${esc(it.comment)}</p>
       ${it.superset?.length ? `<p class="tiny muted">Programoje – supersetas su: ${esc(it.superset.join(", "))}</p>` : ""}
@@ -913,7 +911,8 @@ function renderToday(){
       <div class="chips static">${day.equipment.map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div>
       <ol class="plan-list">${work.map(s => `<li><div><b>${esc(s.title)}</b>${s.tier==="T1"?' <span class="tier T1">Svarbiausia</span>':""}</div>
         <span class="tiny muted">${fmt(s.slotSec)}${s.sets ? " · "+s.sets+" × "+esc(s.reps||"") : ""}</span>
-        ${s.parts?.length ? `<span class="tiny muted">Supersetas: ${esc(s.parts.map(p=>p.title).join(" + "))}</span>` : ""}</li>`).join("")}</ol>
+        ${s.parts?.length ? `<span class="tiny muted">Supersetas: ${esc(s.parts.map(p=>p.title).join(" + "))}</span>` : ""}<div>${Technique.links(s)}</div></li>`).join("")}</ol>
+      <a href="../technique.html?v=2" style="color:inherit">Visų pratimų technika ↗</a>
     </details>
   </section>`;
 
@@ -1084,7 +1083,14 @@ document.addEventListener("change", e => {
   if (act === "setting") { settings[el.dataset.key] = el.checked; saveSettings(); }
   if (act === "light") { if (el.checked) { settings.lightUntil = addDays(today(), 6); settings.lastLightStart = today(); } else settings.lightUntil = ""; saveSettings(); renderSettings(); }
   if (act === "import") importData(el.files[0]);
-  if (act === "variant") gymMutate(rec => { rec.variants = rec.variants || {}; rec.variants[el.dataset.id] = el.value; });
+  if (act === "variant") {
+    gymMutate(rec => {
+      rec.variants = rec.variants || {};
+      rec.variants[el.dataset.id] = el.value;
+      gymOpenId = el.value || el.dataset.id;
+    });
+    $(".g-card.open .tech-card")?.scrollIntoView({block:"center"});
+  }
   if (act === "gPain") gymMutate(rec => { const it = gymItemById(rec, el.dataset.id); const en = rec.items[el.dataset.id] || (rec.items[el.dataset.id] = gymEntry(rec, it)); en.pain = el.value; }, false);
 });
 document.addEventListener("input", e => {
