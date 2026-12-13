@@ -3,7 +3,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const env = {window:{},document:{addEventListener(){}}};
+const env = {window:{},URL,document:{currentScript:{src:"https://example.org/workout-app/technique.js"},addEventListener(){}}};
 vm.runInNewContext(fs.readFileSync('technique.js','utf8'),env);
 const {keyFor,guides,src} = env.window.Technique;
 const days = {};
@@ -33,14 +33,22 @@ test('alternate poses cannot inherit an unrelated photo',()=>{
   assert.equal(keyFor({title:'DB Lying Triceps Extension (gym day)',imageKey:'supinating_curl'}),'lying_triceps');
   assert.equal(guides.turkish_getup.frames.length,7);
 });
-test('all legacy slugs covered and all diagrams self-contained',()=>{
-  for(const f of fs.readdirSync('assets/exercises').filter(f=>f.endsWith('.webp')))assert.ok(guides[f.slice(0,-5)],f);
+test('all guides use offline photos, valid crops and on-body cues',()=>{
+  const shell=fs.readFileSync('service-worker.js','utf8');
   for(const g of Object.values(guides)){
     assert.ok(g.area&&g.cue&&g.frames.length,g.key);
-    for(const index of [null,...g.frames.keys()]){
-      const svg=decodeURIComponent(src(g.key,index));
-      assert.doesNotMatch(svg,/NaN|undefined|Infinity|<image|<script/,g.key);
-      if(index===null)assert.match(svg,/#fe502a/,g.key);
+    for(const [index,frame] of g.frames.entries()){
+      const path=new URL(src(g.key,index)).pathname.replace('/workout-app/','');
+      assert.ok(fs.existsSync(path)&&shell.includes(path),path);
+      assert.ok(frame.focus && frame.pins.length>=2,g.key);
+      const [x,y,w,h]=frame.box;
+      assert.ok(w>0&&h>0&&x>=0&&y>=0&&x+w<=frame.size[0]&&y+h<=frame.size[1],g.key);
+      for(const [px,py] of [frame.focus,...frame.pins].filter(Boolean)){
+        assert.ok(px>=x&&px<=x+w&&py>=y&&py<=y+h,g.key);
+      }
     }
   }
+});
+test('both entry points run v2 with the same scripts',()=>{
+  assert.equal(fs.readFileSync('index.html','utf8').replace('  <base href="./v2/" />\n','').replace('../manifest.json','./manifest.webmanifest'),fs.readFileSync('v2/index.html','utf8'));
 });

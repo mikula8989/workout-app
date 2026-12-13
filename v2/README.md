@@ -1,8 +1,8 @@
 # Treniruotės v2
 
-Adresas: `https://mikula8989.github.io/workout-app/v2/`
+Papildomas adresas `https://mikula8989.github.io/workout-app/v2/`
 
-Bandomoji, perrašyta programos versija. Sena versija (`/workout-app/`) lieka nepakeista.
+Pagrindiniu adresu `/workout-app/` atidaroma ta pati V2 su tuo pačiu žurnalu. Ankstesnė versija pasiekiama per nustatymus arba `/workout-app/classic.html`.
 
 ## Kas naujo
 

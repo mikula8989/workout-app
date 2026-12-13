@@ -1,273 +1,138 @@
 <!doctype html>
 <html lang="lt">
 <head>
+  <base href="./v2/" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#111111" />
+  <meta name="theme-color" content="#0e0f11" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Treniruotės</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" href="./icon-192.png" />
-  <link rel="stylesheet" href="./style.css?v=36" />
-  <link rel="stylesheet" href="./technique.css?v=37" />
+  <title>Treniruotės v2</title>
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="icon" href="../icon-192.png" />
+  <link rel="apple-touch-icon" href="../icon-192.png" />
+  <link rel="stylesheet" href="./style.css?v=2.2.0" />
+  <link rel="stylesheet" href="../technique.css?v=38" />
 </head>
 <body>
-  <main id="app" class="app-shell">
-    <section id="homeView" class="view">
-      <header class="topbar">
-        <div>
-          <div class="eyebrow">TRENIRUOTĖS</div>
-          <h1 id="dayTitle">Šiandien</h1>
-          <p id="focusText" class="muted"></p>
-        </div>
-        <button id="installBtn" class="ghost hidden">Įdiegti</button>
-      </header>
-
-      <div id="dayTabs" class="day-tabs"></div>
-
-      <section class="card hero-card">
-        <div class="hero-row">
-          <div>
-            <div class="eyebrow">RYTINĖ TRENIRUOTĖ</div>
-            <div class="big-time">30:00</div>
-          </div>
-          <div class="status-pill">LAIKMATIS</div>
-        </div>
-        <p id="laterText" class="later muted"></p>
-      </section>
-
-      <section id="gymFlexCard" class="card gym-flex-card">
-        <div class="section-heading">
-          <h2>Sporto salės grafikas</h2>
-          <span class="status-pill">LANKSTUS</span>
-        </div>
-        <p class="tiny muted" id="gymFlexNote">Pažymėk dieną, kurią tikrai sportuosi salėje.</p>
-        <div class="gym-flex-controls">
-          <button id="gymTodayToggle" class="ghost gym-today-toggle" type="button">🏋 Šiandien eisiu į sporto salę</button>
-          <label class="gym-template-label" for="gymTemplateSelect">Treniruotė
-            <select id="gymTemplateSelect" aria-label="Gym workout type">
-              <option value="A">Sporto salė A · keturgalviai ir prisitraukimai</option>
-              <option value="B">Sporto salė B · keturgalviai ir TRX</option>
-            </select>
-          </label>
-        </div>
-        <div id="gymFlexDetails" class="tiny gym-flex-details"></div>
-        <button id="gymYesterdayToggle" type="button" class="gym-yesterday-toggle">+ Pažymėti vakarykštį sporto salės lankymą</button>
-        <button id="gymTodayDoneBtn" type="button" class="primary gym-done-btn hidden">✓ Sporto salės treniruotė baigta</button>
-      </section>
-
-            <section id="v25GymAdaptCard" class="card">
-        <label><input id="gymMorningReduce" type="checkbox" /> Palengvinti rytinę treniruotę sporto salės dieną (numatyta: išjungta)</label>
-      </section>
-      <section id="v25RecoveryCard" class="card">
-        <h2>Savijauta ir atsistatymas</h2>
-        <label for="v25Fatigue">Pažymėk prieš kitą seansą:</label>
-        <select id="v25Fatigue">
-          <option value="">Įprasta savijauta</option>
-          <option value="legs">Dreba / stipriai pavargusios kojos</option>
-          <option value="sleep">Prastas miegas</option>
-          <option value="joint">Skauda sąnarį</option>
-        </select>
-        <p id="v25DeloadAlert" class="tiny muted hidden"></p>
-      </section>
-      <section id="v25MakeupCard" class="card hidden">
-        <h2>Pasirenkamas praleistų serijų kompensavimas</h2>
-        <p class="tiny muted">Tai nėra skola. Gali pridėti iki 2 serijų tik šią savaitę, jei atsistatei.</p>
-        <button id="v25MakeupBiceps" class="ghost hidden" type="button">Siūlyti bicepsų serijas</button>
-        <button id="v25MakeupTriceps" class="ghost hidden" type="button">Siūlyti tricepsų serijas</button>
-      </section>
-      <section id="adaptiveCard" class="card adaptive-card hidden">
-        <div class="section-heading">
-          <h2>Šiandienos pritaikymas</h2>
-          <span class="status-pill">14 DIENŲ BALANSAS</span>
-        </div>
-        <p id="adaptiveReason" class="muted"></p>
-        <div id="adaptiveChanges" class="adaptive-changes"></div>
-        <button id="normalWorkoutBtn" class="ghost compact-btn">Naudoti įprastą treniruotę</button>
-      </section>
-
-      <section id="v26ArmLogCard" class="card">
-  <h2>Rankų treniruočių apskaita</h2>
-  <p class="tiny muted">Jeigu bicepsus ar tricepsus sportavai ne programėlėje, įvesk faktiškai atliktas darbines serijas. Neturint įrašų, programa nebeskelbia, kad kažko nepadarei.</p>
-  <div class="v26-arm-grid">
-   <label>Data <input id="v26ArmDate" type="date" /></label>
-   <label>Bicepsų serijos <input id="v26ArmBiceps" type="number" inputmode="numeric" min="0" max="30" value="0" /></label>
-   <label>Tricepsų serijos <input id="v26ArmTriceps" type="number" inputmode="numeric" min="0" max="30" value="0" /></label>
+  <div id="boot" class="boot">
+    <div class="boot-logo">T</div>
+    <p id="bootMsg">Kraunama…</p>
   </div>
-  <button id="v26ArmSave" type="button" class="ghost">Išsaugoti atliktas serijas</button>
-  <p id="v26ArmSummary" class="tiny muted"></p>
-</section>
-      <section id="weeklyBalanceCard" class="card">
-        <div class="section-heading">
-          <h2>14 dienų balansas</h2>
-          <span class="muted">automatiškai</span>
-        </div>
-        <p id="balanceExplanation" class="tiny muted">Kraunami treniruočių duomenys…</p>
-        <div id="weeklyBalanceList" class="weekly-balance-list"></div>
-      </section>
-      <section id="missedArmBackfill" class="card hidden" aria-label="Restore yesterday's missed arm work">
-        <div class="section-heading"><h2>Vakar nebaigei?</h2></div>
-        <p class="tiny muted">Jei vakar sustojai nebaigęs treniruotės, pažymėk tik tikrai neatliktas rankų serijas.</p>
-        <div class="session-controls">
-          <button id="missedBicepsBtn" class="ghost" type="button">Praleisti bicepsai</button>
-          <button id="missedTricepsBtn" class="ghost" type="button">Praleisti tricepsai</button>
-        </div>
-      </section>
 
-      <section class="card">
-        <div class="section-heading">
-          <h2>Pasiruošk treniruotei</h2>
-          <span id="exerciseCount" class="muted"></span>
-        </div>
-        <div id="equipmentList" class="chips"></div>
-      </section>
+  <!-- ============ HOME / TABS ============ -->
+  <div id="shell" class="shell hidden">
+    <main id="tabToday" class="tab" aria-labelledby="todayTitle"></main>
+    <main id="tabProgress" class="tab hidden" aria-label="Progresas"></main>
+    <main id="tabSettings" class="tab hidden" aria-label="Nustatymai"></main>
 
-      <section class="card">
-        <div class="section-heading">
-          <h2>Šios dienos seka</h2>
-          <span class="muted">peržiūra</span>
-        </div>
-        <ol id="previewList" class="preview-list"></ol>
-        <a href="./technique.html" style="color:inherit">Visų pratimų technika ↗</a>
-      </section>
+    <nav class="tabbar" aria-label="Pagrindinė navigacija">
+      <button class="tabbtn active" data-tab="Today" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>
+        <span>Šiandien</span>
+      </button>
+      <button class="tabbtn" data-tab="Progress" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>
+        <span>Progresas</span>
+      </button>
+      <button class="tabbtn" data-tab="Settings" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4m0 13.6v2.4M2.8 12h2.4m13.6 0h2.4M5.5 5.5l1.7 1.7m9.6 9.6 1.7 1.7m0-13-1.7 1.7m-9.6 9.6-1.7 1.7"/></svg>
+        <span>Nustatymai</span>
+      </button>
+    </nav>
+  </div>
 
-      <section id="gymPlanCard" class="card hidden">
-        <div class="section-heading"><h2 id="gymPlanTitle">Vakarinė sporto salė</h2><span class="muted">atskira treniruotė</span></div>
-        <ol id="gymPlanList" class="preview-list"></ol>
-        <button id="startGymBtn" class="primary start-btn" type="button">PRADĖTI SPORTO SALĖS TRENIRUOTĘ</button>
-      </section>
-      <button id="startBtn" class="primary start-btn">PRADĖTI</button>
-      <p class="tiny muted center">Pradėjus treniruotę naudojamas viso ekrano režimas.</p>
-    </section>
+  <!-- ============ MORNING SESSION (TIMER) ============ -->
+  <section id="session" class="session hidden" aria-label="Rytinė treniruotė">
+    <header class="s-top">
+      <button id="sClose" class="icon-btn" type="button" aria-label="Sustabdyti treniruotę">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="s-segments" id="sSegments" aria-hidden="true"></div>
+      <div class="s-left"><span class="eyebrow">Liko</span><b id="sTotalLeft">00:00</b></div>
+    </header>
 
-    <section id="sessionView" class="view hidden session-view">
-      <header class="session-header">
-        <button id="exitBtn" class="ghost">Baigti</button>
-        <div class="session-clocks" aria-label="Pratimo ir treniruotės laikmačiai">
-          <div class="session-current-wrap">
-            <div class="eyebrow">DABAR</div>
-            <div id="stepTimer" class="step-timer">00:00</div>
-          </div>
-          <div class="session-total-wrap">
-            <div class="eyebrow">LIKO IŠ VISO</div>
-            <div id="totalLeft" class="total-left">30:00</div>
-          </div>
-        </div>
-        <button id="soundBtn" class="ghost">Garsas įjungtas</button>
-      </header>
+    <div class="s-body">
+      <div class="s-kicker"><span id="sStepNo">1/8</span><span id="sTier" class="tier"></span></div>
+      <h1 id="sTitle" class="s-title">—</h1>
 
-      <div class="overall-progress"><div id="overallBar"></div></div>
-
-      <section id="phaseCard" class="phase-card work">
-        <div id="phaseType" class="phase-type">PRATIMAS</div>
-        <h2 id="stepTitle">Pratimas</h2>
-      <div id="poseGuide" class="pose-guide hidden">
-        <div id="poseArt" class="pose-art"></div>
-        <div class="pose-guide-caption">
-          <strong id="poseGuideName"></strong>
-          <span id="poseGuideSide" class="muted"></span>
-        </div>
-      </div>
-        
-        <p id="stepDetails" class="step-details"></p>
-        <details class="session-technique-disclosure"><summary>ⓘ Technika</summary>
-        <div id="techniqueBox" class="technique-box hidden">
-          <div id="setupRow" class="technique-row hidden"><strong>KAIP ATLIKTI</strong><span id="stepSetup"></span></div>
-          <div id="feelRow" class="technique-row hidden"><strong>KĄ JAUSTI</strong><span id="stepFeel"></span></div>
-          <div id="avoidRow" class="technique-row hidden"><strong>VENK</strong><span id="stepAvoid"></span></div>
-          <div id="minuteRow" class="technique-row minute-row hidden"><strong>MINUTĖS SIGNALAS</strong><span id="stepMinuteCue"></span></div>
-        </div>
-
-        </details>
-        <div id="v25YogaStage" class="v25-yoga-stage hidden"></div>
-        <p id="v25ImageWarning" class="tiny muted hidden"></p>
-      </section>
-
-      <footer class="session-footer" aria-label="Treniruotės valdymas">
-        <div id="v25SetPanel" class="v25-set-panel hidden">
-          <div id="v25SetLabel" class="v25-set-label"></div>
-          <div id="v25SubTimer" class="v25-sub-timer"></div>
-          <div id="v25Following" class="tiny muted"></div>
-          <button id="v25DoneSetBtn" type="button" class="primary v25-done-btn">Automatiškai</button>
-        </div>
-        <div id="progressionBox" class="progression-box hidden">
-          <div class="progression-head">
-            <div>
-              <div class="eyebrow">PROGRESAS</div>
-              <strong id="progressionTarget">Tikslas</strong>
-            </div>
-            <label class="weight-field">
-              <span>SVORIS</span>
-              <input id="progressWeight" type="number" inputmode="decimal" min="0" step="0.5" placeholder="kg" />
-            </label>
-          </div>
-          <div id="setInputs" class="set-inputs"></div>
-          <details class="session-progress-more">
-            <summary>Progreso detalės · RIR / ankstesni duomenys</summary>
-            <div class="v25-extra-fields">
-            <label>RIR <input id="progressRir" type="number" min="0" max="10" inputmode="numeric" placeholder="RIR" /></label>
-            <label>Skausmas (0–10) <input id="progressPain" type="number" min="0" max="10" inputmode="numeric" placeholder="0–10" /></label>
-          </div>
-          <div id="previousPerformance" class="previous-performance"></div>
-            <div id="progressionGoal" class="progression-goal"></div>
-          </details>
-        </div>
-      <div class="next-card">
-        <div class="eyebrow">TOLIAU</div>
-        <div id="nextTitle">—</div>
+      <div id="sPhaseBox" class="s-phase work">
+        <div id="sPhaseLabel" class="s-phase-label">Darbas</div>
+        <div id="sPhaseTime" class="s-phase-time">00:00</div>
+        <div id="sPhaseSub" class="s-phase-sub"></div>
+        <div class="s-phase-bar"><i id="sPhaseBar"></i></div>
       </div>
 
-      <div class="session-controls">
-        <button id="prevBtn" class="ghost wide">← Ankstesnis</button>
-        <button id="pauseBtn" class="primary wide">Pauzė</button>
-        <button id="nextBtn" class="ghost wide">Toliau →</button>
-      </div>
+      <div id="sMedia" class="s-media"></div>
+      <p id="sCue" class="s-cue"></p>
 
-      <div id="wakeStatus" class="tiny muted center"></div>
-      </footer>
-    </section>
-
-    <section id="doneView" class="view hidden done-view">
-      <div class="done-icon">✓</div>
-      <h1>Treniruotė baigta</h1>
-      <p class="muted">Pažymėk, ką iš tikrųjų atlikai. Programa tuo remsis planuodama kitas dienas.</p>
-      <div id="sessionReviewList" class="session-review-list"></div>
-      <button id="doneBtn" class="primary start-btn">IŠSAUGOTI TRENIRUOTĘ</button>
-    </section>
-
-    <div id="gymPrompt" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gymPromptTitle">
-      <div class="modal-card">
-        <div class="eyebrow">VAKAR VAKARE</div>
-        <h2 id="gymPromptTitle">Ar vakar buvai sporto salėje?</h2>
-        <p id="gymPromptText" class="muted"></p>
-        <div class="modal-actions">
-          <button id="gymNoBtn" class="ghost wide">Ne</button>
-          <button id="gymYesBtn" class="primary wide">Taip</button>
-        </div>
-      </div>
+      <div id="sLog" class="s-log hidden"></div>
     </div>
 
-    <div id="exerciseImageModal" class="exercise-zoom-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="exerciseLargeTitle">
-      <div class="exercise-zoom-card">
-        <div class="exercise-zoom-head">
-          <h2 id="exerciseLargeTitle">Pratimas</h2>
-          <button id="exerciseImageClose" class="ghost" type="button" aria-label="Uždaryti padidintą iliustraciją">✕</button>
-        </div>
-        <img id="exerciseLargeImg" alt="" />
-        <p class="exercise-zoom-caption">Judėjimo fazės iš kairės į dešinę. Judėk lėtai ir kontroliuojamai.</p>
+    <footer class="s-foot">
+      <div class="s-next"><span class="eyebrow">Toliau</span><span id="sNext">—</span></div>
+      <div class="s-controls">
+        <button id="sPrev" class="ctl" type="button" aria-label="Ankstesnis pratimas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+        </button>
+        <button id="sPause" class="ctl ctl-main" type="button">Pauzė</button>
+        <button id="sSkip" class="ctl" type="button" aria-label="Kitas pratimas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
       </div>
-    </div>
-  </main>
+      <p id="sWake" class="tiny muted center"></p>
+    </footer>
+  </section>
 
-  <script src="./technique.js?v=37"></script>
-  <script src="./app.js?v=37"></script>
-  <script src="./adaptive.js?v=26"></script>
-  <script src="./v25-runtime.js?v=37"></script>
-  <script src="./gym-journal.js?v=37"></script>
-  <script src="./home-ui.js?v=34"></script>
-  <script src="./github-sync.js?v=31"></script>
-  <script src="./voice-cues.js?v=33"></script>
+  <!-- ============ REVIEW AFTER MORNING ============ -->
+  <section id="review" class="page hidden" aria-labelledby="reviewTitle">
+    <div class="page-inner">
+      <div class="done-badge">✓</div>
+      <h1 id="reviewTitle">Treniruotė baigta</h1>
+      <p id="reviewMeta" class="muted"></p>
+      <p class="tiny muted">Patikrink, kas iš tikrųjų atlikta – programa tuo remsis skaičiuodama savaitės apimtį.</p>
+      <div id="reviewList" class="review-list"></div>
+      <button id="reviewSave" class="btn primary block" type="button">Išsaugoti</button>
+    </div>
+  </section>
+
+  <!-- ============ GYM (NO TIMER) ============ -->
+  <section id="gym" class="page hidden" aria-labelledby="gymTitle">
+    <header class="g-top">
+      <button id="gBack" class="icon-btn" type="button" aria-label="Grįžti į pradžią">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+      </button>
+      <div class="g-head">
+        <h1 id="gymTitle">Sporto salė</h1>
+        <p id="gymSub" class="tiny muted"></p>
+      </div>
+      <span id="gymCount" class="pill"></span>
+    </header>
+    <div id="gymList" class="g-list"></div>
+    <div class="g-finish">
+      <button id="gFinish" class="btn primary block" type="button">Baigti treniruotę</button>
+      <p class="tiny muted center">Be laikmačio. Kiekviena įvestis išsaugoma iškart.</p>
+    </div>
+  </section>
+
+  <!-- ============ SHEET / MODAL ============ -->
+  <div id="sheet" class="sheet-wrap hidden" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet">
+      <h2 id="sheetTitle"></h2>
+      <div id="sheetBody" class="sheet-body"></div>
+      <div id="sheetActions" class="sheet-actions"></div>
+    </div>
+  </div>
+
+  <div id="zoom" class="zoom hidden" role="dialog" aria-modal="true" aria-label="Pratimo iliustracija">
+    <img id="zoomImg" alt="" />
+    <button id="zoomClose" class="btn" type="button">Uždaryti</button>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="../technique.js?v=38"></script>
+  <script src="./app.js?v=2.2.0"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
    - Gym: no timer, fast set logging with progression advice.
    - Data: own "wa2.*" keys. v1 data is only READ (one-time import), never modified. */
 (() => {
-const VERSION = "2.1.0";
+const VERSION = "2.2.0";
 const K = {
   lifts: "wa2.lifts", sessions: "wa2.sessions", gym: "wa2.gym", settings: "wa2.settings",
   active: "wa2.active", manual: "wa2.manualSets", program: "wa2.program", imported: "wa2.importedV1"
@@ -1014,7 +1014,7 @@ function renderSettings(){
   <section class="card"><h2>Sena versija</h2>
     <p class="tiny muted">${imp ? `Istorija iš senos versijos perkelta ${new Date(imp.at).toLocaleDateString("lt-LT")} (pratimų įrašų: ${imp.stats?.lifts ?? 0}, salės dienų: ${imp.stats?.gym ?? 0}, rytų: ${imp.stats?.sessions ?? 0}). Sena versija nekeičiama.` : "Duomenys dar neperkelti."}</p>
     <div class="row wrap"><button class="btn small" type="button" data-act="reimport">Perkelti naujus įrašus dar kartą</button>
-    <a class="btn small" href="../">Atidaryti seną versiją</a></div>
+    <a class="btn small" href="../classic.html">Atidaryti seną versiją</a></div>
   </section>
   ${installPrompt ? `<section class="card"><button class="btn primary block" type="button" data-act="install">Įdiegti į pradžios ekraną</button></section>` : ""}
   <p class="tiny muted center">Programa veikia ir be interneto, kai bent kartą atidaryta.</p>`;
@@ -1146,7 +1146,11 @@ async function boot(){
   const active = load(K.active, null);
   if (active && active.date !== today()) localStorage.removeItem(K.active);
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js", {scope:"./"}).then(reg => { reg.active?.postMessage("ensure-cache"); navigator.serviceWorker.ready.then(r => r.active?.postMessage("ensure-cache")); }).catch(()=>{});
+    const main = document.querySelector("base");
+    const worker = new URL(main ? "../service-worker.js" : "./sw.js", document.baseURI);
+    // A direct /v2/ install also needs the root scope for the technique gallery.
+    if (!main) navigator.serviceWorker.register(new URL("../service-worker.js",document.baseURI)).catch(()=>{});
+    navigator.serviceWorker.register(worker).then(reg => { reg.active?.postMessage("ensure-cache"); navigator.serviceWorker.ready.then(r => r.active?.postMessage("ensure-cache")); }).catch(()=>{});
   }
   navigator.storage?.persist?.().catch(()=>{});
 }

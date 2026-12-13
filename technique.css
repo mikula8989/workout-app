@@ -1,20 +1,36 @@
 .tech-card,.tech-link,.tech-viewer button{cursor:pointer;font:inherit;min-height:0;box-shadow:none;border:0}
-.tech-card,.tech-image{display:block;width:100%;padding:0;margin:0;background:#f8fafb;border-radius:12px;object-fit:contain}
-.tech-image{max-height:min(28dvh,240px)}
-#v25YogaStage .tech-image{height:100%;max-height:100%}
+button.tech-card, #v25YogaStage button.tech-card.v32-photo-wrap,#sessionView #phaseCard #poseArt button.tech-card{
+  display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;width:100%;padding:0;margin:0;
+  overflow:hidden;background:#fcf5f3;border-radius:14px;color:#142c39;text-align:left;letter-spacing:normal;text-transform:none
+}
+.tech-card svg.tech-image,.tech-viewer svg.tech-image{
+  display:block;width:100%!important;height:clamp(136px,25dvh,234px)!important;
+  min-height:0;flex:1 1 auto;max-height:none!important;margin:0;overflow:hidden;touch-action:pan-y pinch-zoom
+}
+.g-img.tech-card svg.tech-image{height:175px!important}
+.tech-strip{flex:none;display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;gap:6px;padding:8px 11px;background:white}
+.tech-zone,.tech-more{font:650 13px/1.3 system-ui,sans-serif}
+.tech-more{color:#006d65;white-space:nowrap;flex:none}
+.tech-zone b{color:#ad381b;font-weight:750;margin-right:4px}
+.tech-zone b:before{content:"";display:inline-block;background:#ff532b;width:8px;height:8px;border-radius:50%;margin:0 6px 1px 0}
 button.tech-link{display:inline-block;width:auto;margin:4px 5px 0 0;padding:7px 10px;border-radius:9px;background:#1f3840;color:#a6e5dc;font-size:12px;font-weight:650;line-height:1.35}
-dialog.tech-viewer{position:fixed;inset:0;box-sizing:border-box;width:min(95vw,680px);max-width:95vw;max-height:96dvh;margin:auto;padding:12px;background:#172634;color:white;box-shadow:0 12px 45px #0005;border:none;border-radius:20px;overflow:auto}
+dialog.tech-viewer{position:fixed;inset:0;box-sizing:border-box;width:min(95vw,600px);max-width:95vw;max-height:94dvh;margin:auto;padding:0;background:#fff;color:#152e3b;box-shadow:0 12px 45px #0005;border:none;border-radius:20px;overflow:auto;overscroll-behavior:contain;font:500 16px/1.4 system-ui,sans-serif}
 .tech-viewer::backdrop{background:#071019e8}
-.tech-viewer img{width:100%;max-height:calc(94dvh - 149px);object-fit:contain;display:block;background:#f8fafb;border-radius:12px;touch-action:pan-y pinch-zoom}
-.tech-viewer header,.tech-viewer footer:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 2px 12px;font:600 16px/1.25 system-ui;text-align:left}
-.tech-viewer footer:not([hidden]){padding:12px 2px 0;font-size:14px;text-align:center}
+.tech-viewer header,.tech-viewer footer:not([hidden]){position:static;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;font:600 17px/1.25 Arial,sans-serif;text-align:left;background:white;color:#152e3b}
+.tech-viewer header{position:sticky;top:0;z-index:1}
+.tech-viewer footer:not([hidden]){background:#fcf5f3;padding:6px 14px 10px;font-size:14px;text-align:center}
 .tech-viewer footer[hidden]{display:none}
-.tech-viewer button{background:#294153;color:#fff;flex:none;width:48px;height:44px;padding:0;border-radius:12px;font-size:20px}
-.tech-viewer footer button{background:#abede1;color:#122d39}
+.tech-viewer button{background:#e8f1f0;color:#075d57;flex:none;width:42px;height:42px;padding:0;border-radius:12px;font-size:20px}
+.tech-viewer footer button{background:#006b64;color:white}
+.tech-viewer .tech-stage{background:#fcf5f3}
+.tech-viewer svg.tech-image{height:min(40dvh,84vw,440px)!important}
+.tech-info{padding:16px 18px 19px}
+.tech-info .tech-zone{font-size:15px}
+.tech-info p{color:#24404c;margin:8px 0 12px;line-height:1.4;font-size:16px}
+.tech-info ol{display:grid;gap:10px;margin:0;padding:12px 0 0;border-top:1px solid #dfe7ea}
+.tech-info li{display:flex;gap:9px;color:#142b3b;font:500 15px/1.38 Arial,sans-serif;text-align:left;margin:0;padding:0}
+.tech-info li b{flex:none;background:#006962;color:white;width:22px;height:22px;text-align:center;border-radius:50%;font:700 13px/22px Arial,sans-serif}
 body:has(.tech-viewer[open]){overflow:hidden}
 
-.tech-hint{margin:12px 4px 0;color:#e4edf2;font:500 15px/1.4 Arial,sans-serif}
-.tech-hint:empty{display:none}
-.tech-viewer:has(.tech-hint:not(:empty)) img{max-height:calc(94dvh - 244px)}
-.tech-viewer header,.tech-viewer footer:not([hidden]){font-family:Arial,sans-serif}
-@media (max-height:480px){.tech-viewer:has(.tech-hint:not(:empty)) img{max-height:none;max-width:60%;margin:auto}}
+.tech-image,.tech-image svg{stroke:none;stroke-width:0}
+.tech-image text{stroke:none}

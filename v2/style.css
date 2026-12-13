@@ -111,7 +111,7 @@ body.in-session{overflow:hidden}
 .s-phase{position:sticky;top:0;z-index:2;box-shadow:0 10px 18px -10px var(--bg);border-radius:22px;padding:14px 18px 16px;background:var(--card);border:1px solid var(--line);display:grid;gap:2px;--c:var(--work)}
 .s-phase.rest{--c:var(--rest)} .s-phase.prep{--c:var(--prep)} .s-phase.switch{--c:var(--switch)} .s-phase.pose{--c:var(--pose)}
 .s-phase-label{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
-.s-phase-time{font-size:clamp(64px,22vw,104px);line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.s-phase-time{font-family:Arial,sans-serif;font-size:clamp(60px,20vw,96px);line-height:1.04;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .s-phase.paused .s-phase-time{opacity:.45}
 .s-phase-sub{font-size:15px;color:var(--muted);min-height:22px}
 .s-phase-bar{height:6px;background:var(--card2);border-radius:3px;overflow:hidden;margin-top:8px}

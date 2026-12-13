@@ -1,17 +1,12 @@
-# Exercise diagrams
+# Exercise photos
 
-Both app versions load the same vector diagrams from `technique.js`. The original WebPs here are retained for older installations. The current program, gym alternatives and timed yoga stages use local SVGs even when online. The gallery at `technique.html` reads the three program files and groups exercises with the same diagram.
+The main page and /v2/ use the same V2 runtime and history. The previous player is available at classic.html. All three pages use the photo viewer in technique.js. Coordinates for the existing studio photos are measured on a 280 × 158 reference rectangle. The assets/poses sheets use their native pixel coordinates. They are AI-generated studio stills matched to the existing model, with the threaded-arm pose informed by [FitCraft](https://getfitcraft.com/exercises/quadruped-thread-the-needle).
 
-- Use the exact program variant. Check joint position, support points, side, resistance and the end of the range against the written instructions.
-- Define labeled frames using `add`, `still` or `pair`. Orange marks a target region, not an activation measurement. Teal shows direction. For small movements, crop close or change the view. For long movements, add per-frame instructions in `phaseHints`.
-- Use a unique imageKey or add a title override in `names` when variants share a legacy key. Yoga uses pose keys, including a separate mapping for Tabletop.
-- Run `node --test tests/technique.test.cjs`. Inspect the overview and each phase at phone width, check the two gym variants and test both app versions offline. Bump script and cache versions in both shells on release.
+Each frame has a viewport, a regional focus and at least two cues. Flip the image and pins together for the other side. The red overlay marks a general region, not a measure of muscle activation. The movement photos and cues have not been independently reviewed by a clinician.
 
-## Review notes
+Run `node --test tests/technique.test.cjs` and inspect the photos at phone size, including the mirrored views. Update the shared service-worker.js cache list and version when adding photos.
 
-The original 63 WebPs included a seated chin tuck for a supine drill, a wall anchor for a foot-held band march, an incomplete get-up sequence, and the same image for a hold and a leg raise. The old yoga photo table also shared the cat/cow key with a neutral tabletop position. Older remote photos, fallback pose drawings and damaged sprite files are no longer required by either shell.
-
-These are simplified technique diagrams. Hidden structures and depth are approximations, and software tests cannot establish clinical accuracy. References for selected movements:
+References for selected movements
 
 - [Supine deep neck flexion, South Tees Hospitals](https://www.southtees.nhs.uk/resources/deep-neck-flexion-in-supine/)
 - [Short-lever Copenhagen plank, Figure 2C](https://pmc.ncbi.nlm.nih.gov/articles/PMC8811547/)

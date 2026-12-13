@@ -538,7 +538,7 @@ function renderPoseGuide(step){
   if(key){
     art.classList.add("exercise-demo-art","exercise-landscape-art");
     art.innerHTML=Technique.button(step,"exercise-image-open tech-card",key);
-    art.querySelector("img").classList.add("exercise-demo-img");
+    art.querySelector(".tech-image")?.classList.add("exercise-demo-img");
     document.getElementById("poseGuideName").textContent=step.title;
     document.getElementById("poseGuideSide").textContent="Bakstelėk ir peržiūrėk fazes";
     box.classList.remove("hidden");
