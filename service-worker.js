@@ -1,6 +1,6 @@
 const nested = self.location.pathname.endsWith("/v2/sw.js");
 const root = new URL(nested ? "../" : "./", self.location.href);
-const CACHE = "workout-app-v38-photos";
+const CACHE = "workout-app-v39-photos";
 const urlFor = path => new URL(path, root).href;
 const shell = [
   "./","index.html","manifest.json","v2/","v2/index.html","v2/manifest.webmanifest",
