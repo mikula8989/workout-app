@@ -4,7 +4,7 @@
    - Gym: no timer, fast set logging with progression advice.
    - Data: own "wa2.*" keys. v1 data is only READ (one-time import), never modified. */
 (() => {
-const VERSION = "3.0.0";
+const VERSION = "3.1.0";
 const K = {
   lifts: "wa2.lifts", sessions: "wa2.sessions", gym: "wa2.gym", settings: "wa2.settings",
   active: "wa2.active", manual: "wa2.manualSets", program: "wa2.program", imported: "wa2.importedV1",
@@ -454,6 +454,18 @@ function phasesFor(s){
     }
     return out;
   }
+  if (n >= 1 && s.sides) {
+    // One leg/arm, a short switch, the other side – then rest before the next set.
+    const out = [], side = (s.sideSec || (s.workSec || 60) / 2), sw = s.switchSec || 12;
+    for (let r = 0; r < n; r++) {
+      const set = n > 1 ? `Serija ${r+1}/${n} · ` : "";
+      out.push({kind:"work", label:"Darbas · kairė", sub:set + "Kairė" + (s.reps ? " · " + s.reps : ""), round:r, side:"L", w:side});
+      out.push({kind:"switch", label:"Keisk pusę", sub:"Toliau: dešinė", side:"switch", w:sw, fixed:true});
+      out.push({kind:"work", label:"Darbas · dešinė", sub:set + "Dešinė" + (s.reps ? " · " + s.reps : ""), round:r, side:"R", w:side});
+      if (r < n-1) out.push({kind:"rest", label:"Poilsis tarp serijų", sub:`Kita: serija ${r+2}/${n} · kairė`, w:s.restSec||30});
+    }
+    return out;
+  }
   if (n >= 1 && (s.mode === "reps" || (n > 1 && s.workSec))) {
     const out = [];
     for (let r = 0; r < n; r++) {
@@ -470,11 +482,15 @@ function buildTimeline(steps){
     const slot = Number(s.slotSec) || 0, start = t;
     const prep = s.type === "rest" ? 0 : (i === 0 || steps[i-1].type !== "rest") ? Math.min(10, Math.floor(slot/4)) : 0;
     if (prep) tl.push({i, kind:"prep", label:"Pasiruošk", sub:"", start:t, end:t+prep});
-    const raw = phasesFor(s), W = raw.reduce((a,p)=>a+p.w, 0) || 1, usable = slot - prep;
+    const raw = phasesFor(s), usable = slot - prep;
+    const fixed = raw.filter(p => p.fixed).reduce((a,p)=>a+p.w, 0);
+    const flexW = raw.filter(p => !p.fixed).reduce((a,p)=>a+p.w, 0) || 1;
+    const k = fixed < usable * 0.6 ? (usable - fixed) / flexW : usable / (fixed + flexW);
+    const len = p => p.fixed && fixed < usable * 0.6 ? p.w : p.w * k;
     let acc = 0, cur = t + prep;
-    raw.forEach((p, k) => {
-      acc += p.w;
-      const end = k === raw.length-1 ? start + slot : t + prep + Math.round(acc/W*usable);
+    raw.forEach((p, j) => {
+      acc += len(p);
+      const end = j === raw.length-1 ? start + slot : t + prep + Math.round(acc);
       if (end > cur) { tl.push({...p, i, start:cur, end}); cur = end; }
     });
     t = start + slot; bounds.push({start, end:t});
@@ -564,6 +580,7 @@ function renderSession(i){
     if (!first || A.elapsed < 1) {
       beep(ph.kind === "rest" ? "rest" : ph.kind === "prep" || ph.kind === "switch" ? "count" : "go");
       if (ph.kind === "pose") say(ph.name);
+      else if (ph.kind === "switch" && ph.side) say("Switch sides");
       else if (ph.kind === "work" && s.mode === "superset" && ph.part != null) say(s.parts[ph.part].title);
       else if ((ph.kind === "prep" || (ph.kind === "work" && ph.start === T.bounds[i].start)) && s.type !== "rest") say(s.title);
     }
@@ -701,7 +718,7 @@ function reviewRows(){
     if (s.type === "rest") return;
     const reached = A.reached[i] || 0, slot = s.slotSec || 1, ratio = reached/slot;
     const phases = T.tl.filter(p => p.i === i && p.kind === "work");
-    const doneWork = phases.filter(p => p.end - T.bounds[i].start <= reached + 1);
+    const doneWork = phases.filter(p => p.end - T.bounds[i].start <= reached + 1 && p.side !== "L");
     const items = s.mode === "superset" && s.parts?.length ? s.parts.map((p, pi) => ({p, pi})) : [{p:s, pi:null}];
     for (const {p, pi} of items) {
       const planned = Number(p.sets || s.sets || 0);
