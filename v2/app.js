@@ -4,10 +4,11 @@
    - Gym: no timer, fast set logging with progression advice.
    - Data: own "wa2.*" keys. v1 data is only READ (one-time import), never modified. */
 (() => {
-const VERSION = "2.2.0";
+const VERSION = "3.0.0";
 const K = {
   lifts: "wa2.lifts", sessions: "wa2.sessions", gym: "wa2.gym", settings: "wa2.settings",
-  active: "wa2.active", manual: "wa2.manualSets", program: "wa2.program", imported: "wa2.importedV1"
+  active: "wa2.active", manual: "wa2.manualSets", program: "wa2.program", imported: "wa2.importedV1",
+  planner: "wa2.planner", github: "wa2.github"
 };
 const WEEK = ["monday","tuesday","wednesday","thursday","friday","saturday","sunday"];
 const DAY_SHORT = ["Pr","An","Tr","Kt","Pn","Št","Sk"];
@@ -59,7 +60,8 @@ let P = null;                       // merged program
 let LEGACY = {};                    // legacy title -> current title (lowercase)
 let EXINFO = {};                    // exKey -> {title,imageKey,image,tags}
 let settings = Object.assign({sound:true, voice:true, gymTrimT3:false, cap:0, fatigue:{value:"",date:""}, lightUntil:"", lastLightStart:""}, load(K.settings, {}));
-let selectedDay = null;             // dayKey shown on Today tab
+let CFG = null;                     // planner.json
+let CAT = null;                     // planner block catalog
 const saveSettings = () => save(K.settings, settings);
 
 /* ---------------- program ---------------- */
@@ -81,7 +83,10 @@ async function loadProgram(){
     P = load(K.program, null) || load("workoutProgram", null);
     if (!P) throw e;
   }
+  try { CFG = await fetchJson("../planner.json"); save(K.planner, CFG); }
+  catch (e) { CFG = load(K.planner, null); if (!CFG) throw e; }
   indexProgram();
+  CAT = Planner.catalog(P, CFG);
 }
 function eachExercise(fn){
   for (const day of Object.values(P.days || {})) {
@@ -298,15 +303,48 @@ function lastGymDone(before=today()){
 }
 function suggestedGym(){ const l = lastGymDone(); return l ? (l.type === "A" ? "B" : "A") : "A"; }
 const gymActiveOn = date => ["planned","in_progress","done"].includes(gyms()[date]?.status);
-function gymNear(date, before, after){
-  const G = gyms();
-  return Object.keys(G).some(d => ["planned","in_progress","done"].includes(G[d]?.status) && daysBetween(d, date) <= before && daysBetween(d, date) >= -after);
-}
 
-/* ---------------- morning plan building ---------------- */
-function nextDateFor(dayKey){
-  const t = today(); let off = WEEK.indexOf(dayKey) - WEEK.indexOf(dayKeyOf(t)); if (off < 0) off += 7; return addDays(t, off);
+/* ---------------- history ledger: what was trained, by date ---------------- */
+// Gym record -> sets per muscle tag. "expected" counts the template (planned / in-progress gym today).
+function gymTagSets(rec, expected){
+  const v = {}; const add = (tags, n) => (tags||[]).forEach(t => v[t] = (v[t]||0) + n);
+  const noItems = !Object.keys(rec.items || {}).length;
+  for (const it of gymItems(rec.type, rec)) {
+    const e = rec.items?.[it.id];
+    const full = it.checklist ? 1 : (it.sets || 1);
+    let n;
+    if (expected || (noItems && (rec.imported || rec.quick))) n = full;
+    else n = e ? (it.checklist ? (e.done ? 1 : 0) : (e.sets||[]).filter(s => s.done).length) : 0;
+    add(it.tags, n);
+  }
+  return v;
 }
+function ledger(includeExpected=true){
+  const out = [], t = today();
+  const S = sessions(), G = gyms(), M = load(K.manual, {});
+  for (const [date, s] of Object.entries(S)) {
+    const tags = {}, blocks = new Set();
+    for (const r of s.steps || []) {
+      const n = r.plannedSets ? Number(r.completedSets)||0 : (r.status === "full" ? 1 : r.status === "partial" ? .5 : 0);
+      (r.tags||[]).forEach(x => tags[x] = (tags[x]||0) + n);
+      if (r.status !== "skipped") { const b = r.blockId || CAT?.byTitle[exKey(r.title)]; if (b) blocks.add(b); }
+    }
+    out.push({date, kind:"morning", tags, blocks:[...blocks], load:[...blocks].reduce((a, b) => a + (CAT?.byId[b]?.load || 0), 0)});
+  }
+  for (const [date, g] of Object.entries(G)) {
+    if (!g?.type) continue;
+    const actual = g.status === "done" || (g.status === "in_progress" && date < t);
+    const expected = includeExpected && date === t && (g.status === "planned" || g.status === "in_progress");
+    if (!actual && !expected) continue;
+    out.push({date, kind:"gym", tags:gymTagSets(g, !actual), blocks:[], load:8, expected:!actual});
+  }
+  for (const [date, m] of Object.entries(M)) out.push({date, kind:"manual", tags:{biceps:+m.biceps||0, triceps:+m.triceps||0}, blocks:[], load:0});
+  return out;
+}
+let TARGETS = null;
+const targets = () => TARGETS || (TARGETS = Object.assign(plannedWeekly(), CFG?.targets || {}));
+
+/* ---------------- morning plan building (dynamic, no weekdays) ---------------- */
 function normalize(steps){
   const out = [];
   for (const s of steps) {
@@ -347,44 +385,56 @@ function trimToCap(steps, cap){
   }
   return {steps:list, removed};
 }
-function buildMorning(dayKey, date){
-  const src = P.days[dayKey];
-  let steps = clone(src.steps || []);
+// The plan only depends on history before `date` (+ gym today), so it stays the same all day
+// unless the gym is marked or "Kitas variantas" is pressed.
+function planFor(date, extra=[]){
+  const entries = ledger().filter(e => !(e.kind === "morning" && e.date >= date)).concat(extra);
+  const variant = settings.variant?.date === date ? (settings.variant.n || 0) : 0;
+  return Planner.plan({cat:CAT, cfg:CFG, date, entries, targets:targets(), variant,
+    gymToday: date === today() && gymActiveOn(date), trimT3: !!settings.gymTrimT3});
+}
+function whyLines(plan){
+  const out = [], bal = plan.balance || {}, prio = CFG.tagPriority || {};
+  if (plan.light) out.push("Lengvesnė diena: kelias dienas iš eilės treniravaisi, todėl šiandien daugiau mobilumo.");
+  if (plan.gymToday) out.push("Šiandien sporto salė – rytas lengvesnis, bicepsai paliekami salei.");
+  const covered = new Set(plan.blocks.flatMap(id => Object.keys(CAT.byId[id]?.tags || {})));
+  const short = Object.entries(bal).filter(([t, b]) => t !== "pelvic_floor" && (prio[t] ?? 1) >= 2 && b.target >= 4 && covered.has(t) && b.done < b.target)
+    .sort((a, b) => a[1].done/a[1].target - b[1].done/b[1].target).slice(0, 4);
+  if (short.length) out.push("Labiausiai trūksta (7 d.): " + short.map(([t, b]) => `${TAG_LT[t]||t} ${b.done}/${b.target}`).join(" · "));
+  const blocked = Object.entries(plan.blockedTags || {}).filter(([t]) => (prio[t] ?? 1) >= 2 && !(plan.gymToday && t === "biceps"));
+  for (const [t, b] of blocked) out.push(`${TAG_LT[t]||t} – atsigauna (${b.gym ? "salė" : "treniruota"} ${b.days === 0 ? "šiandien" : b.days === 1 ? "vakar" : "prieš " + b.days + " d."}).`);
+  return out;
+}
+function buildMorning(date=today(), extra=[]){
+  const plan = planFor(date, extra);
+  let steps = plan.steps;
   const notes = [];
-  const baseSec = total(normalize(clone(src.steps || [])));
-  if (gymActiveOn(date)) {
-    const before = steps.length; const out = [];
-    for (const s of steps) {
-      if (s.mode === "superset" && s.parts?.some(p => p.tags?.includes("biceps"))) {
-        const keep = s.parts.filter(p => !p.tags?.includes("biceps"));
-        if (keep.length) { const p = keep[0];
-          out.push({...s, id:s.id+"-be-bicepso", title:p.title, mode:"reps", reps:p.reps, tags:p.tags||[], comment:p.comment, imageKey:p.imageKey, parts:undefined,
-            workSec:p.workSec, slotSec:Math.max(180, s.sets*((p.workSec||45)+(s.restSec||45)))}); }
-        continue;
-      }
-      if (s.tags?.includes("biceps") && !s.tags?.includes("triceps")) continue;
-      out.push(s);
-    }
-    if (out.length !== before || out.some((s,i)=>s.title !== steps[i]?.title)) notes.push("Sporto salės diena: tiesioginiai bicepsai praleidžiami.");
-    steps = out;
-    if (settings.gymTrimT3) { const n = steps.length; steps = steps.filter(s => s.type === "rest" || s.tier !== "T3"); if (steps.length < n) notes.push("Sporto salės diena: papildomi (T3) pratimai išimti."); }
-  }
-  if (gymNear(date, 2, 1)) {
-    const n = steps.length; steps = steps.filter(s => s.id !== "split-home");
-    if (steps.length < n) notes.push("Split squat namuose išimtas – šalia sporto salės kojų treniruotė.");
-  }
-  const fatigue = settings.fatigue?.date === today() && date === today() ? settings.fatigue.value : "";
+  const baseSec = total(normalize(clone(steps)));
+  const isToday = date === today();
+  const fatigue = isToday && settings.fatigue?.date === today() ? settings.fatigue.value : "";
   if (fatigue || lightActive(date)) {
     steps = steps.map(reduceSets);
     notes.push(fatigue ? `Savijauta (${FATIGUE.find(f=>f[0]===fatigue)?.[1].toLowerCase()}): po 1 seriją mažiau.` : "Lengvesnė savaitė: po 1 seriją mažiau.");
   }
   steps = normalize(steps);
-  const cap = capToday();
+  const cap = isToday ? capToday() : 0;
   if (cap && cap*60 < total(steps)) {
     const r = trimToCap(steps, cap*60); steps = r.steps;
     notes.push(`Laiko riba ${cap} min` + (r.removed.length ? ": išimta – " + r.removed.join(", ") + "." : ": sumažintos serijos."));
   }
-  return {dayKey, date, label: DAY_LONG[WEEK.indexOf(dayKey)], focus: src.focus || "", equipment: src.equipment || [], steps, totalSec: total(steps), baseSec, notes};
+  const focus = plan.focus.map(t => TAG_LT[t] || t).join(" · ") || "Mobilumas ir atsistatymas";
+  return {dayKey:"auto", date, label:"Rytinė treniruotė", focus, equipment:plan.eq, steps, totalSec:total(steps), baseSec, notes, why:whyLines(plan), plan};
+}
+// Tomorrow's preview assumes today's plan gets done (unless it already is).
+function previewTomorrow(todayDay){
+  const t = today(), extra = [];
+  if (sessions()[t]?.status !== "done" && todayDay) {
+    const tags = {}; let ld = 0;
+    for (const id of todayDay.plan.blocks) { const b = CAT.byId[id]; if (!b) continue; ld += b.load; for (const [k, n] of Object.entries(b.tags)) tags[k] = (tags[k]||0) + n; }
+    extra.push({date:t, kind:"morning", tags, blocks:todayDay.plan.blocks, load:ld});
+  }
+  const saved = settings.variant; settings.variant = null;
+  try { return buildMorning(addDays(t, 1), extra); } finally { settings.variant = saved; }
 }
 
 /* ---------------- timeline ---------------- */
@@ -468,11 +518,10 @@ async function wake(on){
 
 /* ---------------- morning session runtime ---------------- */
 let A = null, T = null, loopId = null, lastNow = 0, lastPhaseKey = "", lastStepRendered = -1, lastPersist = 0;
-function startMorning(dayKey){
-  const date = dayKey === dayKeyOf(today()) ? today() : nextDateFor(dayKey);
-  const day = buildMorning(dayKey, date);
-  if (!day.steps.length) { toast("Šiai dienai pratimų nėra."); return; }
-  A = {v:2, date:today(), dayKey, day, elapsed:0, reached:[], logs:{}, running:true, startedAt:new Date().toISOString()};
+function startMorning(){
+  const day = buildMorning(today());
+  if (!day.steps.length) { toast("Pratimų nepavyko sudaryti."); return; }
+  A = {v:3, date:today(), dayKey:"auto", day, elapsed:0, reached:[], logs:{}, running:true, startedAt:new Date().toISOString()};
   audio(); try { speechSynthesis?.getVoices(); } catch {}
   openSession();
 }
@@ -660,7 +709,7 @@ function reviewRows(){
       let completed = pi == null ? doneWork.length : doneWork.filter(x => x.part === pi).length;
       if (planned) completed = Math.min(planned, Math.max(completed, logged));
       const status = planned ? (completed >= planned ? "full" : completed > 0 ? "partial" : "skipped") : (ratio >= .8 ? "full" : ratio >= .15 ? "partial" : "skipped");
-      rows.push({title:p.title, status, plannedSets:planned, completedSets:planned ? completed : 0, plannedSec:slot, tags:p.tags?.length ? p.tags : stepTags(s), tier:s.tier});
+      rows.push({title:p.title, status, plannedSets:planned, completedSets:planned ? completed : 0, plannedSec:slot, tags:p.tags?.length ? p.tags : stepTags(s), tier:s.tier, blockId:s.blockId || null});
     }
   });
   return rows;
@@ -679,6 +728,7 @@ function saveReview(){
   }
   if (settings.fatigue?.date === today()) { settings.fatigue = {value:"", date:""}; saveSettings(); }
   localStorage.removeItem(K.active); A = null;
+  historyChanged();
   show("shell"); switchTab("Today"); toast("Išsaugota ✓");
 }
 
@@ -818,6 +868,7 @@ function finishGym(){
       addLift(it.title, {date:today(), w:kgs[0] || "", reps:done.map(s => Number(s.reps)||0), rir:minNum(done.map(s => s.rir)), pain:e.pain ?? "", src:"gym"});
     }
   }, false);
+  historyChanged();
   show("shell"); switchTab("Today"); toast("Sporto salė išsaugota ✓");
 }
 
@@ -833,108 +884,106 @@ function plannedWeekly(){
   return v;
 }
 function actualWeek(endDate=today()){
-  const v = {}; const add = (tags, n) => (tags||[]).forEach(t => v[t] = (v[t]||0) + n);
-  const S = sessions(), G = gyms(), M = load(K.manual, {});
-  for (let d = 0; d < 7; d++) {
-    const k = addDays(endDate, -d);
-    for (const r of S[k]?.steps || []) add(r.tags, r.plannedSets ? Number(r.completedSets)||0 : (r.status === "full" ? 1 : r.status === "partial" ? .5 : 0));
-    const g = G[k];
-    if (g?.status === "done") {
-      for (const it of gymItems(g.type, g)) {
-        const e = g.items?.[it.id];
-        const n = e ? (it.checklist ? (e.done ? 1 : 0) : (e.sets||[]).filter(s=>s.done).length) : (g.imported && !Object.keys(g.items||{}).length ? (it.sets||1) : 0);
-        add(it.tags, n);
-      }
-    }
-    if (M[k]) { add(["biceps"], +M[k].biceps||0); add(["triceps"], +M[k].triceps||0); }
+  const v = {};
+  for (const e of ledger(false)) {
+    const k = daysBetween(e.date, endDate); if (k < 0 || k > 6) continue;
+    for (const [t, n] of Object.entries(e.tags)) v[t] = (v[t]||0) + n;
   }
   return v;
 }
 
 /* ---------------- rendering: Today ---------------- */
-function weekStrip(){
-  const t = today(), monday = addDays(t, -WEEK.indexOf(dayKeyOf(t)));
-  const S = sessions(), G = gyms();
-  return `<div class="week" role="tablist" aria-label="Savaitės dienos">${WEEK.map((dk, i) => {
-    const d = addDays(monday, i);
-    const m = S[d]?.status, g = G[d]?.status === "done";
-    const cls = ["day", dk === selectedDay ? "sel" : "", d === t ? "today" : "", d < t ? "past" : ""].join(" ");
-    return `<button class="${cls}" type="button" role="tab" aria-selected="${dk===selectedDay}" data-act="day" data-day="${dk}">
-      <span class="dn">${DAY_SHORT[i]}</span><span class="dd">${+d.slice(8)}</span>
-      <span class="marks">${m === "done" ? '<i class="mk m"></i>' : m === "partial" ? '<i class="mk p"></i>' : ""}${g ? '<i class="mk g"></i>' : ""}</span>
-    </button>`; }).join("")}</div>`;
+function balanceBars(actual, planned){
+  const tags = BALANCE_TAGS.filter(t => planned[t]);
+  return `<div class="bars">${tags.map(tag => { const a = Math.round((actual[tag]||0)*10)/10, p = planned[tag]; const f = Math.min(1, a/p);
+    return `<div class="bar-row"><span class="bar-name">${TAG_LT[tag]||tag}</span><span class="bar"><i class="${f>=.8?"ok":f>=.4?"mid":"low"}" style="width:${(f*100).toFixed(0)}%"></i></span><span class="bar-val">${a} / ${p}</span></div>`; }).join("")}</div>`;
+}
+function planListHtml(steps){
+  const work = steps.filter(s => s.type !== "rest");
+  return `<ol class="plan-list">${work.map(s => `<li><div><b>${esc(s.title)}</b>${s.tier==="T1"?' <span class="tier T1">Svarbiausia</span>':""}</div>
+    <span class="tiny muted">${fmt(s.slotSec)}${s.sets ? " · "+s.sets+" × "+esc(s.reps||"") : ""}</span>
+    ${s.parts?.length ? `<span class="tiny muted">Supersetas: ${esc(s.parts.map(p=>p.title).join(" + "))}</span>` : ""}<div>${Technique.links(s)}</div></li>`).join("")}</ol>`;
 }
 function renderToday(){
-  if (!P) return;
-  const t = today(), todayKey = dayKeyOf(t);
-  selectedDay = selectedDay || todayKey;
-  const isToday = selectedDay === todayKey;
-  const date = isToday ? t : nextDateFor(selectedDay);
-  const day = buildMorning(selectedDay, date);
-  const S = sessions(), done = isToday && S[t]?.status === "done" ? S[t] : null;
+  if (!P || !CAT) return;
+  const t = today();
+  const S = sessions(), done = S[t]?.status === "done" ? S[t] : null;
   const active = load(K.active, null);
   const activeValid = active && active.date === t;
   if (active && !activeValid) localStorage.removeItem(K.active);
+  const day = buildMorning(t);
   const work = day.steps.filter(s => s.type !== "rest");
   const fatigue = settings.fatigue?.date === t ? settings.fatigue.value : "";
   const deload = deloadSignal();
+  const variant = settings.variant?.date === t ? settings.variant.n || 0 : 0;
+  const wd = DAY_LONG[WEEK.indexOf(dayKeyOf(t))];
 
   let html = `<header class="top">
-      <div><div class="eyebrow">${isToday ? "Šiandien · " + prettyDate(t) : "Peržiūra · " + prettyDate(date)}</div>
-      <h1 id="todayTitle">${DAY_LONG[WEEK.indexOf(selectedDay)]}</h1></div>
-    </header>${weekStrip()}`;
+      <div><div class="eyebrow">${wd} · ${prettyDate(t)}</div>
+      <h1 id="todayTitle">Šiandien</h1></div>
+    </header>`;
 
   if (activeValid) {
     const tt = total(active.day.steps);
     html += `<section class="card resume">
-      <div><div class="eyebrow">Nebaigta treniruotė</div><b>${esc(active.day.label)} · liko ${fmt(tt - active.elapsed)}</b></div>
+      <div><div class="eyebrow">Nebaigta treniruotė</div><b>${esc(active.day.focus || active.day.label)} · liko ${fmt(tt - active.elapsed)}</b></div>
       <div class="row"><button class="btn primary" type="button" data-act="resume">Tęsti</button>
       <button class="btn" type="button" data-act="discardActive">Atmesti</button></div></section>`;
   }
-  if (deload && isToday) html += `<section class="card notice"><b>Siūloma lengvesnė savaitė</b><p class="tiny">${esc(deload)} 7 dienas: mažiau serijų, tas pats svoris.</p>
+  if (deload) html += `<section class="card notice"><b>Siūloma lengvesnė savaitė</b><p class="tiny">${esc(deload)} 7 dienas: mažiau serijų, tas pats svoris.</p>
     <button class="btn small" type="button" data-act="lightOn">Įjungti lengvesnę savaitę</button></section>`;
 
-  // morning card
   const capOpts = [0, 20, 15].filter(c => !c || c*60 < day.baseSec);
+  const doneRows = done ? (done.steps || []) : null;
   html += `<section class="card morning">
-    <div class="card-head"><div><div class="eyebrow">Rytinė treniruotė · su laikmačiu</div>
-      <h2>${esc(day.focus || "Rytinė treniruotė")}</h2></div>
-      <div class="dur"><b>${mins(day.totalSec)}</b><span>min</span></div></div>
+    <div class="card-head"><div><div class="eyebrow">Rytinė treniruotė · pagal savaitės balansą</div>
+      <h2>${esc(done ? "Šiandien atlikta" : day.focus)}</h2></div>
+      <div class="dur"><b>${mins(done ? (done.durationSec || day.totalSec) : day.totalSec)}</b><span>min</span></div></div>
     ${done ? `<p class="done-line">✓ Atlikta ${done.savedAt ? new Date(done.savedAt).toLocaleTimeString("lt-LT",{hour:"2-digit",minute:"2-digit"}) : ""}${done.durationSec ? " · " + mins(done.durationSec) + " min" : ""}</p>` : ""}
-    <div class="opt-label">Kiek turi laiko?</div>
+    ${!done && day.why.length ? `<ul class="notes why">${day.why.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+    ${done ? "" : `<div class="opt-label">Kiek turi laiko?</div>
     <div class="chips" role="radiogroup" aria-label="Laiko riba">${capOpts.map(c => `<button type="button" role="radio" aria-checked="${capToday()===c}" class="chip${capToday()===c?" on":""}" data-act="cap" data-v="${c}">${c ? c+" min" : "Visa · "+mins(day.baseSec)+" min"}</button>`).join("")}</div>
-    ${isToday ? `<div class="opt-label">Kaip jautiesi?</div>
-    <div class="chips" role="radiogroup" aria-label="Savijauta">${FATIGUE.map(([v,l]) => `<button type="button" role="radio" aria-checked="${fatigue===v}" class="chip${fatigue===v?" on":""}" data-act="fatigue" data-v="${v}">${l}</button>`).join("")}</div>` : ""}
-    ${day.notes.length ? `<ul class="notes">${day.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
-    <button class="btn ${done ? "" : "primary"} block big" type="button" data-act="start">${done ? "Daryti dar kartą" : "Pradėti"} · ${fmt(day.totalSec)}</button>
-    <details class="plan"><summary>${work.length} pratimai · įranga ir eiga</summary>
-      <div class="chips static">${day.equipment.map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div>
-      <ol class="plan-list">${work.map(s => `<li><div><b>${esc(s.title)}</b>${s.tier==="T1"?' <span class="tier T1">Svarbiausia</span>':""}</div>
-        <span class="tiny muted">${fmt(s.slotSec)}${s.sets ? " · "+s.sets+" × "+esc(s.reps||"") : ""}</span>
-        ${s.parts?.length ? `<span class="tiny muted">Supersetas: ${esc(s.parts.map(p=>p.title).join(" + "))}</span>` : ""}<div>${Technique.links(s)}</div></li>`).join("")}</ol>
+    <div class="opt-label">Kaip jautiesi?</div>
+    <div class="chips" role="radiogroup" aria-label="Savijauta">${FATIGUE.map(([v,l]) => `<button type="button" role="radio" aria-checked="${fatigue===v}" class="chip${fatigue===v?" on":""}" data-act="fatigue" data-v="${v}">${l}</button>`).join("")}</div>`}
+    ${!done && day.notes.length ? `<ul class="notes">${day.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+    ${done ? "" : `<button class="btn primary block big" type="button" data-act="start">Pradėti · ${fmt(day.totalSec)}</button>
+    ${activeValid ? "" : `<div class="row wrap center-row"><button class="link" type="button" data-act="planVariant">↻ Kitas variantas</button>${variant ? `<button class="link" type="button" data-act="variantReset">Grąžinti pradinį</button>` : ""}</div>`}`}
+    <details class="plan"${done ? " open" : ""}><summary>${done ? doneRows.length + " pratimai · kas atlikta" : work.length + " pratimai · įranga ir eiga"}</summary>
+      ${done ? `<ul class="plan-list">${doneRows.map(r => `<li><div><b>${esc(r.title)}</b></div><span class="tiny muted">${r.status === "full" ? "✓ atlikta" : r.status === "partial" ? "dalinai" : "praleista"}${r.plannedSets ? " · " + (r.completedSets||0) + "/" + r.plannedSets + " ser." : ""}</span></li>`).join("")}</ul>`
+      : `<div class="chips static">${day.equipment.map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div>${planListHtml(day.steps)}`}
       <a href="../technique.html?v=2" style="color:inherit">Visų pratimų technika ↗</a>
     </details>
   </section>`;
 
-  // gym card
-  if (isToday) html += gymHomeCard();
+  html += gymHomeCard();
+
+  const tm = previewTomorrow(done ? null : day);
+  html += `<section class="card tomorrow">
+    <div class="card-head"><div><div class="eyebrow">Rytoj · preliminariai</div><h2>${esc(tm.focus)}</h2></div>
+      <div class="dur"><b>${mins(tm.totalSec)}</b><span>min</span></div></div>
+    <p class="tiny muted">${esc(tm.steps.filter(s => s.type !== "rest").map(s => s.title).join(" · "))}</p>
+    <p class="tiny muted">Rytojaus planas persiskaičiuos pagal tai, ką šiandien iš tikrųjų atliksi (ir ar būsi salėje).</p>
+  </section>`;
+
+  html += `<section class="card"><div class="card-head"><div><div class="eyebrow">Paskutinės 7 dienos</div><h2>Savaitės balansas</h2></div></div>
+    <details class="plan"><summary>Serijos pagal raumenų grupes, palyginus su savaitės tikslu</summary>${balanceBars(actualWeek(), targets())}</details></section>`;
   $("#tabToday").innerHTML = html;
 }
 function gymHomeCard(){
   const t = today(), rec = gyms()[t], last = lastGymDone(addDays(t, 1)), sug = suggestedGym(), other = sug === "A" ? "B" : "A";
   const planTitle = type => (gymPlanRaw(type)?.title || "").replace(/^Sporto salė [AB]\s*[–-]\s*/, "");
   const since = last ? daysBetween(last.date, t) : null;
+  const y = gyms()[addDays(t,-1)];
   let body;
   if (rec?.status === "in_progress") body = `<button class="btn primary block big" type="button" data-act="gym" data-type="${rec.type}">Tęsti Gym ${rec.type}</button>`;
   else if (rec?.status === "done") body = `<p class="done-line">✓ Gym ${rec.type} atlikta šiandien</p><button class="btn block" type="button" data-act="gym" data-type="${rec.type}">Peržiūrėti / taisyti</button>`;
   else body = `<div class="gym-choice">
-      <button class="btn primary" type="button" data-act="gym" data-type="${sug}"><b>Gym ${sug}</b><small>${esc(planTitle(sug))}</small><em>rekomenduojama</em></button>
+      <button class="btn primary" type="button" data-act="gym" data-type="${sug}"><b>Gym ${sug}</b><small>${esc(planTitle(sug))}</small><em>pagal eilę</em></button>
       <button class="btn" type="button" data-act="gym" data-type="${other}"><b>Gym ${other}</b><small>${esc(planTitle(other))}</small></button>
     </div>
-    ${since !== null && since < 3 ? `<p class="tiny warn-text">Paskutinė salė prieš ${since} d. Programa rekomenduoja bent 72 val. tarpą.</p>` : ""}
     <div class="row wrap">
-      <button class="link" type="button" data-act="gymPlan">${rec?.status === "planned" ? "✓ Planuoju šiandien (atšaukti)" : "Planuoju vėliau šiandien"}</button>
-      <button class="link" type="button" data-act="gymYesterday">${gyms()[addDays(t,-1)]?.status === "done" ? "✓ Vakar buvau (atšaukti)" : "Vakar buvau salėje"}</button>
+      <button class="link" type="button" data-act="gymPlan">${rec?.status === "planned" ? "✓ Eisiu šiandien vėliau (atšaukti)" : "Eisiu šiandien vėliau"}</button>
+      <button class="link" type="button" data-act="gymYesterday">${y?.status === "done" ? "✓ Vakar buvau (atšaukti)" : "Vakar buvau salėje"}</button>
     </div>`;
   return `<section class="card gymcard">
     <div class="card-head"><div><div class="eyebrow">Sporto salė · be laikmačio</div>
@@ -945,8 +994,7 @@ function gymHomeCard(){
 
 /* ---------------- rendering: Progress ---------------- */
 function renderProgress(){
-  const planned = plannedWeekly(), actual = actualWeek(), deload = deloadSignal();
-  const tags = BALANCE_TAGS.filter(t => planned[t]);
+  const planned = targets(), actual = actualWeek(), deload = deloadSignal();
   const L = lifts();
   const exList = Object.entries(L).filter(([,l]) => l.length).sort((a,b) => b[1][b[1].length-1].date.localeCompare(a[1][a[1].length-1].date));
   const S = sessions(), G = gyms(), t = today();
@@ -963,9 +1011,8 @@ function renderProgress(){
   </div><p class="tiny muted legend"><i class="mk m"></i> rytas <i class="mk p"></i> dalinai <i class="mk g"></i> sporto salė</p></section>`;
 
   html += `<section class="card"><h2>Savaitės apimtis</h2>
-    <p class="tiny muted">Atliktos serijos per 7 d., palyginus su savaitės planu (rytai + Gym A + Gym B). Skaičiuojama tik tai, kas pažymėta atlikta.</p>
-    <div class="bars">${tags.map(tag => { const a = Math.round((actual[tag]||0)*10)/10, p = planned[tag]; const f = Math.min(1, a/p);
-      return `<div class="bar-row"><span class="bar-name">${TAG_LT[tag]||tag}</span><span class="bar"><i class="${f>=.8?"ok":f>=.4?"mid":"low"}" style="width:${(f*100).toFixed(0)}%"></i></span><span class="bar-val">${a} / ${p}</span></div>`; }).join("")}</div>
+    <p class="tiny muted">Atliktos serijos per 7 d., palyginus su savaitės tikslu (rytai + Gym A + Gym B). Skaičiuojama tik tai, kas pažymėta atlikta. Pagal šį balansą sudaroma kiekviena rytinė treniruotė.</p>
+    ${balanceBars(actual, planned)}
   </section>`;
 
   html += `<section class="card"><h2>Pratimų istorija</h2>${exList.length ? `<div class="ex-list">${exList.map(([k, l]) => exRow(k, l)).join("")}</div>` : `<p class="muted">Įrašų dar nėra. Įrašyk svorį ir pakartojimus treniruotės metu – čia atsiras tavo progresas.</p>`}</section>`;
@@ -1001,10 +1048,11 @@ function renderSettings(){
   <section class="card">
     ${tog("sound","Garso signalai","Pratimų pradžia, poilsis, 3-2-1")}
     ${tog("voice","Pratimų pavadinimai balsu","Angliškai, rytinėje treniruotėje")}
-    ${tog("gymTrimT3","Sporto salės dieną trumpinti rytą","Išimami papildomi (T3) pratimai")}
+    ${tog("gymTrimT3","Sporto salės dieną trumpinti rytą","Neįtraukiami papildomi (T3) pratimai")}
     <label class="toggle"><span><b>Lengvesnė savaitė</b><small>${lightActive() ? "Įjungta iki " + prettyDate(settings.lightUntil) : "7 dienos: mažiau serijų, tas pats svoris"}</small></span>
       <input type="checkbox" data-act="light"${lightActive() ? " checked" : ""}><i></i></label>
   </section>
+  ${ghSettingsHtml()}
   <section class="card"><h2>Atsarginė kopija</h2>
     <p class="tiny muted">Duomenys saugomi tik šiame telefone. Kartais pasidaryk kopiją – ją galėsi atkurti kitame telefone ar naršyklėje.</p>
     <div class="row wrap"><button class="btn" type="button" data-act="export">Atsisiųsti kopiją</button>
@@ -1019,6 +1067,183 @@ function renderSettings(){
   ${installPrompt ? `<section class="card"><button class="btn primary block" type="button" data-act="install">Įdiegti į pradžios ekraną</button></section>` : ""}
   <p class="tiny muted center">Programa veikia ir be interneto, kai bent kartą atidaryta.</p>`;
   if (navigator.storage?.persisted) navigator.storage.persisted().then(p => { const el = $("#persistInfo"); if (el) el.textContent = p ? "Naršyklė pažadėjo duomenų netrinti automatiškai." : "Patarimas: įdiek programėlę į pradžios ekraną – tada naršyklė duomenų netrins."; });
+}
+
+/* ---------------- GitHub history (data/history.json + data/HISTORY.md) ---------------- */
+const GH_DEFAULT = {repo:"mikula8989/workout-app", branch:"main", dir:"data", token:"", lastSync:"", lastHash:"", dirty:false, status:"", statusKind:""};
+let gh = Object.assign({}, GH_DEFAULT, load(K.github, {}));
+let ghBusy = false, ghAgain = false, ghTimer = null;
+const saveGh = () => save(K.github, gh);
+function ghSetStatus(text, kind){
+  gh.status = text; gh.statusKind = kind || ""; saveGh();
+  const el = $("#ghStatus"); if (el) { el.textContent = text; el.dataset.state = kind || ""; }
+}
+function historyChanged(){
+  gh.dirty = true; saveGh();
+  if (gh.token) { clearTimeout(ghTimer); ghTimer = setTimeout(() => ghPush(), 1500); }
+}
+async function ghApi(path, opts={}){
+  const r = await fetch("https://api.github.com/repos/" + gh.repo + path, {
+    method: opts.method || "GET", cache: "no-store",
+    headers: {"Accept": opts.raw ? "application/vnd.github.raw+json" : "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
+      ...(gh.token ? {"Authorization": "Bearer " + gh.token} : {}), ...(opts.body ? {"Content-Type": "application/json"} : {})},
+    ...(opts.body ? {body: JSON.stringify(opts.body)} : {})
+  });
+  if (!r.ok) {
+    const j = await r.json().catch(() => ({}));
+    const e = new Error("GitHub " + r.status + ": " + (j.message || r.statusText)); e.status = r.status; throw e;
+  }
+  return opts.raw ? r.text() : r.json();
+}
+function historySnapshot(){
+  return {app:"workout-app-v2", schema:1, updatedAt:new Date().toISOString(),
+    description:"Treniruočių istorija: rytinės treniruotės, sporto salė, svoriai ir pakartojimai. Sinchronizuojama iš programėlės.",
+    sessions:sessions(), gym:gyms(), lifts:lifts(), manual:load(K.manual, {}), targets:targets()};
+}
+// Remote history fills in dates this phone does not have; local records always win.
+function mergeHistory(remote){
+  if (!remote || remote.app !== "workout-app-v2") return 0;
+  let added = 0;
+  const fill = (key, src) => { const local = load(key, {}); for (const [d, v] of Object.entries(src || {})) if (!local[d]) { local[d] = v; added++; } save(key, local); };
+  fill(K.sessions, remote.sessions); fill(K.gym, remote.gym); fill(K.manual, remote.manual);
+  const L = lifts();
+  for (const [k, list] of Object.entries(remote.lifts || {})) {
+    const mine = L[k] || [];
+    for (const e of list || []) if (e?.date && !mine.some(x => x.date === e.date)) { mine.push(e); added++; }
+    mine.sort((a, b) => a.date.localeCompare(b.date)); L[k] = mine.slice(-60);
+  }
+  save(K.lifts, L);
+  return added;
+}
+function setsText(sets){
+  return sets.map(s => (s.kg ? s.kg + "×" : "") + (s.reps || "?")).join(", ");
+}
+function historyMarkdown(){
+  const S = sessions(), G = gyms(), M = load(K.manual, {}), L = lifts();
+  const dates = [...new Set([...Object.keys(S), ...Object.keys(G).filter(d => ["done","in_progress"].includes(G[d]?.status)), ...Object.keys(M)])].sort().reverse();
+  const cell = v => String(v ?? "").replace(/\|/g, "/").replace(/\n/g, " ");
+  const liftOn = (title, date) => (L[canonKey(title)] || []).find(e => e.date === date);
+  const tg = targets(), act = actualWeek();
+  let md = `# Treniruočių istorija\n\nAutomatiškai atnaujinama iš programėlės. Paskutinis atnaujinimas: ${today()} ${new Date().toLocaleTimeString("lt-LT", {hour:"2-digit", minute:"2-digit"})}.\n\n`;
+  md += `## Savaitės balansas (paskutinės 7 d.)\n\n| Raumenų grupė | Atlikta serijų | Tikslas |\n|---|---:|---:|\n`;
+  for (const t of BALANCE_TAGS.filter(t => tg[t])) md += `| ${TAG_LT[t] || t} | ${Math.round((act[t] || 0)*10)/10} | ${tg[t]} |\n`;
+  md += `\n## Dienos\n`;
+  for (const d of dates) {
+    md += `\n### ${d}, ${DAY_LONG[WEEK.indexOf(dayKeyOf(d))].toLowerCase()}\n`;
+    const s = S[d];
+    if (s) {
+      md += `\n**Rytinė treniruotė**${s.durationSec ? ` · ${mins(s.durationSec)} min${s.plannedSec ? " iš " + mins(s.plannedSec) : ""}` : ""}${s.status === "partial" ? " · dalinai" : ""}\n\n| Pratimas | Atlikta | Rezultatas |\n|---|---|---|\n`;
+      for (const r of s.steps || []) {
+        const lf = liftOn(r.title, d);
+        const res = lf ? `${lf.w !== "" && lf.w != null ? fmtW(lf.w) + " × " : ""}${(lf.reps || []).join("/") || ""}` : "";
+        const st = r.status === "full" ? "✓" : r.status === "partial" ? "dalinai" : "praleista";
+        md += `| ${cell(r.title)} | ${st}${r.plannedSets ? ` ${r.completedSets || 0}/${r.plannedSets} ser.` : ""} | ${cell(res)} |\n`;
+      }
+    }
+    const g = G[d];
+    if (g && ["done","in_progress"].includes(g.status)) {
+      md += `\n**Sporto salė ${g.type}**${g.status === "done" ? "" : " · nebaigta"}${g.quick ? " · pažymėta be detalių" : ""}\n`;
+      const rows = [];
+      for (const it of gymItems(g.type, g)) {
+        const e = g.items?.[it.id]; if (!e) continue;
+        if (e.skipped) { rows.push(`| ${cell(it.title)} | praleista | |`); continue; }
+        if (it.checklist) { if (e.done) rows.push(`| ${cell(it.title)} | ✓ | |`); continue; }
+        const done = (e.sets || []).filter(x => x.done);
+        if (!done.length) continue;
+        const rir = minNum(done.map(x => x.rir));
+        rows.push(`| ${cell(it.title)} | ${done.length} ser. | ${cell(setsText(done))}${rir !== "" ? " (RIR " + rir + ")" : ""}${Number(e.pain) >= 1 ? " · skausmas " + e.pain + "/10" : ""}${e.note ? " · " + cell(e.note) : ""} |`);
+      }
+      if (rows.length) md += `\n| Pratimas | Serijos | kg × kartai |\n|---|---|---|\n${rows.join("\n")}\n`;
+    }
+    if (M[d] && (M[d].biceps || M[d].triceps)) md += `\nRankų serijos ne programoje: bicepsai ${M[d].biceps || 0}, tricepsai ${M[d].triceps || 0}\n`;
+  }
+  return md;
+}
+function hashText(t){ let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); }
+async function ghPull(){
+  try { return JSON.parse(await ghApi(`/contents/${gh.dir}/history.json?ref=${encodeURIComponent(gh.branch)}`, {raw:true})); }
+  catch (e) { if (e.status === 404) return null; throw e; }
+}
+async function ghPush(force){
+  if (!gh.token) return;
+  if (ghBusy) { ghAgain = true; return; }
+  ghBusy = true; ghSetStatus("Siunčiama į GitHub…", "loading");
+  try {
+    const added = mergeHistory(await ghPull());
+    if (added) { TARGETS = null; if (!$("#shell").classList.contains("hidden")) switchTab(currentTab); }
+    const snap = historySnapshot();
+    const json = JSON.stringify(snap, null, 1) + "\n";
+    const md = historyMarkdown();
+    const hash = hashText(JSON.stringify({...snap, updatedAt:""}) + md.replace(/Paskutinis atnaujinimas:[^\n]*/, ""));
+    if (hash === gh.lastHash && !force) { gh.dirty = false; ghSetStatus("✓ GitHub istorija naujausia · " + new Date().toLocaleTimeString("lt-LT", {hour:"2-digit", minute:"2-digit"}), "ok"); return; }
+    for (let attempt = 0; ; attempt++) {
+      const ref = await ghApi(`/git/ref/heads/${encodeURIComponent(gh.branch)}`);
+      const head = ref.object.sha;
+      const commit = await ghApi(`/git/commits/${head}`);
+      const tree = await ghApi(`/git/trees`, {method:"POST", body:{base_tree:commit.tree.sha, tree:[
+        {path:`${gh.dir}/history.json`, mode:"100644", type:"blob", content:json},
+        {path:`${gh.dir}/HISTORY.md`, mode:"100644", type:"blob", content:md}]}});
+      const nc = await ghApi(`/git/commits`, {method:"POST", body:{message:`Treniruočių istorija ${today()}`, tree:tree.sha, parents:[head]}});
+      try { await ghApi(`/git/refs/heads/${encodeURIComponent(gh.branch)}`, {method:"PATCH", body:{sha:nc.sha}}); break; }
+      catch (e) { if (e.status === 422 && attempt < 2) continue; throw e; }
+    }
+    gh.lastHash = hash; gh.lastSync = new Date().toISOString(); gh.dirty = false;
+    ghSetStatus("✓ Išsaugota GitHub · " + new Date().toLocaleTimeString("lt-LT", {hour:"2-digit", minute:"2-digit"}), "ok");
+  } catch (e) {
+    gh.dirty = true;
+    ghSetStatus("Nepavyko išsaugoti GitHub: " + e.message + (e.status === 401 ? " (patikrink raktą)" : e.status === 403 || e.status === 404 ? " (raktui reikia Contents: Read and write šiai repozitorijai)" : ""), "error");
+  } finally {
+    ghBusy = false; saveGh();
+    if (ghAgain) { ghAgain = false; ghPush(); }
+  }
+}
+async function ghConnect(){
+  const token = $("#ghToken")?.value.trim(), repo = $("#ghRepo")?.value.trim() || GH_DEFAULT.repo, branch = $("#ghBranch")?.value.trim() || "main";
+  if (!token && !gh.token) { ghSetStatus("Įvesk GitHub prieigos raktą.", "error"); return; }
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { ghSetStatus("Repozitorija turi būti formatu savininkas/pavadinimas.", "error"); return; }
+  const prev = {...gh};
+  gh.repo = repo; gh.branch = branch; if (token) gh.token = token;
+  if (prev.repo !== repo || prev.branch !== branch) gh.lastHash = "";
+  ghSetStatus("Tikrinama GitHub prieiga…", "loading");
+  try {
+    const info = await ghApi("");
+    if (!info.permissions?.push) throw Object.assign(new Error("raktas neturi rašymo teisės"), {status:403});
+    saveGh(); renderSettings();
+    await ghPush(true);
+  } catch (e) {
+    Object.assign(gh, {token:prev.token, repo:prev.repo, branch:prev.branch}); saveGh();
+    ghSetStatus("Nepavyko prisijungti: " + e.message, "error"); renderSettings();
+  }
+}
+async function ghRestore(){
+  ghSetStatus("Atsisiunčiama iš GitHub…", "loading");
+  try {
+    const remote = await ghPull();
+    if (!remote) { ghSetStatus("GitHub dar nėra istorijos failo.", "error"); return; }
+    const n = mergeHistory(remote); TARGETS = null;
+    ghSetStatus(n ? `Atkurta iš GitHub: ${n} nauji įrašai.` : "Visi GitHub įrašai jau yra šiame telefone.", "ok");
+    toast(n ? `Atkurta ${n} įrašų` : "Nieko naujo");
+  } catch (e) { ghSetStatus("Nepavyko atsisiųsti: " + e.message, "error"); }
+}
+function ghDisconnect(){ gh.token = ""; gh.lastHash = ""; saveGh(); ghSetStatus("GitHub atjungtas. Raktas ištrintas iš telefono.", ""); renderSettings(); }
+function ghSettingsHtml(){
+  const url = `https://github.com/${gh.repo}/blob/${gh.branch}/${gh.dir}/HISTORY.md`;
+  return `<section class="card gh"><h2>Istorija GitHub</h2>
+    <p class="tiny muted">Po kiekvienos treniruotės istorija automatiškai įrašoma į <b>${esc(gh.repo)}</b>: <code>${esc(gh.dir)}/HISTORY.md</code> (patogu skaityti – data, pratimai, serijos, kg × kartai) ir <code>${esc(gh.dir)}/history.json</code> (pilni duomenys, iš jų galima atkurti kitame telefone).
+    ${gh.repo === GH_DEFAULT.repo ? "<b>Ši repozitorija vieša</b> – įrašus galės matyti kiti. Jei nori privatumo, nurodyk savo privačią repozitoriją." : ""}</p>
+    ${gh.token ? `<p class="tiny">Prijungta: <b>${esc(gh.repo)}</b> · šaka <b>${esc(gh.branch)}</b>${gh.lastSync ? " · paskutinis įrašas " + new Date(gh.lastSync).toLocaleString("lt-LT", {month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"}) : ""}</p>
+      <div class="row wrap"><button class="btn small primary" type="button" data-act="ghSync">Įrašyti dabar</button>
+      <a class="btn small" href="${esc(url)}" target="_blank" rel="noopener">Atidaryti HISTORY.md ↗</a>
+      <button class="btn small" type="button" data-act="ghRestore">Atkurti iš GitHub</button>
+      <button class="btn small" type="button" data-act="ghDisconnect">Atjungti</button></div>`
+    : `<label class="field">Repozitorija<input id="ghRepo" value="${esc(gh.repo)}" autocomplete="off" spellcheck="false"></label>
+      <label class="field">Šaka<input id="ghBranch" value="${esc(gh.branch)}" autocomplete="off" spellcheck="false"></label>
+      <label class="field">GitHub fine-grained token<input id="ghToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+      <p class="tiny muted">Raktą susikurk GitHub → Settings → Developer settings → Fine-grained tokens: tik šiai repozitorijai, teisė <b>Contents: Read and write</b>. Raktas saugomas tik šiame telefone ir neįtraukiamas į atsarginę kopiją.</p>
+      <div class="row wrap"><button class="btn small primary" type="button" data-act="ghConnect">Prijungti</button>
+      <button class="btn small" type="button" data-act="ghRestore">Atkurti iš GitHub (be rakto, vieša repo)</button></div>`}
+    <p id="ghStatus" class="tiny gh-status" data-state="${esc(gh.statusKind)}">${esc(gh.status || (gh.token && gh.dirty ? "Yra neišsiųstų pakeitimų." : ""))}</p>
+  </section>`;
 }
 
 /* ---------------- navigation ---------------- */
@@ -1049,17 +1274,18 @@ document.addEventListener("click", e => {
   const act = el.dataset.act;
   if (["setting","light","import","variant","gPain","gNote","fatigueSelect"].includes(act)) return; // change handlers
   switch (act) {
-    case "day": selectedDay = el.dataset.day; renderToday(); break;
+    case "planVariant": { const n = settings.variant?.date === today() ? (settings.variant.n || 0) + 1 : 1; settings.variant = {date:today(), n}; saveSettings(); renderToday(); break; }
+    case "variantReset": settings.variant = null; saveSettings(); renderToday(); break;
     case "cap": settings.cap = +el.dataset.v; settings.capDate = today(); saveSettings(); renderToday(); break;
     case "fatigue": settings.fatigue = {value:el.dataset.v, date:today()}; saveSettings(); renderToday(); break;
-    case "start": startMorning(selectedDay); break;
+    case "start": startMorning(); break;
     case "resume": resumeMorning(); break;
     case "discardActive": sheet("Atmesti nebaigtą treniruotę?", "<p class='muted'>Neišsaugota eiga bus prarasta.</p>", [["Atmesti","danger",() => { localStorage.removeItem(K.active); renderToday(); }],["Palikti","",()=>{}]]); break;
     case "lightOn": settings.lightUntil = addDays(today(), 6); settings.lastLightStart = today(); saveSettings(); toast("Lengvesnė savaitė įjungta"); currentTab === "Progress" ? renderProgress() : renderToday(); break;
     case "lightOff": settings.lightUntil = ""; saveSettings(); renderProgress(); break;
     case "gym": startGym(el.dataset.type); break;
-    case "gymPlan": { const G = gyms(), t = today(); if (G[t]?.status === "planned") delete G[t]; else if (!G[t]) G[t] = {type:suggestedGym(), status:"planned", items:{}, order:[]}; save(K.gym, G); renderToday(); break; }
-    case "gymYesterday": { const G = gyms(), y = addDays(today(), -1); if (G[y]?.status === "done") delete G[y]; else G[y] = {type:suggestedGym(), status:"done", items:{}, order:[], quick:true}; save(K.gym, G); renderToday(); break; }
+    case "gymPlan": { const G = gyms(), t = today(); if (G[t]?.status === "planned") G[t] = {...G[t], status:"skipped", updatedAt:new Date().toISOString()}; else if (!G[t] || G[t].status === "skipped") G[t] = {type:suggestedGym(), status:"planned", items:G[t]?.items || {}, order:[], updatedAt:new Date().toISOString()}; save(K.gym, G); historyChanged(); renderToday(); break; }
+    case "gymYesterday": { const G = gyms(), y = addDays(today(), -1); if (G[y]?.status === "done") G[y] = {...G[y], status:"skipped", updatedAt:new Date().toISOString()}; else G[y] = {type:suggestedGym(), status:"done", items:G[y]?.items || {}, order:[], quick:true, updatedAt:new Date().toISOString()}; save(K.gym, G); historyChanged(); renderToday(); break; }
     case "zoom": $("#zoomImg").src = el.dataset.src; $("#zoom").classList.remove("hidden"); break;
     case "logSame": fillLogFromPlaceholders(el.closest(".log-block")); break;
     case "reviewSet": $$("button", el.parentElement).forEach(b => { b.classList.toggle("on", b === el); b.setAttribute("aria-checked", b === el); }); break;
@@ -1071,9 +1297,13 @@ document.addEventListener("click", e => {
     case "gLater": gymMutate(rec => { const items = gymItems(rec.type, rec).map(x => x.original || x.id); const id = el.dataset.id; rec.order = [...items.filter(x => x !== id), id]; gymOpenId = null; }); toast("Perkelta į galą"); break;
     case "manualSave": { const d = $("#mDate").value, b = +($("#mB").value||0), tr = +($("#mT").value||0);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > today() || b < 0 || tr < 0 || b > 30 || tr > 30) { toast("Patikrink datą ir skaičius"); break; }
-      const M = load(K.manual, {}); M[d] = {biceps:b, triceps:tr}; save(K.manual, M); toast("Išsaugota"); renderProgress(); break; }
+      const M = load(K.manual, {}); M[d] = {biceps:b, triceps:tr}; save(K.manual, M); historyChanged(); toast("Išsaugota"); renderProgress(); break; }
     case "export": exportData(); break;
     case "reimport": { const s = importV1(true); toast(`Perkelta: ${s.lifts} pratimų įrašų, ${s.gym} salės d., ${s.sessions} rytų`); renderSettings(); break; }
+    case "ghConnect": ghConnect(); break;
+    case "ghSync": ghPush(true); break;
+    case "ghRestore": ghRestore().then(() => renderSettings()); break;
+    case "ghDisconnect": ghDisconnect(); break;
     case "install": installPrompt?.prompt(); installPrompt = null; renderSettings(); break;
   }
 });
@@ -1119,7 +1349,7 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instal
 
 function exportData(){
   const data = {app:"workout-app-v2", version:VERSION, exportedAt:new Date().toISOString(), data:{}};
-  for (const k of Object.values(K)) if (k !== K.program) data.data[k] = load(k, null);
+  for (const k of Object.values(K)) if (![K.program, K.planner, K.github].includes(k)) data.data[k] = load(k, null);
   const blob = new Blob([JSON.stringify(data, null, 1)], {type:"application/json"});
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "treniruotes-kopija-"+today()+".json"; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -1129,7 +1359,7 @@ function importData(file){
   file.text().then(txt => {
     const d = JSON.parse(txt); if (d.app !== "workout-app-v2" || !d.data) throw new Error("format");
     sheet("Atkurti iš kopijos?", `<p class="muted">Kopija iš ${esc(String(d.exportedAt||"").slice(0,10))}. Dabartiniai v2 duomenys bus pakeisti.</p>`, [
-      ["Atkurti", "primary", () => { for (const [k, v] of Object.entries(d.data)) if (k.startsWith("wa2.") && v != null) save(k, v);
+      ["Atkurti", "primary", () => { for (const [k, v] of Object.entries(d.data)) if (k.startsWith("wa2.") && k !== K.github && v != null) save(k, v); historyChanged();
         settings = Object.assign(settings, load(K.settings, {})); toast("Atkurta ✓"); switchTab("Today"); }],
       ["Atšaukti", "", () => {}]
     ]);
@@ -1153,10 +1383,12 @@ async function boot(){
     navigator.serviceWorker.register(worker).then(reg => { reg.active?.postMessage("ensure-cache"); navigator.serviceWorker.ready.then(r => r.active?.postMessage("ensure-cache")); }).catch(()=>{});
   }
   navigator.storage?.persist?.().catch(()=>{});
+  if (gh.token && gh.dirty) setTimeout(() => ghPush(), 2500);
 }
+window.addEventListener("online", () => { if (gh.token && gh.dirty) ghPush(); });
 // midnight rollover: refresh Today when the date changes
 let lastDay = today();
-setInterval(() => { if (today() !== lastDay) { lastDay = today(); selectedDay = null; if (!$("#shell").classList.contains("hidden")) switchTab(currentTab); } }, 60000);
-window.WA2 = {get state(){ return A; }, buildMorning, buildTimeline, advise, scheme, gymItems, importV1, version:VERSION};
+setInterval(() => { if (today() !== lastDay) { lastDay = today(); if (!$("#shell").classList.contains("hidden")) switchTab(currentTab); } }, 60000);
+window.WA2 = {get state(){ return A; }, buildMorning, previewTomorrow, buildTimeline, advise, scheme, gymItems, importV1, ledger, targets, historyMarkdown, historySnapshot, version:VERSION};
 boot();
 })();

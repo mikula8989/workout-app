@@ -243,3 +243,13 @@ body.in-session .toast{bottom:calc(150px + var(--safe-b))}
   h1{font-size:34px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* v3: dynamic plan */
+.notes.why{background:transparent;padding:0 0 0 18px;color:var(--muted);font-size:13px}
+.center-row{justify-content:center;margin-top:-6px}
+.card.tomorrow h2{font-size:17px}
+.card.gh .field{margin-bottom:8px}
+.card.gh code{font-size:12px;word-break:break-all}
+.gh-status{margin:8px 0 0;color:var(--muted)}
+.gh-status[data-state="ok"]{color:var(--ok, #5fbf7f)}
+.gh-status[data-state="error"]{color:var(--warn, #e0a050)}

@@ -4,7 +4,22 @@ Papildomas adresas `https://mikula8989.github.io/workout-app/v2/`
 
 Pagrindiniu adresu `/workout-app/` atidaroma ta pati V2 su tuo pačiu žurnalu. Ankstesnė versija pasiekiama per nustatymus arba `/workout-app/classic.html`.
 
-## Kas naujo
+## v3: treniruotė be savaitės dienų
+
+**Rytinė treniruotė sudaroma kiekvieną dieną iš naujo** (`v2/planner.js`, nustatymai – `planner.json`):
+- Nebėra pirmadienio, antradienio ir t. t. Pratimai sudėti į blokus (esami pratimai ir supersetai iš `program-overrides.json`).
+- Kiekvieną rytą skaičiuojama, kiek serijų kiekvienai raumenų grupei atlikta per paskutines 7 dienas (rytai + sporto salė + rankinis įrašas), ir lyginama su savaitės tikslu. Tikslai kol kas tokie patys kaip senojo savaitės šablono + Gym A + Gym B.
+- Treniruotė: kvėpavimas ir dubens dugnas → vienas pagrindinis jėgos blokas (rankos, pečiai, kojos namuose), kur trūksta daugiausia → kiti blokai pagal naudą per minutę → joga pabaigoje. Visada 25–30 min.
+- Atsigavimas: tie patys rankų raumenys ne dvi dienas iš eilės, keturgalviai – ne anksčiau nei po 3 d. nuo salės, salės dieną be bicepsų. Po ~6 dienų iš eilės – lengvesnė diena (daugiau mobilumo).
+- Privalomi pasikartojimai (ab wheel 2×, SLL 2×, hamstring sweeps 3× per savaitę ir pan.) gauna pirmenybę, kol neįvykdyti.
+- Planas tą dieną nesikeičia; „↻ Kitas variantas“ sudaro kitą derinį. Pažymėjus salę (šiandien ar vakar) planas iškart persiskaičiuoja. Rodomas ir rytojaus preliminarus planas.
+- Sporto salė – kada nori: A/B tik siūlomi pagal eilę, jokių priminimų.
+
+**Istorija GitHub** (Nustatymai → Istorija GitHub):
+- Su fine-grained raktu (tik šiai repozitorijai, Contents: Read and write) po kiekvienos treniruotės automatiškai įrašoma `data/HISTORY.md` (skaitoma lentelė: data, pratimai, serijos, kg × kartai, savaitės balansas) ir `data/history.json` (pilni duomenys).
+- „Atkurti iš GitHub“ – istorija naujame telefone. Raktas saugomas tik telefone ir neįtraukiamas į atsarginę kopiją.
+
+## Ankstesni pakeitimai (v2)
 
 **Rytinė treniruotė (su laikmačiu)**
 - Vienas didelis laikmatis dabartinei fazei (darbas / poilsis / pasiruošk / keisk pratimą / joga) ir „Liko“ viršuje. Trukmė visada sutampa su mygtuku „Pradėti“.
@@ -31,5 +46,4 @@ Pagrindiniu adresu `/workout-app/` atidaroma ta pati V2 su tuo pačiu žurnalu. 
 - Programos turinys imamas iš tų pačių `../program.json`, `../program-overrides.json`, `../gym-overrides.json` ir `../assets/`, todėl pratimų pakeitimai galioja abiem versijoms.
 
 ## Sąmoningai išimta
-- GitHub sinchronizacija su prieigos raktu (privatumas) – vietoj jos atsarginės kopijos failas.
 - Automatinis praleistų bicepsų/tricepsų „kompensavimas“ – vietoj jo aiški savaitės apimtis ir rankinis serijų įrašas.
