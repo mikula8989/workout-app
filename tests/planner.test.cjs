@@ -89,6 +89,14 @@ test('arms are not trained two days in a row', () => {
   }
 });
 
+test('no exercise block repeats on consecutive days (except breathing)', () => {
+  const {plans} = simulate(28, new Set([1,5,8,12,15,19,22,26]));
+  for (let i = 1; i < plans.length; i++) {
+    const rep = plans[i].blocks.filter(id => id !== 'pf' && plans[i-1].blocks.includes(id));
+    assert.deepEqual(rep, [], plans[i].date);
+  }
+});
+
 test('the plan is stable for a day and "Kitas variantas" changes it', () => {
   const entries = [];
   const a = Planner.plan({cat, cfg, date:'2027-02-01', entries, targets});
