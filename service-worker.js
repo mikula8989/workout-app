@@ -1,11 +1,11 @@
 const nested = self.location.pathname.endsWith("/v2/sw.js");
 const root = new URL(nested ? "../" : "./", self.location.href);
-const CACHE = "workout-app-v43-yogaclass";
+const CACHE = "workout-app-v44-yogaphotos";
 const urlFor = path => new URL(path, root).href;
 const shell = [
   "./","index.html","manifest.json","v2/","v2/index.html","v2/manifest.webmanifest",
   "v2/app.js?v=3.3.0","v2/planner.js?v=3.3.0","v2/style.css?v=3.3.0","program.json","planner.json","program-overrides.json","gym-overrides.json",
-  "technique.html","technique.js?v=39","technique.css?v=38","icon-192.png","icon-512.png",
+  "technique.html","technique.js?v=40","technique.css?v=38","icon-192.png","icon-512.png",
   "classic.html","style.css?v=36","app.js?v=38","adaptive.js?v=26","v25-runtime.js?v=37",
   "voice-cues.js?v=33","gym-journal.js?v=37","home-ui.js?v=34","github-sync.js?v=31"
 ].map(urlFor);
@@ -78,10 +78,12 @@ const photos = [
   "assets/poses/getup.webp",
   "assets/poses/gym.webp",
   "assets/poses/stretch.webp",
-  "assets/poses/reverse_warrior.webp",
-  "assets/exercises/yoga_flow_a_clean.webp",
-  "assets/exercises/yoga_flow_b_clean.webp",
-  "assets/poses/wide_fold.webp",
+  "assets/exercises/yoga_reverse_warrior.webp",
+  "assets/exercises/yoga_wide_fold.webp",
+  "assets/exercises/yoga_half_lift.webp",
+  "assets/exercises/yoga_high_lunge.webp",
+  "assets/exercises/yoga_upward_salute.webp",
+  "assets/exercises/yoga_side_bend.webp",
   "assets/poses/supine.webp"
 ].map(urlFor);
 
