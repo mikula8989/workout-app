@@ -41,6 +41,15 @@ guide("deep_squat_reach", "Zona", "Krūtininė nugaros dalis", "Kulnai lieka ant
 guide("goddess_squat", "Dirba", "Keturgalviai ir sėdmenys", "Pėdos į išorę. Keliai seka pėdas.");
 guide("warrior_ii", "Dirba", "Kairysis keturgalvis", "Kairė pėda priekyje. Žiūrėk per kairį delną.");
 guide("warrior_right", "Dirba", "Dešinysis keturgalvis", "Dešinė pėda priekyje. Žiūrėk per dešinį delną.");
+guide("upward_salute", "Zona", "Pečiai ir šonai", "Įkvėpdamas kelk rankas virš galvos. Šonkauliai žemyn.");
+guide("half_lift", "Tempiama", "Šlaunų galas ir nugara", "Delnai ant blauzdų. Ištiesk nugarą.");
+guide("high_lungeL", "Tempiama", "Dešinio klubo priekis", "Kairė pėda priekyje. Rankos aukštyn, dubuo pirmyn.");
+guide("high_lungeR", "Tempiama", "Kairio klubo priekis", "Dešinė pėda priekyje. Rankos aukštyn, dubuo pirmyn.");
+guide("side_bendL", "Tempiama", "Dešinys liemens šonas", "Lenkis į kairę. Klubai lieka vietoje.");
+guide("side_bendR", "Tempiama", "Kairys liemens šonas", "Lenkis į dešinę. Klubai lieka vietoje.");
+guide("reverse_warriorL", "Tempiama", "Kairys liemens šonas", "Kairys kelis sulenktas. Kairė ranka aukštyn ir atgal.");
+guide("reverse_warriorR", "Tempiama", "Dešinys liemens šonas", "Dešinys kelis sulenktas. Dešinė ranka aukštyn ir atgal.");
+guide("wide_fold", "Tempiama", "Šlaunų galas ir vidus", "Kojos plačiai. Lenkis per klubus.");
 guide("extended_side_angle", "Dirba", "Kairė šlaunis ir šonas", "Dilbis ant šlaunies. Kitą ranką tiesk virš galvos.");
 guide("angle_right", "Dirba", "Dešinė šlaunis ir šonas", "Dilbis ant šlaunies. Kitą ranką tiesk virš galvos.");
 guide("db_rdl", "Dirba", "Šlaunų galas ir sėdmenys", "Stumk klubus atgal. Svoriai arti kojų.");
@@ -138,7 +147,7 @@ function links(step,fallback){
   }).join("");
 }
 // Each frame has a crop, focus (x, y, optional radii and rotation) and numbered technique cues.
-const sheets = {floor:[1536,1024],supine:[1536,1024],stretch:[1254,1254],gym:[1254,1254],fixes:[1536,1024],getup:[1536,1024]};
+const sheets = {reverse_warrior:[240,420],wide_fold:[240,420],floor:[1536,1024],supine:[1536,1024],stretch:[1254,1254],gym:[1254,1254],fixes:[1536,1024],getup:[1536,1024]};
 function photo(file,box,focus,...pins){
   const size=sheets[file]||[280,158];
   return {file:(sheets[file]?"poses/":"exercises/")+file+".webp",size,box,focus,pins};
@@ -246,6 +255,16 @@ pair("tuck_lsit",[135,146],
  [[200,85],[193,105,"Atkelk dubenį nuo žemės."],[231,116,"Abi pėdas laikyk ore."]]);
 single("warrior_ii",photo("warrior_ii",[17,0,244,158],[168,91,16,8],[184,94,"Priekinį kelį kreipk pėdos kryptimi."],[220,35,"Žiūrėk per priekinį delną."]));
 mirror("warrior_right","warrior_ii");
+// Flow pieces cut from the existing multi-position photos (280×158 coordinates).
+single("half_lift",photo("yoga_flow_a_clean",[0,20,88,138],[50,62,20,12,-20],[41,75,"Lenkis per klubus, delnai ant blauzdų."],[66,46,"Ištiesk nugarą, kaklas ilgas."]),"Pusiau pakilk");
+single("high_lungeL",photo("yoga_flow_a_clean",[86,0,108,158],[140,100,18,10],[132,22,"Rankos aukštyn, pečiai nuo ausų."],[110,133,"Galinį kelį atremk, dubenį leisk pirmyn."]));
+mirror("high_lungeR","high_lungeL");
+single("upward_salute",photo("yoga_flow_a_clean",[196,0,74,158],[233,60,10,16],[229,10,"Rankos aukštyn."],[234,140,"Svoris abiem pėdoms."]),"Rankos aukštyn");
+single("side_bendL",photo("yoga_flow_b_clean",[90,4,71,152],[117,72,12,14],[140,12,"Tiesk ranką lanku virš galvos."],[115,84,"Klubai lieka virš pėdų."]));
+mirror("side_bendR","side_bendL");
+single("reverse_warriorL",photo("reverse_warrior",[0,0,240,420],[120,150,40,30],[60,40,"Priekinė ranka kyla aukštyn ir atgal."],[200,330,"Priekinis kelis lieka sulenktas virš čiurnos."]));
+mirror("reverse_warriorR","reverse_warriorL");
+single("wide_fold",photo("wide_fold",[0,0,240,420],[130,230,40,30],[130,210,"Lenkis per klubus, nugara ilga."],[130,400,"Delnai ant grindų po pečiais."]));
 const floor=(...args)=>photo("floor",...args);
 const mat=(...args)=>photo("supine",...args);
 const pose=(...args)=>photo("stretch",...args);

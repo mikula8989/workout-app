@@ -106,24 +106,62 @@ test('the plan is stable for a day and "Kitas variantas" changes it', () => {
   assert.ok(variants.some(v => v !== a.blocks.join()));
 });
 
-const MODS = Object.fromEntries(cfg.yoga.modules.map(m => [m.id, m]));
-test('yoga is different every day, with valid transitions and 3–7 min long', () => {
+const Y = cfg.yoga, PH = Object.fromEntries(Y.phases.map(p => [p.id, p])), BASE = new Set(Y.basePoses);
+const nonBase = p => new Set(p.yogaModules.flatMap(id => PH[id].segs.map(g => g.pose)).filter(k => !BASE.has(k)));
+test('yoga is a real class: warm-up → sun salutation → main series → floor cool-down', () => {
   const {plans} = simulate(28, new Set([1,5,8,12,15,19,22,26]));
-  const seen = new Set();
-  for (let i = 0; i < plans.length; i++) {
-    const ids = plans[i].yogaModules;
-    assert.ok(ids.length >= 2, plans[i].date);
-    for (let k = 1; k < ids.length; k++) assert.equal(MODS[ids[k-1]].to, MODS[ids[k]].from, plans[i].date + ' ' + ids.join('>'));
-    const y = plans[i].steps.find(s => s.id === 'yoga');
-    assert.ok(y.slotSec >= 180 && y.slotSec <= 420, plans[i].date + ' ' + y.slotSec);
-    if (i) {
-      const real = ids.filter(id => !MODS[id].link);
-      const prev = new Set(plans[i-1].yogaModules);
-      assert.ok(real.filter(id => prev.has(id)).length <= 1, plans[i].date + ' ' + ids.join(',') + ' vs ' + plans[i-1].yogaModules.join(','));
+  for (const p of plans) {
+    const kinds = p.yogaModules.map(id => PH[id].kind);
+    assert.deepEqual(kinds, ['open','build','peak','close'], p.date);
+    const y = p.steps.find(s => s.id === 'yoga');
+    assert.ok(y.slotSec >= 300 && y.slotSec <= 480, p.date + ' ' + y.slotSec);
+    const segs = y.segments;
+    assert.ok(segs.every(g => g.sec >= 8), 'every pose ≥ 8 s');
+    assert.ok(!segs.some(g => /mountain/i.test(g.name)), 'no idle Mountain pose');
+    for (let i = 1; i < segs.length; i++) assert.notEqual(segs[i].name, segs[i-1].name, p.date + ' repeated ' + segs[i].name);
+    // phases connect: each phase starts where the previous one ended, or a glue transition exists
+    for (let i = 1; i < p.yogaModules.length; i++) {
+      const a = PH[p.yogaModules[i-1]], b = PH[p.yogaModules[i]];
+      assert.ok(a.to === b.from || Y.glue[a.to + '>' + b.from], `${a.id} → ${b.id}`);
     }
-    seen.add(ids.join('>'));
+    assert.ok(p.yogaModules.filter(id => PH[id].family === 'lunge').length <= 1, 'lunges at most once');
   }
-  assert.ok(seen.size >= 20, 'distinct flows: ' + seen.size);
+});
+
+test('yoga changes every day: no same main series or same poses as yesterday', () => {
+  const {plans} = simulate(28, new Set([1,5,8,12,15,19,22,26]));
+  const fam = p => PH[p.yogaModules[2]].family;
+  for (let i = 1; i < plans.length; i++) {
+    assert.notEqual(fam(plans[i]), fam(plans[i-1]), plans[i].date);
+    const prev = nonBase(plans[i-1]);
+    const same = [...nonBase(plans[i])].filter(k => prev.has(k));
+    assert.ok(same.length <= 2, plans[i].date + ' shares ' + same.join(','));
+  }
+  const peaks = new Set(plans.map(fam));
+  assert.ok(peaks.size >= 6, 'main series used: ' + [...peaks]);
+});
+
+test('yoga follows the day: arms day → no weight on hands, legs day → no leg-strength series', () => {
+  const {plans} = simulate(28, new Set([1,5,8,12,15,19,22,26]));
+  let up = 0, lo = 0;
+  for (const p of plans) {
+    const pk = PH[p.yogaModules[2]];
+    if (p.yogaFocus === 'upper') { up++; assert.ok((pk.hands || 0) <= 1, p.date + ' ' + pk.id); }
+    if (p.yogaFocus === 'lower') lo++;
+  }
+  assert.ok(up >= 5 && lo >= 5, `upper ${up}, lower ${lo}`);
+  const lowerLegSeries = plans.filter(p => p.yogaFocus === 'lower' && (PH[p.yogaModules[2]].legs || 0) >= 2).length;
+  assert.ok(lowerLegSeries <= 2, 'leg-strength series on leg days: ' + lowerLegSeries);
+});
+
+test('every yoga pose has a photo guide', () => {
+  const vm = require('vm'), fs = require('fs');
+  const ctx = {window:{}, document:{currentScript:{src:'http://x/technique.js'}, addEventListener(){}}, URL};
+  vm.runInNewContext(fs.readFileSync(require('path').join(__dirname, '..', 'technique.js'), 'utf8'), ctx);
+  const T = ctx.window.Technique;
+  const all = [...Y.phases.flatMap(p => p.segs), ...Object.values(Y.glue).flat()];
+  const missing = all.filter(g => !T.keyFor(g) || !T.guides[g.pose]?.frames?.length).map(g => g.pose);
+  assert.deepEqual([...new Set(missing)], []);
 });
 
 test('ab wheel and other weekly must-dos are reached every week', () => {

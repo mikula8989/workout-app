@@ -24,6 +24,13 @@ Pagrindiniu adresu `/workout-app/` atidaroma ta pati V2 su tuo pačiu žurnalu. 
 - Joks blokas nekartojamas dvi dienas iš eilės. Pratimai su savaitės norma (ab wheel, SLL, Copenhagen, handstand, chin tuck, wall slides, sweeps) įtraukiami, kai ateina jų eilė (iki 3 per dieną).
 - Joga sudaroma kasdien iš naujo iš 25 dalių (`planner.json → yoga.modules`): kiekviena dalis prasideda ir baigiasi žinomoje pozicijoje (keturpėsčia, šuo žemyn, stovint, gulint), todėl perėjimai logiški; vakarykštės dalys beveik nekartojamos; 3,5–5 min (lengvą dieną ilgiau).
 
+**v3.3 – joga kaip tikra pamoka**
+- Stilius: lėta vinjasa / hatha. Kiekviena joga turi pamokos lanką: įšilimas → saulės pasveikinimas → pagrindinė serija abiem pusėm → atvėsimas ant grindų (`planner.json → yoga.phases`).
+- Fazės jungiamos tikrais perėjimais (`yoga.glue`: pvz., iš šuns – „eik pėdomis prie delnų → pusiau pakilk“). Nebėra „Mountain“ tarp pozų, ta pati poza niekada nekartojama dukart iš eilės, įtūpsčiai – daugiausia vienoje fazėje.
+- Kryptis pagal dieną: rankų ir pečių dieną – kojoms, klubams ir nugarai, beveik be atramos ant rankų; kojų dieną (ar po sporto salės) – stuburui, pečiams ir pasyviam klubų tempimui; kitaip – visam kūnui.
+- Vakarykštė pagrindinė serija nekartojama, o pozų, kurios sutampa su vakarykštėmis (be jungiamųjų: šuo žemyn, pasilenkimas, keturpėsčia, vaiko poza), – daugiausia 2.
+- Laikai: judesio poza 8 s (1 kvėpavimas), laikoma 20–26 s (3–4 kvėpavimai), gulima ~30 s. Laikmatyje „Toliau“ rodo kitą pozą.
+
 **Istorija GitHub** (Nustatymai → Istorija GitHub):
 - Su fine-grained raktu (tik šiai repozitorijai, Contents: Read and write) po kiekvienos treniruotės automatiškai įrašoma `data/HISTORY.md` (skaitoma lentelė: data, pratimai, serijos, kg × kartai, savaitės balansas) ir `data/history.json` (pilni duomenys).
 - „Atkurti iš GitHub“ – istorija naujame telefone. Raktas saugomas tik telefone ir neįtraukiamas į atsarginę kopiją.

@@ -4,7 +4,7 @@
    - Gym: no timer, fast set logging with progression advice.
    - Data: own "wa2.*" keys. v1 data is only READ (one-time import), never modified. */
 (() => {
-const VERSION = "3.2.0";
+const VERSION = "3.3.0";
 const K = {
   lifts: "wa2.lifts", sessions: "wa2.sessions", gym: "wa2.gym", settings: "wa2.settings",
   active: "wa2.active", manual: "wa2.manualSets", program: "wa2.program", imported: "wa2.importedV1",
@@ -621,6 +621,14 @@ function renderSession(i){
   const m = $("#sMedia");
   if (m.dataset.key !== mediaKey) { m.dataset.key = mediaKey; m.innerHTML = media(); }
   const c = $("#sCue"); if (c.dataset.text !== cue) { c.dataset.text = cue; c.textContent = cue; }
+  // In yoga, "Next" names the next pose, so the transition can start before the timer runs out.
+  const sn = $("#sNext");
+  let nextTxt = sn.dataset.step || sn.textContent;
+  if (ph.kind === "pose" || (ph.kind === "prep" && s.segments?.[0]?.pose)) {
+    const np = T.tl.find(p => p.i === i && p.kind === "pose" && p.start >= ph.end - 0.01);
+    if (np) nextTxt = np.name + " · " + fmt(Math.round(np.end - np.start));
+  }
+  if (sn.textContent !== nextTxt) sn.textContent = nextTxt;
   $("#sPause").textContent = A.running ? "Pauzė" : "Tęsti";
   $("#sPause").classList.toggle("is-paused", !A.running);
 }
@@ -631,7 +639,7 @@ function renderStepStatic(i){
   $("#sTier").textContent = s.type === "rest" ? "" : (TIER_LT[s.tier] || "");
   $("#sTier").className = "tier " + (s.tier || "");
   const next = steps.slice(i+1).find(x => x.type !== "rest");
-  $("#sNext").textContent = next ? next.title + " · " + fmt(next.slotSec) : "Pabaiga – peržiūra ir išsaugojimas";
+  $("#sNext").textContent = $("#sNext").dataset.step = next ? next.title + " · " + fmt(next.slotSec) : "Pabaiga – peržiūra ir išsaugojimas";
   renderSessionLog(s);
 }
 function mediaForItem(item){

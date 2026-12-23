@@ -511,720 +511,1098 @@
     }
   ],
   "yoga": {
+    "style": "Lėta vinjasa / hatha: kaip pamokoje – įšilimas → saulės pasveikinimas → pagrindinė serija abiem pusėm → atvėsimas ant grindų. Judesio pozos 1 kvėpavimas (~8 s), laikomos 3–4 kvėpavimai (20–26 s), gulimos ~5 kvėpavimai (30 s).",
+    "logic": "Jei rankos ir pečiai šiandien jau dirbo – joga kojoms, klubams ir nugarai, beveik be atramos ant rankų. Jei dirbo kojos (ar vakar buvo sporto salė) – joga stuburui, pečiams ir pasyviam klubų tempimui. Kitaip – viso kūno. Vakarykštė pagrindinė serija ir pozos nekartojamos.",
     "targetSec": {
       "normal": [
-        210,
-        300
+        330,
+        420
       ],
       "light": [
-        300,
-        390
+        390,
+        480
       ]
     },
     "prepSec": 10,
-    "avoidFactor": 0.12,
-    "note": "Joga kiekvieną dieną sudaroma iš šių dalių. Dalis prasideda pozicijoje 'from' ir baigiasi 'to' (all4 – keturpėsčia, dog – šuo žemyn, stand – stovint, supine – gulint), todėl perėjimai visada logiški. Vakar darytos dalys šiandien beveik nebeparenkamos.",
-    "modules": [
+    "basePoses": [
+      "downward",
+      "tabletop",
+      "hinge",
+      "upward_salute",
+      "half_lift",
+      "kneechest",
+      "child"
+    ],
+    "phases": [
       {
-        "id": "catcow",
-        "from": "all4",
-        "to": "all4",
+        "id": "o-catcow",
+        "kind": "open",
         "title": "Cat-Cow",
         "lt": "katė–karvė",
+        "from": "all4",
+        "to": "all4",
+        "focus": "spine",
         "segs": [
           {
+            "name": "Child's Pose",
+            "sec": 20,
+            "pose": "child",
+            "cue": "Atsisėsk ant kulnų, ištiesk rankas pirmyn. Kvėpuok į nugarą."
+          },
+          {
+            "name": "Tabletop",
+            "sec": 8,
+            "pose": "tabletop",
+            "cue": "Lėtai pakilk į keturpėsčią: delnai po pečiais, keliai po klubais."
+          },
+          {
             "name": "Cat-Cow",
-            "sec": 25,
-            "cue": "Keturpėsčia: įkvėpdamas atverk krūtinę, iškvėpdamas suapvalink nugarą. 4–5 ciklai.",
-            "pose": "catcow"
+            "sec": 30,
+            "pose": "catcow",
+            "cue": "Įkvėpdamas įlenk nugarą, iškvėpdamas apvalink. 4–5 lėti ratai pagal kvėpavimą."
           }
         ]
       },
       {
-        "id": "thread",
-        "from": "all4",
-        "to": "all4",
+        "id": "o-thread",
+        "kind": "open",
         "title": "Thread the Needle",
         "lt": "adatos įvėrimas",
+        "from": "all4",
+        "to": "all4",
+        "focus": "upper",
         "segs": [
           {
-            "name": "Thread the Needle — Left",
-            "sec": 20,
-            "cue": "Keturpėsčia: kairę ranką pakišk po dešine, petys ir smilkinys ant kilimėlio.",
-            "pose": "threadL"
+            "name": "Tabletop",
+            "sec": 8,
+            "pose": "tabletop",
+            "cue": "Pradėk keturpėsčia: delnai po pečiais, keliai po klubais."
+          },
+          {
+            "name": "Cat-Cow",
+            "sec": 18,
+            "pose": "catcow",
+            "cue": "3 lėti ratai: įkvėpk – įlenk, iškvėpk – apvalink."
           },
           {
             "name": "Thread the Needle — Right",
-            "sec": 20,
-            "cue": "Grįžk į keturpėsčią, dešinę ranką pakišk po kaire.",
-            "pose": "threadR"
-          }
-        ]
-      },
-      {
-        "id": "puppy",
-        "from": "all4",
-        "to": "all4",
-        "title": "Puppy Pose",
-        "lt": "šuniuko poza",
-        "segs": [
-          {
-            "name": "Puppy Pose",
             "sec": 22,
-            "cue": "Iš keturpėsčios delnus nuvesk į priekį, klubai virš kelių, krūtinė žemyn.",
-            "pose": "puppy"
+            "pose": "threadR",
+            "cue": "Slink dešine ranka po kaire, dešinį petį ir smilkinį padėk ant kilimėlio. 3 kvėpavimai."
           },
           {
-            "name": "Tabletop",
-            "sec": 6,
-            "cue": "Grįžk į keturpėsčią.",
-            "pose": "tabletop"
+            "name": "Thread the Needle — Left",
+            "sec": 22,
+            "pose": "threadL",
+            "cue": "Grįžk per keturpėsčią ir slink kaire ranka po dešine."
           }
         ]
       },
       {
-        "id": "adductor",
-        "from": "all4",
-        "to": "all4",
+        "id": "o-hips4",
+        "kind": "open",
         "title": "Adductor Rock Back",
         "lt": "pritraukiamųjų sūpavimas",
+        "from": "all4",
+        "to": "all4",
+        "focus": "lower",
         "segs": [
           {
-            "name": "Adductor Rock Back — Left",
-            "sec": 20,
-            "cue": "Keturpėsčia: kairę koją ištiesk į šoną, lėtai sūpuokis klubais atgal ir pirmyn.",
-            "pose": "adductorL"
+            "name": "Tabletop",
+            "sec": 8,
+            "pose": "tabletop",
+            "cue": "Pradėk keturpėsčia, nugara ilga."
           },
           {
             "name": "Adductor Rock Back — Right",
-            "sec": 20,
-            "cue": "Pakeisk: dešinė koja į šoną, lėti sūpavimai.",
-            "pose": "adductorR"
-          }
-        ]
-      },
-      {
-        "id": "child",
-        "from": "all4",
-        "to": "all4",
-        "title": "Child's Pose",
-        "lt": "vaiko poza",
-        "calm": true,
-        "segs": [
+            "sec": 22,
+            "pose": "adductorR",
+            "cue": "Ištiesk dešinę koją į šoną, pėda ant žemės. Lėtai sūpuok klubus atgal ir pirmyn."
+          },
+          {
+            "name": "Adductor Rock Back — Left",
+            "sec": 22,
+            "pose": "adductorL",
+            "cue": "Pakeisk pusę: kairė koja į šoną, sūpuok klubus atgal."
+          },
           {
             "name": "Child's Pose",
-            "sec": 25,
-            "cue": "Klubai prie kulnų, rankos ištiestos priekyje. Ramiai kvėpuok.",
-            "pose": "child"
+            "sec": 15,
+            "pose": "child",
+            "cue": "Suglausk kelius, atsisėsk ant kulnų ir atsikvėpk."
           }
         ]
       },
       {
-        "id": "toDog",
-        "from": "all4",
-        "to": "dog",
-        "link": true,
-        "title": "Downward Dog",
-        "lt": "",
-        "segs": [
-          {
-            "name": "Downward-Facing Dog",
-            "sec": 18,
-            "cue": "Iš keturpėsčios pirštai pasiremia, klubai aukštyn ir atgal. Pamindžiuok kojomis.",
-            "pose": "downward"
-          }
-        ]
-      },
-      {
-        "id": "toSupine",
-        "from": "all4",
+        "id": "o-supine",
+        "kind": "open",
+        "title": "Supine Warm-Up",
+        "lt": "pradžia gulint",
+        "from": "supine",
         "to": "supine",
-        "link": true,
-        "title": "Knees to Chest",
-        "lt": "",
+        "focus": "spine",
         "segs": [
           {
             "name": "Knees to Chest",
-            "sec": 25,
-            "cue": "Atsisėsk ir atsigulk ant nugaros. Švelniai pritrauk kelius prie krūtinės.",
-            "pose": "kneechest"
-          }
-        ]
-      },
-      {
-        "id": "vinyasa",
-        "from": "dog",
-        "to": "dog",
-        "title": "Vinyasa",
-        "lt": "vinyasa (lenta–kobra)",
-        "segs": [
-          {
-            "name": "Plank Pose",
-            "sec": 8,
-            "cue": "Iš šuns perkelk pečius virš riešų – lenta.",
-            "pose": "plank"
-          },
-          {
-            "name": "Knees-Down Lowering",
-            "sec": 8,
-            "cue": "Keliai žemyn, alkūnės prie šonų, lėtai leisk krūtinę.",
-            "pose": "lower"
-          },
-          {
-            "name": "Low Cobra",
-            "sec": 8,
-            "cue": "Įkvėpdamas švelniai pakelk krūtinę.",
-            "pose": "cobra"
-          },
-          {
-            "name": "Downward-Facing Dog",
-            "sec": 15,
-            "cue": "Pirštai pasiremia, klubai aukštyn ir atgal.",
-            "pose": "downward"
-          }
-        ]
-      },
-      {
-        "id": "lungeTwist",
-        "from": "dog",
-        "to": "dog",
-        "title": "Lunge Twist",
-        "lt": "įtūpstis su suktuku",
-        "segs": [
-          {
-            "name": "Low Lunge — Left",
-            "sec": 16,
-            "cue": "Iš šuns žengk kairę pėdą tarp delnų, dešinys kelis žemyn.",
-            "pose": "lungeL"
-          },
-          {
-            "name": "Low Lunge Twist — Left",
-            "sec": 15,
-            "cue": "Dešinis delnas ant žemės, kairę ranką atverk aukštyn.",
-            "pose": "twistL"
-          },
-          {
-            "name": "Downward-Facing Dog",
-            "sec": 12,
-            "cue": "Delnai žemyn, kairę koją nukelk atgal.",
-            "pose": "downward"
-          },
-          {
-            "name": "Low Lunge — Right",
-            "sec": 16,
-            "cue": "Žengk dešinę pėdą tarp delnų, kairys kelis žemyn.",
-            "pose": "lungeR"
-          },
-          {
-            "name": "Low Lunge Twist — Right",
-            "sec": 15,
-            "cue": "Kairis delnas ant žemės, dešinę ranką atverk aukštyn.",
-            "pose": "twistR"
-          },
-          {
-            "name": "Downward-Facing Dog",
-            "sec": 12,
-            "cue": "Dešinę koją nukelk atgal.",
-            "pose": "downward"
-          }
-        ]
-      },
-      {
-        "id": "halfSplit",
-        "from": "dog",
-        "to": "dog",
-        "title": "Half Split",
-        "lt": "pusinis špagatas",
-        "segs": [
-          {
-            "name": "Low Lunge — Left",
-            "sec": 15,
-            "cue": "Iš šuns žengk kairę pėdą tarp delnų, dešinys kelis žemyn.",
-            "pose": "lungeL"
-          },
-          {
-            "name": "Half Split — Left",
-            "sec": 18,
-            "cue": "Klubus stumk atgal, kairė koja ištiesiasi, pėda į save.",
-            "pose": "halfSplitL"
-          },
-          {
-            "name": "Downward-Facing Dog",
-            "sec": 12,
-            "cue": "Delnai žemyn, kairę koją nukelk atgal.",
-            "pose": "downward"
-          },
-          {
-            "name": "Low Lunge — Right",
-            "sec": 15,
-            "cue": "Žengk dešinę pėdą tarp delnų.",
-            "pose": "lungeR"
-          },
-          {
-            "name": "Half Split — Right",
-            "sec": 18,
-            "cue": "Klubus stumk atgal, dešinė koja ištiesiasi.",
-            "pose": "halfSplitR"
-          },
-          {
-            "name": "Downward-Facing Dog",
-            "sec": 12,
-            "cue": "Dešinę koją nukelk atgal.",
-            "pose": "downward"
-          }
-        ]
-      },
-      {
-        "id": "lungeHold",
-        "from": "dog",
-        "to": "dog",
-        "title": "Low Lunge",
-        "lt": "gilus įtūpstis",
-        "segs": [
-          {
-            "name": "Low Lunge — Left",
-            "sec": 22,
-            "cue": "Iš šuns žengk kairę pėdą tarp delnų, kelis žemyn. Klubus švelniai leisk pirmyn, rankos aukštyn.",
-            "pose": "lungeL"
-          },
-          {
-            "name": "Downward-Facing Dog",
-            "sec": 12,
-            "cue": "Delnai žemyn, kairę koją nukelk atgal.",
-            "pose": "downward"
-          },
-          {
-            "name": "Low Lunge — Right",
-            "sec": 22,
-            "cue": "Žengk dešinę pėdą tarp delnų, kelis žemyn, rankos aukštyn.",
-            "pose": "lungeR"
-          },
-          {
-            "name": "Downward-Facing Dog",
-            "sec": 12,
-            "cue": "Dešinę koją nukelk atgal.",
-            "pose": "downward"
-          }
-        ]
-      },
-      {
-        "id": "dogToChild",
-        "from": "dog",
-        "to": "all4",
-        "link": true,
-        "calm": true,
-        "title": "Child's Pose",
-        "lt": "",
-        "segs": [
-          {
-            "name": "Child's Pose",
             "sec": 20,
-            "cue": "Keliai žemyn, klubai prie kulnų. Ilsėkis.",
-            "pose": "child"
+            "pose": "kneechest",
+            "cue": "Gulėk ant nugaros, apkabink kelius ir lėtai pasisūpuok į šonus."
+          },
+          {
+            "name": "Supine Spinal Twist — Left",
+            "sec": 22,
+            "pose": "supineTwistL",
+            "cue": "Rankos į šonus, kelius leisk į kairę. Abu pečiai ant žemės."
+          },
+          {
+            "name": "Supine Spinal Twist — Right",
+            "sec": 22,
+            "pose": "supineTwistR",
+            "cue": "Kelius per centrą perkelk į dešinę."
           }
         ]
       },
       {
-        "id": "dogToStand",
-        "from": "dog",
+        "id": "o-stand",
+        "kind": "open",
+        "title": "Standing Side Bends",
+        "lt": "šoniniai lenkimaisi stovint",
+        "from": "stand",
         "to": "stand",
-        "link": true,
-        "title": "Forward Fold",
-        "lt": "",
+        "focus": "spine",
         "segs": [
           {
-            "name": "Standing Forward Fold",
+            "name": "Upward Salute",
+            "sec": 8,
+            "pose": "upward_salute",
+            "cue": "Stovėk tiesiai, pėdos klubų plotyje. Įkvėpdamas kelk rankas virš galvos."
+          },
+          {
+            "name": "Standing Side Bend — Left",
+            "sec": 15,
+            "pose": "side_bendL",
+            "cue": "Suimk dešinį riešą ir lenkis į kairę. Klubai lieka vietoje, 2 kvėpavimai."
+          },
+          {
+            "name": "Standing Side Bend — Right",
+            "sec": 15,
+            "pose": "side_bendR",
+            "cue": "Grįžk per centrą, suimk kairį riešą ir lenkis į dešinę."
+          },
+          {
+            "name": "Forward Fold",
+            "sec": 15,
+            "pose": "hinge",
+            "cue": "Iškvėpdamas lenkis per klubus, keliai minkšti, galva laisvai kabo. 2 kvėpavimai."
+          },
+          {
+            "name": "Halfway Lift",
+            "sec": 8,
+            "pose": "half_lift",
+            "cue": "Įkvėpdamas delnus padėk ant blauzdų ir ištiesk nugarą."
+          }
+        ]
+      },
+      {
+        "id": "b-halfsun",
+        "kind": "build",
+        "title": "Half Sun Salutation",
+        "lt": "pusinis saulės pasveikinimas (2 ratai)",
+        "from": "stand",
+        "to": "stand",
+        "hands": 0,
+        "legs": 0,
+        "segs": [
+          {
+            "name": "Upward Salute",
+            "sec": 8,
+            "pose": "upward_salute",
+            "cue": "1 ratas. Įkvėpk – rankos aukštyn."
+          },
+          {
+            "name": "Forward Fold",
+            "sec": 8,
+            "pose": "hinge",
+            "cue": "Iškvėpk – lenkis žemyn."
+          },
+          {
+            "name": "Halfway Lift",
+            "sec": 8,
+            "pose": "half_lift",
+            "cue": "Įkvėpk – delnai ant blauzdų, nugara tiesi."
+          },
+          {
+            "name": "Forward Fold",
+            "sec": 8,
+            "pose": "hinge",
+            "cue": "Iškvėpk – vėl žemyn."
+          },
+          {
+            "name": "Upward Salute",
+            "sec": 8,
+            "pose": "upward_salute",
+            "cue": "Įkvėpk – kilk tiesia nugara, rankos aukštyn. 2 ratas."
+          },
+          {
+            "name": "Forward Fold",
+            "sec": 8,
+            "pose": "hinge",
+            "cue": "Iškvėpk – lenkis žemyn."
+          },
+          {
+            "name": "Halfway Lift",
+            "sec": 8,
+            "pose": "half_lift",
+            "cue": "Įkvėpk – ištiesk nugarą."
+          },
+          {
+            "name": "Forward Fold",
+            "sec": 8,
+            "pose": "hinge",
+            "cue": "Iškvėpk – atsipalaiduok."
+          },
+          {
+            "name": "Upward Salute",
+            "sec": 8,
+            "pose": "upward_salute",
+            "cue": "Įkvėpk – lėtai kilk, rankos aukštyn."
+          }
+        ]
+      },
+      {
+        "id": "b-suna",
+        "kind": "build",
+        "title": "Sun Salutation A",
+        "lt": "saulės pasveikinimas A (keliai žemyn)",
+        "from": "stand",
+        "to": "dog",
+        "hands": 2,
+        "legs": 0,
+        "segs": [
+          {
+            "name": "Upward Salute",
+            "sec": 8,
+            "pose": "upward_salute",
+            "cue": "Įkvėpk – rankos aukštyn."
+          },
+          {
+            "name": "Forward Fold",
+            "sec": 8,
+            "pose": "hinge",
+            "cue": "Iškvėpk – lenkis žemyn."
+          },
+          {
+            "name": "Halfway Lift",
+            "sec": 8,
+            "pose": "half_lift",
+            "cue": "Įkvėpk – ištiesk nugarą."
+          },
+          {
+            "name": "Plank Pose",
             "sec": 10,
-            "cue": "Mažais žingsneliais nueik kojomis iki delnų, kabok sulenktais keliais.",
-            "pose": "hinge"
-          },
-          {
-            "name": "Mountain Pose",
-            "sec": 8,
-            "cue": "Lėtai atsitiesk slankstelis po slankstelio.",
-            "pose": "mountain"
-          }
-        ]
-      },
-      {
-        "id": "sunL",
-        "from": "stand",
-        "to": "stand",
-        "title": "Sun Salutation",
-        "lt": "saulės pasveikinimas (kairė)",
-        "segs": [
-          {
-            "name": "Mountain Pose",
-            "sec": 8,
-            "cue": "Stovėk tiesiai, įkvėpdamas kelk rankas aukštyn.",
-            "pose": "mountain"
-          },
-          {
-            "name": "Standing Forward Fold",
-            "sec": 8,
-            "cue": "Iškvėpdamas lenkis per klubus, keliai sulenkti, delnai prie pėdų.",
-            "pose": "hinge"
-          },
-          {
-            "name": "Low Lunge — Left",
-            "sec": 16,
-            "cue": "Žengk dešinę koją toli atgal, kelis ant kilimėlio. Kairė pėda tarp delnų, kelk krūtinę.",
-            "pose": "lungeL"
-          },
-          {
-            "name": "Plank Pose",
-            "sec": 8,
-            "cue": "Priekinę koją nukelk atgal į lentą. Pečiai virš riešų, pilvas aktyvus.",
-            "pose": "plank"
+            "pose": "plank",
+            "cue": "Delnai ant kilimėlio, žengk atgal į lentą. Kūnas vienoje linijoje."
           },
           {
             "name": "Knees-Down Lowering",
             "sec": 8,
-            "cue": "Keliai ant žemės, alkūnės prie šonų, lėtai leisk krūtinę.",
-            "pose": "lower"
+            "pose": "lower",
+            "cue": "Keliai žemyn, alkūnės prie šonų, lėtai nusileisk."
           },
           {
             "name": "Low Cobra",
             "sec": 8,
-            "cue": "Įkvėpdamas švelniai pakelk krūtinę, alkūnės sulenktos.",
-            "pose": "cobra"
+            "pose": "cobra",
+            "cue": "Įkvėpk – krūtinė pirmyn, dubuo lieka ant žemės."
           },
           {
             "name": "Downward-Facing Dog",
-            "sec": 15,
-            "cue": "Pirštai pasiremia, klubai aukštyn ir atgal. 3 kvėpavimai.",
-            "pose": "downward"
-          },
-          {
-            "name": "Low Lunge — Left",
-            "sec": 14,
-            "cue": "Žengk kairę pėdą tarp delnų, kelis žemyn, kelk krūtinę.",
-            "pose": "lungeL"
-          },
-          {
-            "name": "Standing Forward Fold",
-            "sec": 8,
-            "cue": "Atstatyk užpakalinę koją prie priekinės, kabok sulenktais keliais.",
-            "pose": "hinge"
-          },
-          {
-            "name": "Mountain Pose",
-            "sec": 8,
-            "cue": "Įkvėpdamas lėtai atsitiesk, rankos aukštyn, tada žemyn.",
-            "pose": "mountain"
+            "sec": 20,
+            "pose": "downward",
+            "cue": "Iškvėpk – klubai aukštyn ir atgal. 3 kvėpavimai, pamindžiuok kojomis."
           }
         ]
       },
       {
-        "id": "sunR",
+        "id": "b-lunge",
+        "kind": "build",
+        "title": "Sun Salutation with Lunges",
+        "lt": "saulės pasveikinimas su įtūpstais",
         "from": "stand",
         "to": "stand",
-        "title": "Sun Salutation",
-        "lt": "saulės pasveikinimas (dešinė)",
+        "hands": 1,
+        "legs": 1,
+        "family": "lunge",
         "segs": [
           {
-            "name": "Mountain Pose",
+            "name": "Upward Salute",
             "sec": 8,
-            "cue": "Stovėk tiesiai, įkvėpdamas kelk rankas aukštyn.",
-            "pose": "mountain"
+            "pose": "upward_salute",
+            "cue": "Įkvėpk – rankos aukštyn."
           },
           {
-            "name": "Standing Forward Fold",
+            "name": "Forward Fold",
             "sec": 8,
-            "cue": "Iškvėpdamas lenkis per klubus, keliai sulenkti, delnai prie pėdų.",
-            "pose": "hinge"
+            "pose": "hinge",
+            "cue": "Iškvėpk – lenkis, delnai ant žemės."
           },
           {
-            "name": "Low Lunge — Right",
+            "name": "Low Lunge, Arms Up — Left",
             "sec": 16,
-            "cue": "Žengk kairę koją toli atgal, kelis ant kilimėlio. Dešinė pėda tarp delnų, kelk krūtinę.",
-            "pose": "lungeR"
+            "pose": "high_lungeL",
+            "cue": "Dešinę koją žengk atgal, kelį nuleisk. Įkvėpdamas kelk rankas, dubenį leisk pirmyn."
+          },
+          {
+            "name": "Forward Fold",
+            "sec": 8,
+            "pose": "hinge",
+            "cue": "Delnai ant žemės, dešinę pėdą pritrauk prie kairės."
+          },
+          {
+            "name": "Upward Salute",
+            "sec": 8,
+            "pose": "upward_salute",
+            "cue": "Įkvėpk – kilk, rankos aukštyn."
+          },
+          {
+            "name": "Forward Fold",
+            "sec": 8,
+            "pose": "hinge",
+            "cue": "Iškvėpk – lenkis, delnai ant žemės."
+          },
+          {
+            "name": "Low Lunge, Arms Up — Right",
+            "sec": 16,
+            "pose": "high_lungeR",
+            "cue": "Kairę koją žengk atgal, kelį nuleisk. Rankos aukštyn, dubuo pirmyn."
+          },
+          {
+            "name": "Forward Fold",
+            "sec": 8,
+            "pose": "hinge",
+            "cue": "Delnai ant žemės, kairę pėdą pritrauk prie dešinės."
+          },
+          {
+            "name": "Upward Salute",
+            "sec": 8,
+            "pose": "upward_salute",
+            "cue": "Įkvėpk – lėtai kilk, rankos aukštyn."
+          }
+        ]
+      },
+      {
+        "id": "b-vinyasa",
+        "kind": "build",
+        "title": "Vinyasa from Tabletop",
+        "lt": "vinjasa iš keturpėsčios",
+        "from": "all4",
+        "to": "dog",
+        "hands": 2,
+        "legs": 0,
+        "segs": [
+          {
+            "name": "Downward-Facing Dog",
+            "sec": 15,
+            "pose": "downward",
+            "cue": "Užlenk kojų pirštus ir kelk klubus aukštyn ir atgal."
           },
           {
             "name": "Plank Pose",
-            "sec": 8,
-            "cue": "Priekinę koją nukelk atgal į lentą. Pečiai virš riešų, pilvas aktyvus.",
-            "pose": "plank"
+            "sec": 10,
+            "pose": "plank",
+            "cue": "Įkvėpdamas slink pirmyn į lentą, pečiai virš riešų."
           },
           {
             "name": "Knees-Down Lowering",
             "sec": 8,
-            "cue": "Keliai ant žemės, alkūnės prie šonų, lėtai leisk krūtinę.",
-            "pose": "lower"
+            "pose": "lower",
+            "cue": "Keliai žemyn, alkūnės prie šonų, lėtai nusileisk."
           },
           {
             "name": "Low Cobra",
             "sec": 8,
-            "cue": "Įkvėpdamas švelniai pakelk krūtinę, alkūnės sulenktos.",
-            "pose": "cobra"
+            "pose": "cobra",
+            "cue": "Įkvėpk – krūtinė pirmyn, alkūnės sulenktos."
           },
           {
             "name": "Downward-Facing Dog",
-            "sec": 15,
-            "cue": "Pirštai pasiremia, klubai aukštyn ir atgal. 3 kvėpavimai.",
-            "pose": "downward"
-          },
-          {
-            "name": "Low Lunge — Right",
-            "sec": 14,
-            "cue": "Žengk dešinę pėdą tarp delnų, kelis žemyn, kelk krūtinę.",
-            "pose": "lungeR"
-          },
-          {
-            "name": "Standing Forward Fold",
-            "sec": 8,
-            "cue": "Atstatyk užpakalinę koją prie priekinės, kabok sulenktais keliais.",
-            "pose": "hinge"
-          },
-          {
-            "name": "Mountain Pose",
-            "sec": 8,
-            "cue": "Įkvėpdamas lėtai atsitiesk, rankos aukštyn, tada žemyn.",
-            "pose": "mountain"
+            "sec": 20,
+            "pose": "downward",
+            "cue": "Iškvėpk – atgal į šunį. 3 kvėpavimai."
           }
         ]
       },
       {
-        "id": "warriors",
-        "from": "stand",
-        "to": "stand",
-        "title": "Warriors",
-        "lt": "kariai ir šoninis kampas",
+        "id": "p-warrior",
+        "kind": "peak",
+        "title": "Dancing Warrior",
+        "lt": "karių seka",
+        "family": "warrior",
+        "from": "dog",
+        "to": "dog",
+        "hands": 1,
+        "legs": 2,
+        "focus": "lower",
         "segs": [
           {
             "name": "Warrior II — Left",
-            "sec": 20,
-            "cue": "Plačiai išsižergk: kairė pėda į priekį, kairis kelis virš kulkšnies, rankos horizontaliai.",
-            "pose": "warrior_ii"
+            "sec": 24,
+            "pose": "warrior_ii",
+            "cue": "Iš šuns žengk kairę pėdą tarp delnų, galinį kulną nuleisk ir kilk. Rankos į šonus, žvilgsnis per kairį delną."
+          },
+          {
+            "name": "Reverse Warrior — Left",
+            "sec": 16,
+            "pose": "reverse_warriorL",
+            "cue": "Įkvėpdamas kairę ranką kelk aukštyn ir atgal, dešinė slysta galine koja. Kelis lieka sulenktas."
           },
           {
             "name": "Extended Side Angle — Left",
-            "sec": 18,
-            "cue": "Kairis dilbis ant kairės šlaunies, dešinė ranka virš galvos – viena linija.",
-            "pose": "extended_side_angle"
-          },
-          {
-            "name": "Mountain Pose",
-            "sec": 6,
-            "cue": "Sugrįžk į stovėseną.",
-            "pose": "mountain"
-          },
-          {
-            "name": "Warrior II — Right",
             "sec": 20,
-            "cue": "Dešinė pėda į priekį, dešinis kelis virš kulkšnies, rankos horizontaliai.",
-            "pose": "warrior_right"
-          },
-          {
-            "name": "Extended Side Angle — Right",
-            "sec": 18,
-            "cue": "Dešinis dilbis ant dešinės šlaunies, kairė ranka virš galvos.",
-            "pose": "angle_right"
-          },
-          {
-            "name": "Mountain Pose",
-            "sec": 6,
-            "cue": "Sugrįžk į stovėseną.",
-            "pose": "mountain"
-          }
-        ]
-      },
-      {
-        "id": "chairGoddess",
-        "from": "stand",
-        "to": "stand",
-        "title": "Chair & Goddess",
-        "lt": "kėdė ir deivė",
-        "segs": [
-          {
-            "name": "Chair Pose",
-            "sec": 18,
-            "cue": "Sėdmenys atgal kaip į kėdę, rankos aukštyn, nugara tiesi.",
-            "pose": "chair_pose"
-          },
-          {
-            "name": "Mountain Pose",
-            "sec": 5,
-            "cue": "Atsitiesk.",
-            "pose": "mountain"
-          },
-          {
-            "name": "Goddess Squat",
-            "sec": 20,
-            "cue": "Platus pastatymas, pėdos į šonus, keliai seka pėdas. Lėti pulsai.",
-            "pose": "goddess_squat"
-          },
-          {
-            "name": "Mountain Pose",
-            "sec": 6,
-            "cue": "Suglausk kojas, atsitiesk.",
-            "pose": "mountain"
-          }
-        ]
-      },
-      {
-        "id": "deepSquat",
-        "from": "stand",
-        "to": "stand",
-        "title": "Deep Squat",
-        "lt": "gilus pritūpimas",
-        "segs": [
-          {
-            "name": "Deep Squat + Overhead Reach",
-            "sec": 25,
-            "cue": "Nusileisk į gilų pritūpimą, kulnai ant žemės (gali po jais pasidėti rankšluostį), pakaitomis kelk rankas aukštyn.",
-            "pose": "deep_squat_reach"
-          },
-          {
-            "name": "Mountain Pose",
-            "sec": 6,
-            "cue": "Lėtai atsitiesk.",
-            "pose": "mountain"
-          }
-        ]
-      },
-      {
-        "id": "standToDog",
-        "from": "stand",
-        "to": "dog",
-        "link": true,
-        "title": "Downward Dog",
-        "lt": "",
-        "segs": [
-          {
-            "name": "Standing Forward Fold",
-            "sec": 8,
-            "cue": "Lenkis per klubus, delnai prie pėdų.",
-            "pose": "hinge"
-          },
-          {
-            "name": "Plank Pose",
-            "sec": 8,
-            "cue": "Žengk abiem kojomis atgal į lentą.",
-            "pose": "plank"
+            "pose": "extended_side_angle",
+            "cue": "Iškvėpdamas kairį dilbį padėk ant šlaunies, dešinę ranką tiesk virš ausies."
           },
           {
             "name": "Downward-Facing Dog",
-            "sec": 15,
-            "cue": "Klubai aukštyn ir atgal.",
-            "pose": "downward"
+            "sec": 14,
+            "pose": "downward",
+            "cue": "Delnai ant žemės abipus pėdos, žengk atgal į šunį."
+          },
+          {
+            "name": "Warrior II — Right",
+            "sec": 24,
+            "pose": "warrior_right",
+            "cue": "Žengk dešinę pėdą tarp delnų, galinį kulną nuleisk ir kilk. Žvilgsnis per dešinį delną."
+          },
+          {
+            "name": "Reverse Warrior — Right",
+            "sec": 16,
+            "pose": "reverse_warriorR",
+            "cue": "Įkvėpdamas dešinę ranką kelk aukštyn ir atgal."
+          },
+          {
+            "name": "Extended Side Angle — Right",
+            "sec": 20,
+            "pose": "angle_right",
+            "cue": "Iškvėpdamas dešinį dilbį ant šlaunies, kairę ranką tiesk virš ausies."
+          },
+          {
+            "name": "Downward-Facing Dog",
+            "sec": 14,
+            "pose": "downward",
+            "cue": "Delnai žemyn, žengk atgal į šunį."
           }
         ]
       },
       {
-        "id": "standToAll4",
+        "id": "p-warrior-stand",
+        "kind": "peak",
+        "title": "Warrior Series",
+        "lt": "karių seka iš stovėsenos",
+        "family": "warrior",
         "from": "stand",
-        "to": "all4",
-        "link": true,
-        "title": "Tabletop",
-        "lt": "",
+        "to": "stand",
+        "hands": 0,
+        "legs": 2,
+        "focus": "lower",
         "segs": [
           {
-            "name": "Tabletop",
+            "name": "Warrior II — Left",
+            "sec": 26,
+            "pose": "warrior_ii",
+            "cue": "Žengk dešine koja plačiai atgal, pėdą pasuk į šoną, kairį kelį sulenk virš čiurnos. Rankos į šonus."
+          },
+          {
+            "name": "Reverse Warrior — Left",
+            "sec": 16,
+            "pose": "reverse_warriorL",
+            "cue": "Įkvėpdamas kairę ranką kelk aukštyn ir atgal, dešinė slysta galine koja."
+          },
+          {
+            "name": "Extended Side Angle — Left",
+            "sec": 20,
+            "pose": "extended_side_angle",
+            "cue": "Iškvėpdamas kairį dilbį padėk ant šlaunies, dešinę ranką tiesk virš ausies."
+          },
+          {
+            "name": "Upward Salute",
             "sec": 8,
-            "cue": "Atsiklaupk ant kilimėlio: delnai po pečiais, keliai po klubais.",
-            "pose": "tabletop"
+            "pose": "upward_salute",
+            "cue": "Ištiesk priekinę koją, pritrauk galinę pėdą ir kilk, rankos aukštyn."
+          },
+          {
+            "name": "Warrior II — Right",
+            "sec": 26,
+            "pose": "warrior_right",
+            "cue": "Žengk kaire koja plačiai atgal, dešinį kelį sulenk virš čiurnos. Rankos į šonus."
+          },
+          {
+            "name": "Reverse Warrior — Right",
+            "sec": 16,
+            "pose": "reverse_warriorR",
+            "cue": "Įkvėpdamas dešinę ranką kelk aukštyn ir atgal."
+          },
+          {
+            "name": "Extended Side Angle — Right",
+            "sec": 20,
+            "pose": "angle_right",
+            "cue": "Iškvėpdamas dešinį dilbį ant šlaunies, kairę ranką tiesk virš ausies."
+          },
+          {
+            "name": "Upward Salute",
+            "sec": 8,
+            "pose": "upward_salute",
+            "cue": "Pritrauk galinę pėdą ir lėtai kilk, rankos aukštyn."
           }
         ]
       },
       {
-        "id": "butterfly",
+        "id": "p-wide",
+        "kind": "peak",
+        "title": "Goddess & Wide-Leg Fold",
+        "lt": "deivė ir platus pasilenkimas",
+        "family": "wide",
+        "from": "stand",
+        "to": "stand",
+        "hands": 0,
+        "legs": 2,
+        "focus": "lower",
+        "segs": [
+          {
+            "name": "Goddess Squat",
+            "sec": 24,
+            "pose": "goddess_squat",
+            "cue": "Žengk plačiai, pirštai į išorę. Sėsk žemyn, keliai virš pėdų, rankos prieš krūtinę."
+          },
+          {
+            "name": "Wide-Leg Forward Fold",
+            "sec": 26,
+            "pose": "wide_fold",
+            "cue": "Pasuk pėdas tiesiai ir ištiesk kojas. Lenkis per klubus, delnai ant grindų po pečiais."
+          },
+          {
+            "name": "Deep Squat + Overhead Reach",
+            "sec": 26,
+            "pose": "deep_squat_reach",
+            "cue": "Pėdas šiek tiek priartink ir nusileisk į gilų pritūpimą. Kelk dešinę ranką aukštyn, po to kairę."
+          },
+          {
+            "name": "Forward Fold",
+            "sec": 10,
+            "pose": "hinge",
+            "cue": "Delnai ant žemės, ištiesk kojas į pasilenkimą."
+          },
+          {
+            "name": "Upward Salute",
+            "sec": 8,
+            "pose": "upward_salute",
+            "cue": "Lėtai kilk slankstelis po slankstelio, rankos aukštyn."
+          }
+        ]
+      },
+      {
+        "id": "p-chair",
+        "kind": "peak",
+        "title": "Chair Flow",
+        "lt": "kėdės seka",
+        "family": "chair",
+        "from": "stand",
+        "to": "stand",
+        "hands": 0,
+        "legs": 2,
+        "focus": "lower",
+        "segs": [
+          {
+            "name": "Chair Pose",
+            "sec": 22,
+            "pose": "chair_pose",
+            "cue": "Iškvėpdamas sėsk klubais atgal, rankos aukštyn. Svoris kulnuose, 3 kvėpavimai."
+          },
+          {
+            "name": "Forward Fold",
+            "sec": 8,
+            "pose": "hinge",
+            "cue": "Iškvėpdamas ištiesk kojas ir lenkis žemyn."
+          },
+          {
+            "name": "Halfway Lift",
+            "sec": 8,
+            "pose": "half_lift",
+            "cue": "Įkvėpdamas delnus padėk ant blauzdų ir ištiesk nugarą."
+          },
+          {
+            "name": "Chair Pose",
+            "sec": 22,
+            "pose": "chair_pose",
+            "cue": "Įkvėpdamas sulenk kelius ir kilk rankomis aukštyn. Šįkart giliau."
+          },
+          {
+            "name": "Forward Fold",
+            "sec": 8,
+            "pose": "hinge",
+            "cue": "Iškvėpdamas lenkis, delnai ant žemės."
+          },
+          {
+            "name": "Deep Squat + Overhead Reach",
+            "sec": 26,
+            "pose": "deep_squat_reach",
+            "cue": "Nusileisk į gilų pritūpimą. Kelk dešinę ranką aukštyn, po to kairę."
+          },
+          {
+            "name": "Forward Fold",
+            "sec": 8,
+            "pose": "hinge",
+            "cue": "Delnai ant žemės, ištiesk kojas."
+          },
+          {
+            "name": "Upward Salute",
+            "sec": 8,
+            "pose": "upward_salute",
+            "cue": "Lėtai kilk, rankos aukštyn."
+          }
+        ]
+      },
+      {
+        "id": "p-lunge",
+        "kind": "peak",
+        "title": "Low Lunge & Half Split",
+        "lt": "įtūpstis ir pusinis špagatas",
+        "family": "lunge",
+        "from": "dog",
+        "to": "dog",
+        "hands": 1,
+        "legs": 1,
+        "focus": "hips",
+        "segs": [
+          {
+            "name": "Low Lunge, Arms Up — Left",
+            "sec": 22,
+            "pose": "high_lungeL",
+            "cue": "Iš šuns žengk kairę pėdą tarp delnų, dešinį kelį nuleisk. Rankos aukštyn, dubuo pirmyn."
+          },
+          {
+            "name": "Half Split — Left",
+            "sec": 24,
+            "pose": "halfSplitL",
+            "cue": "Delnai žemyn, klubus stumk atgal virš galinio kelio, priekinę koją ištiesk."
+          },
+          {
+            "name": "Low Lunge Twist — Left",
+            "sec": 18,
+            "pose": "twistL",
+            "cue": "Grįžk į įtūpstį, dešinis delnas ant žemės, kairę ranką kelk aukštyn."
+          },
+          {
+            "name": "Downward-Facing Dog",
+            "sec": 14,
+            "pose": "downward",
+            "cue": "Delnai žemyn, kairę koją žengk atgal į šunį."
+          },
+          {
+            "name": "Low Lunge, Arms Up — Right",
+            "sec": 22,
+            "pose": "high_lungeR",
+            "cue": "Dešinę pėdą žengk tarp delnų, kairį kelį nuleisk. Rankos aukštyn."
+          },
+          {
+            "name": "Half Split — Right",
+            "sec": 24,
+            "pose": "halfSplitR",
+            "cue": "Klubus stumk atgal, dešinę koją ištiesk, pirštai aukštyn."
+          },
+          {
+            "name": "Low Lunge Twist — Right",
+            "sec": 18,
+            "pose": "twistR",
+            "cue": "Grįžk į įtūpstį, kairis delnas ant žemės, dešinę ranką kelk aukštyn."
+          },
+          {
+            "name": "Downward-Facing Dog",
+            "sec": 14,
+            "pose": "downward",
+            "cue": "Žengk atgal į šunį."
+          }
+        ]
+      },
+      {
+        "id": "p-spine",
+        "kind": "peak",
+        "title": "Puppy & Cobra Waves",
+        "lt": "šuniukas ir kobros bangos",
+        "family": "spine",
+        "from": "all4",
+        "to": "dog",
+        "hands": 1,
+        "legs": 0,
+        "focus": "upper",
+        "segs": [
+          {
+            "name": "Puppy Pose",
+            "sec": 26,
+            "pose": "puppy",
+            "cue": "Iš keturpėsčios išvesk delnus pirmyn, klubai virš kelių, krūtinę leisk žemyn."
+          },
+          {
+            "name": "Low Cobra",
+            "sec": 18,
+            "pose": "cobra",
+            "cue": "Nusileisk ant pilvo, delnai po pečiais. Įkvėpk – kilk, iškvėpk – žemyn. 3 kartai."
+          },
+          {
+            "name": "Child's Pose",
+            "sec": 16,
+            "pose": "child",
+            "cue": "Atsistumk atgal į vaiko pozą, rankos ištiestos."
+          },
+          {
+            "name": "Downward-Facing Dog",
+            "sec": 22,
+            "pose": "downward",
+            "cue": "Pakilk į keturpėsčią ir kelk klubus į šunį. Pamindžiuok kojomis."
+          }
+        ]
+      },
+      {
+        "id": "p-shoulders",
+        "kind": "peak",
+        "title": "Shoulder & Upper-Back Release",
+        "lt": "pečių ir viršutinės nugaros atpalaidavimas",
+        "family": "shoulders",
+        "from": "all4",
+        "to": "all4",
+        "hands": 1,
+        "legs": 0,
+        "focus": "upper",
+        "segs": [
+          {
+            "name": "Thread the Needle — Right",
+            "sec": 26,
+            "pose": "threadR",
+            "cue": "Iš keturpėsčios slink dešine ranka po kaire, petį ir smilkinį padėk ant kilimėlio. 4 kvėpavimai."
+          },
+          {
+            "name": "Thread the Needle — Left",
+            "sec": 26,
+            "pose": "threadL",
+            "cue": "Grįžk per keturpėsčią ir slink kaire ranka po dešine."
+          },
+          {
+            "name": "Puppy Pose",
+            "sec": 26,
+            "pose": "puppy",
+            "cue": "Delnus išvesk toli pirmyn, klubai virš kelių, krūtinę leisk žemyn."
+          },
+          {
+            "name": "Child's Pose",
+            "sec": 18,
+            "pose": "child",
+            "cue": "Atsisėsk ant kulnų, rankos ištiestos, kakta ant kilimėlio."
+          }
+        ]
+      },
+      {
+        "id": "c-hips",
+        "kind": "close",
+        "title": "Hip Release",
+        "lt": "klubų atpalaidavimas",
         "from": "supine",
         "to": "supine",
-        "title": "Supine Butterfly",
-        "lt": "drugelis gulint",
-        "calm": true,
+        "focus": "lower",
         "segs": [
           {
             "name": "Supine Butterfly",
             "sec": 30,
-            "cue": "Padai kartu, keliai krenta į šonus tiek, kiek patogu.",
-            "pose": "butterfly"
-          }
-        ]
-      },
-      {
-        "id": "figure4",
-        "from": "supine",
-        "to": "supine",
-        "title": "Figure Four",
-        "lt": "keturios gulint",
-        "calm": true,
-        "segs": [
-          {
-            "name": "Supine Figure Four — Left",
-            "sec": 30,
-            "cue": "Kairė kulkšnis ant dešinio kelio, pritrauk dešinę šlaunį.",
-            "pose": "figureL"
+            "pose": "butterfly",
+            "cue": "Gulėk, padus suglausk, keliai laisvai krenta į šonus."
           },
           {
             "name": "Supine Figure Four — Right",
             "sec": 30,
-            "cue": "Pakeisk: dešinė kulkšnis ant kairio kelio.",
-            "pose": "figureR"
+            "pose": "figureR",
+            "cue": "Dešinę kulkšnį uždėk ant kairės šlaunies, kairę koją pritrauk prie krūtinės."
+          },
+          {
+            "name": "Supine Figure Four — Left",
+            "sec": 30,
+            "pose": "figureL",
+            "cue": "Pakeisk pusę: kairė kulkšnis ant dešinės šlaunies."
+          },
+          {
+            "name": "Knees to Chest",
+            "sec": 16,
+            "pose": "kneechest",
+            "cue": "Apkabink kelius ir lėtai iškvėpk."
           }
         ]
       },
       {
-        "id": "supTwist",
+        "id": "c-spine",
+        "kind": "close",
+        "title": "Supine Twists",
+        "lt": "suktukai gulint",
         "from": "supine",
         "to": "supine",
-        "title": "Supine Twist",
-        "lt": "suktukas gulint",
-        "calm": true,
+        "focus": "spine",
         "segs": [
+          {
+            "name": "Knees to Chest",
+            "sec": 16,
+            "pose": "kneechest",
+            "cue": "Apkabink kelius, lėtai pasisūpuok."
+          },
           {
             "name": "Supine Spinal Twist — Left",
             "sec": 30,
-            "cue": "Keliai krenta į kairę, pečiai lieka ant grindų.",
-            "pose": "supineTwistL"
+            "pose": "supineTwistL",
+            "cue": "Rankos į šonus, kelius leisk į kairę. Abu pečiai ant žemės."
           },
           {
             "name": "Supine Spinal Twist — Right",
             "sec": 30,
-            "cue": "Keliai krenta į dešinę.",
-            "pose": "supineTwistR"
-          }
-        ]
-      },
-      {
-        "id": "openBook",
-        "from": "supine",
-        "to": "supine",
-        "title": "Open Book",
-        "lt": "atverstos knygos rotacija",
-        "calm": true,
-        "segs": [
-          {
-            "name": "Open Book — Left",
-            "sec": 25,
-            "cue": "Atsigulk ant dešinio šono, keliai sulenkti. Kairę ranką atverk į kitą pusę, žvilgsnis seka ranką.",
-            "pose": "open_book"
+            "pose": "supineTwistR",
+            "cue": "Kelius per centrą perkelk į dešinę."
           },
           {
-            "name": "Open Book — Right",
+            "name": "Supine Butterfly",
             "sec": 25,
-            "cue": "Pasiversk ant kairio šono ir atverk dešinę ranką.",
-            "pose": "open_book"
+            "pose": "butterfly",
+            "cue": "Padus suglausk, keliai krenta į šonus. Ramiai kvėpuok."
           }
         ]
       },
       {
-        "id": "kneesChest",
+        "id": "c-hams",
+        "kind": "close",
+        "title": "Hamstring Release",
+        "lt": "šlaunų galo atpalaidavimas",
         "from": "supine",
         "to": "supine",
-        "title": "Knees to Chest",
-        "lt": "keliai prie krūtinės",
-        "calm": true,
+        "focus": "lower",
         "segs": [
+          {
+            "name": "Supine Hamstring Stretch — Right",
+            "sec": 30,
+            "pose": "hamstring_stretch",
+            "cue": "Dešinę koją kelk aukštyn, pėdą apjuosk diržu ar rankšluosčiu. Kita koja ant žemės."
+          },
+          {
+            "name": "Supine Hamstring Stretch — Left",
+            "sec": 30,
+            "pose": "hamstring_stretch",
+            "cue": "Pakeisk koją: kairė aukštyn, dešinė ant žemės."
+          },
           {
             "name": "Knees to Chest",
             "sec": 20,
-            "cue": "Gulint pritrauk kelius, lengvai pasisupk ant nugaros.",
-            "pose": "kneechest"
+            "pose": "kneechest",
+            "cue": "Apkabink kelius ir lėtai iškvėpk."
+          }
+        ]
+      },
+      {
+        "id": "c-upper",
+        "kind": "close",
+        "title": "Open Book & Child's Pose",
+        "lt": "atverstos knygos rotacija",
+        "from": "supine",
+        "to": "all4",
+        "focus": "upper",
+        "segs": [
+          {
+            "name": "Open Book — Left",
+            "sec": 28,
+            "pose": "open_book",
+            "cue": "Gulėk ant kairio šono, keliai sulenkti. Viršutinę ranką lanku atverk į kitą pusę, žvilgsnis seka delną."
+          },
+          {
+            "name": "Open Book — Right",
+            "sec": 28,
+            "pose": "open_book",
+            "cue": "Apsiversk ant dešinio šono ir atverk kairę ranką."
+          },
+          {
+            "name": "Child's Pose",
+            "sec": 30,
+            "pose": "child",
+            "cue": "Pakilk ir atsisėsk ant kulnų, kakta ant kilimėlio. Ramiai kvėpuok."
+          }
+        ]
+      },
+      {
+        "id": "c-mix",
+        "kind": "close",
+        "title": "Figure Four & Twist",
+        "lt": "keturi ir suktukas",
+        "from": "supine",
+        "to": "supine",
+        "focus": "lower",
+        "segs": [
+          {
+            "name": "Supine Figure Four — Left",
+            "sec": 28,
+            "pose": "figureL",
+            "cue": "Kairę kulkšnį uždėk ant dešinės šlaunies, pritrauk."
+          },
+          {
+            "name": "Supine Spinal Twist — Left",
+            "sec": 26,
+            "pose": "supineTwistL",
+            "cue": "Nuleisk kojas, kelius leisk į kairę. Pečiai ant žemės."
+          },
+          {
+            "name": "Supine Figure Four — Right",
+            "sec": 28,
+            "pose": "figureR",
+            "cue": "Dešinę kulkšnį uždėk ant kairės šlaunies, pritrauk."
+          },
+          {
+            "name": "Supine Spinal Twist — Right",
+            "sec": 26,
+            "pose": "supineTwistR",
+            "cue": "Kelius leisk į dešinę, žvilgsnis į kitą pusę."
           }
         ]
       }
-    ]
+    ],
+    "glue": {
+      "all4>dog": [
+        {
+          "name": "Downward-Facing Dog",
+          "sec": 14,
+          "pose": "downward",
+          "cue": "Užlenk kojų pirštus ir kelk klubus aukštyn ir atgal."
+        }
+      ],
+      "all4>stand": [
+        {
+          "name": "Downward-Facing Dog",
+          "sec": 12,
+          "pose": "downward",
+          "cue": "Užlenk kojų pirštus ir kelk klubus į šunį."
+        },
+        {
+          "name": "Forward Fold",
+          "sec": 10,
+          "pose": "hinge",
+          "cue": "Mažais žingsniais eik pėdomis prie delnų, keliai minkšti."
+        }
+      ],
+      "all4>supine": [
+        {
+          "name": "Knees to Chest",
+          "sec": 16,
+          "pose": "kneechest",
+          "cue": "Atsisėsk ant šono ir apsiversk ant nugaros, apkabink kelius."
+        }
+      ],
+      "dog>stand": [
+        {
+          "name": "Forward Fold",
+          "sec": 10,
+          "pose": "hinge",
+          "cue": "Eik pėdomis prie delnų, kabėk laisvai."
+        },
+        {
+          "name": "Halfway Lift",
+          "sec": 8,
+          "pose": "half_lift",
+          "cue": "Įkvėpk – delnai ant blauzdų, nugara tiesi."
+        }
+      ],
+      "dog>all4": [
+        {
+          "name": "Tabletop",
+          "sec": 8,
+          "pose": "tabletop",
+          "cue": "Nuleisk kelius ant kilimėlio."
+        }
+      ],
+      "dog>supine": [
+        {
+          "name": "Knees to Chest",
+          "sec": 16,
+          "pose": "kneechest",
+          "cue": "Nuleisk kelius, atsisėsk ir nusirisk ant nugaros. Apkabink kelius."
+        }
+      ],
+      "stand>dog": [
+        {
+          "name": "Forward Fold",
+          "sec": 8,
+          "pose": "hinge",
+          "cue": "Iškvėpdamas lenkis, delnai ant kilimėlio."
+        },
+        {
+          "name": "Downward-Facing Dog",
+          "sec": 14,
+          "pose": "downward",
+          "cue": "Žengk kojomis atgal į šunį žemyn."
+        }
+      ],
+      "stand>all4": [
+        {
+          "name": "Forward Fold",
+          "sec": 8,
+          "pose": "hinge",
+          "cue": "Iškvėpdamas lenkis, delnai ant kilimėlio."
+        },
+        {
+          "name": "Tabletop",
+          "sec": 8,
+          "pose": "tabletop",
+          "cue": "Sulenk kelius ir nuleisk juos ant kilimėlio."
+        }
+      ],
+      "stand>supine": [
+        {
+          "name": "Knees to Chest",
+          "sec": 18,
+          "pose": "kneechest",
+          "cue": "Sulenk kelius, atsisėsk ir lėtai nusirisk ant nugaros. Apkabink kelius."
+        }
+      ],
+      "supine>all4": [
+        {
+          "name": "Tabletop",
+          "sec": 10,
+          "pose": "tabletop",
+          "cue": "Apsiversk ant šono ir pakilk į keturpėsčią."
+        }
+      ],
+      "supine>dog": [
+        {
+          "name": "Tabletop",
+          "sec": 10,
+          "pose": "tabletop",
+          "cue": "Apsiversk ant šono ir pakilk į keturpėsčią."
+        },
+        {
+          "name": "Downward-Facing Dog",
+          "sec": 14,
+          "pose": "downward",
+          "cue": "Užlenk kojų pirštus ir kelk klubus į šunį."
+        }
+      ],
+      "supine>stand": [
+        {
+          "name": "Tabletop",
+          "sec": 10,
+          "pose": "tabletop",
+          "cue": "Apsiversk ant šono ir pakilk į keturpėsčią."
+        },
+        {
+          "name": "Downward-Facing Dog",
+          "sec": 12,
+          "pose": "downward",
+          "cue": "Kelk klubus į šunį."
+        },
+        {
+          "name": "Forward Fold",
+          "sec": 10,
+          "pose": "hinge",
+          "cue": "Eik pėdomis prie delnų."
+        }
+      ]
+    }
   }
 }

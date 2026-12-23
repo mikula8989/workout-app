@@ -67,43 +67,98 @@ function assemble(blocks, cfg){
   });
   return steps;
 }
-/* Joga: kasdien nauja seka iš dalių (planner.json → yoga.modules).
-   Kiekviena dalis prasideda ir baigiasi žinomoje pozicijoje, todėl perėjimai logiški. */
-function makeYoga(ycfg, rnd, avoid, light){
-  const mods = ycfg?.modules || []; if (!mods.length) return null;
-  const [lo, hi] = (light ? ycfg.targetSec?.light : ycfg.targetSec?.normal) || [210, 300];
-  const target = lo + rnd() * (hi - lo);
-  const secOf = m => m.segs.reduce((a, g) => a + g.sec, 0);
-  let best = null;
-  for (let attempt = 0; attempt < 300; attempt++) {
-    let pos = rnd() < 0.5 ? "all4" : "stand", t = 0;
-    const seq = [], used = new Set();
-    for (let k = 0; k < 10; k++) {
-      const cands = mods.filter(m => m.from === pos && !used.has(m.id) && t + secOf(m) <= target * 1.12
-        && !(m.link && seq.length && seq[seq.length-1].link)
-        && !(!seq.length && (m.calm || m.to !== m.from && m.to !== "dog")));  // pradžia – aktyvi dalis, ne poilsio poza
-      if (!cands.length) break;
-      const w = cands.map(m => (avoid.has(m.id) && !m.link ? (ycfg.avoidFactor ?? 0.12) : 1) * (m.link ? 0.6 : 1));
-      let x = rnd() * w.reduce((a, b) => a + b, 0), m = cands[cands.length-1];
-      for (let i = 0; i < cands.length; i++) { x -= w[i]; if (x <= 0) { m = cands[i]; break; } }
-      seq.push(m); used.add(m.id); t += secOf(m); pos = m.to;
-      if (t >= target * 0.85 && (m.calm || pos === "stand")) break;
-    }
-    const real = seq.filter(m => !m.link);
-    const last = seq[seq.length-1];
-    let score = Math.abs(t - target) / 10 + real.filter(m => avoid.has(m.id)).length * 8 + (last && (last.calm || last.to === "stand") ? 0 : 20) + (real.length < 2 ? 30 : 0);
-    if (!best || score < best.score) best = {seq, t, score};
-    if (score < 3) break;
+/* Joga – kaip trumpa lėtos vinjasos / hatha pamoka:
+   įšilimas → saulės pasveikinimas → pagrindinė serija abiem pusėm → atvėsimas ant grindų.
+   Fazės jungiamos tikrais perėjimais (planner.json → yoga.glue), todėl nėra šuolių tarp nesusijusių pozų.
+   Kryptis parenkama pagal dienos krūvį (dayType), o vakarykštė serija ir pozos nekartojamos. */
+const UPPER_TAGS = ["shoulders","triceps","biceps","back","skill"];
+const LOWER_TAGS = ["quads","glutes","hamstrings","adductors","hips"];
+function yogaDayType(blocks, gymTags){
+  let up = 0, lo = 0;
+  const add = (tags, w) => { for (const [t, n] of Object.entries(tags || {})) {
+    if (UPPER_TAGS.includes(t)) up += n * w; else if (LOWER_TAGS.includes(t)) lo += n * w; } };
+  for (const b of blocks) if (b.role !== "yoga" && b.role !== "mobility") add(b.tags, 1);
+  for (const g of gymTags) add(g, 0.5);
+  if (up >= Math.max(3, lo * 1.4)) return "upper";
+  if (lo >= Math.max(3, up * 1.4)) return "lower";
+  return "mixed";
+}
+const YOGA_WHY = {
+  upper: "Rankos ir pečiai šiandien jau dirbo, todėl joga skirta kojoms, klubams ir nugarai, beveik be atramos ant rankų.",
+  lower: "Kojos šiandien (ar vakar sporto salėje) jau dirbo, todėl joga skirta stuburui, pečiams ir švelniam klubų tempimui.",
+  mixed: "Šiandien krūvis tolygus, todėl joga skirta visam kūnui.",
+};
+function phaseFit(ph, type){
+  if (ph.kind === "open" || ph.kind === "close") {
+    if (type === "upper") return ph.focus === "upper" ? 4 : 0;
+    if (type === "lower") return ph.focus === "lower" ? 3 : 0;
+    return 0;
   }
-  if (!best?.seq.length) return null;
-  const seq = best.seq, real = seq.filter(m => !m.link);
-  const segs = seq.flatMap(m => m.segs.map(g => ({...g, round:1})));
-  const sec = segs.reduce((a, g) => a + g.sec, 0) + (ycfg.prepSec ?? 10);
-  const title = "Yoga Flow — " + real.map(m => m.title).filter((v, i, a) => a.indexOf(v) === i).join(" · ");
-  const comment = "Šiandienos joga: " + real.map(m => m.lt).join(", ") + ". Judesio pozos – 1 kvėpavimas, laikomos – 3 kvėpavimai, gulimos – ~5 kvėpavimai.";
-  const step = {id:"yoga", blockId:"yoga", title, type:"work", slotSec:sec, tier:"T2", mode:"timed", sets:0, reps:"", workSec:sec, restSec:0,
-    tags:["mobility","posture"], comment, details:comment, segments:segs, yogaModules:seq.map(m => m.id)};
-  return {id:"yoga", role:"yoga", title, order:90, load:0, gap:1, tier:"T2", eq:["Jogos kilimėlis"], steps:[step], sec, tags:{mobility:1, posture:1}, modules:seq.map(m => m.id)};
+  if (type === "upper") return (ph.hands || 0) * 9 + (ph.focus === "upper" ? 6 : 0);
+  if (type === "lower") return (ph.legs || 0) * 12 + (ph.focus === "lower" ? 4 : 0);
+  return 0;
+}
+function joinSegs(parts, glue){
+  const out = [];
+  let pos = null;
+  for (const ph of parts) {
+    if (pos && pos !== ph.from) {
+      const g = glue[pos + ">" + ph.from]; if (!g) return null;
+      for (const x of g) push(x);
+    }
+    for (const x of ph.segs) push(x);
+    pos = ph.to;
+  }
+  return out;
+  function push(x){
+    const last = out[out.length - 1];
+    if (last && last.pose === x.pose && last.name === x.name) { last.sec = Math.max(last.sec, x.sec); last.cue = x.cue || last.cue; return; }
+    out.push({...x});
+  }
+}
+function makeYoga(ycfg, rnd, hist, type, light, target){
+  const phases = ycfg?.phases || []; if (!phases.length) return null;
+  const by = k => phases.filter(p => p.kind === k);
+  const base = new Set(ycfg.basePoses || []);
+  const P = Object.fromEntries(phases.map(p => [p.id, p]));
+  const posesOf = ids => new Set(ids.flatMap(id => (P[id]?.segs || []).map(g => g.pose)).filter(k => !base.has(k)));
+  const famOf = ids => ids.map(id => P[id]).filter(p => p?.kind === "peak").map(p => p.family);
+  const y1 = hist[1] || [], y2 = hist[2] || [], y3 = hist[3] || [];
+  const pose1 = posesOf(y1), pose2 = posesOf(y2);
+  const fam1 = famOf(y1), fam2 = famOf(y2), fam3 = famOf(y3);
+  const scale = light ? 1.25 : 1;
+  let best = null;
+  for (const o of by("open")) for (const bl of by("build")) for (const pk of by("peak")) for (const c of by("close")) {
+    const parts = [o, bl, pk, c].filter(Boolean);
+    // vienoje pamokoje ta pati poza (išskyrus jungiamąsias) – tik vienoje fazėje; įtūpsčiai – tik vieną kartą
+    const seen = new Set(); let clash = false;
+    for (const ph of parts) { const ks = new Set(ph.segs.map(g => g.pose).filter(k => !base.has(k)));
+      for (const k of ks) { if (seen.has(k)) clash = true; seen.add(k); } }
+    if (clash || parts.filter(ph => ph.family === "lunge").length > 1) continue;
+    const segs = joinSegs(parts, ycfg.glue || {}); if (!segs) continue;
+    for (const g of segs) if (g.sec >= 15) g.sec = Math.round(g.sec * scale);
+    const t = segs.reduce((a, g) => a + g.sec, 0) + (ycfg.prepSec ?? 10);
+    let score = Math.abs(t - target) / 6 + (t > target + 20 ? (t - target - 20) : 0) + (t < target - 15 ? (target - 15 - t) : 0);
+    for (const ph of parts) score += phaseFit(ph, type);
+    for (const k of seen) score += pose1.has(k) ? 12 : pose2.has(k) ? 3 : 0;
+    if (fam1.includes(pk.family)) score += 40; else if (fam2.includes(pk.family)) score += 15; else if (fam3.includes(pk.family)) score += 5;
+    for (const ph of [o, c, bl]) score += y1.includes(ph.id) ? 15 : y2.includes(ph.id) ? 10 : y3.includes(ph.id) ? 4 : 0;
+    score += rnd() * 8;
+    if (!best || score < best.score) best = {score, parts, segs, t};
+  }
+  if (!best) return null;
+  const {parts, segs, t} = best;
+  const pk = parts.find(p => p.kind === "peak");
+  const ids = parts.map(p => p.id);
+  const title = "Yoga Flow — " + pk.title;
+  const plan = parts.map(p => p.lt).join(" → ");
+  const comment = `${YOGA_WHY[type]} Seka: ${plan}. Judesio pozos – 1 kvėpavimas, laikomos – 3–4 kvėpavimai, gulimos – ~5 kvėpavimai.`;
+  const step = {id:"yoga", blockId:"yoga", title, type:"work", slotSec:t, tier:"T2", mode:"timed", sets:0, reps:"", workSec:t, restSec:0,
+    tags:["mobility","posture"], comment, details:comment, segments:segs.map(g => ({...g, round:1})), yogaModules:ids, yogaFocus:type};
+  return {id:"yoga", role:"yoga", title, order:90, load:0, gap:1, tier:"T2", eq:["Jogos kilimėlis"], steps:[step], sec:t, tags:{mobility:1, posture:1}, modules:ids, focus:type};
+}
+function yogaPlaceholder(sec){
+  return {id:"yoga", role:"yoga", order:90, load:0, tags:{}, steps:[{id:"yoga", type:"work", slotSec:sec}], sec};
 }
 
 const totalSec = steps => steps.reduce((a, s) => a + (Number(s.slotSec) || 0), 0);
@@ -123,7 +178,7 @@ function plan(opts){
 
   // Kas atlikta per 7 dienų langą, į kurį pateks ir šiandiena.
   const done = {}, lastTag = {}, lastBlock = {}, count7 = {}, dayLoad = {};
-  let lastYoga = null, lastYogaDay = -1e9;
+  const yogaHist = {}, yogaHistDay = {};
   for (const e of entries) {
     const k = d0 - dayNum(e.date);
     if (k <= 6) for (const [t, n] of Object.entries(e.tags || {})) done[t] = (done[t] || 0) + Number(n || 0);
@@ -133,7 +188,7 @@ function plan(opts){
       if (k <= 6) count7[id] = (count7[id] || 0) + 1;
     }
     dayLoad[k] = (dayLoad[k] || 0) + (Number(e.load) || 0);
-    if (e.yoga?.length && k >= 1 && dayNum(e.date) > lastYogaDay) { lastYogaDay = dayNum(e.date); lastYoga = e.yoga; }
+    if (e.yoga?.length && k >= 1 && k <= 3) yogaHist[k] = e.yoga;
   }
   const gymOn = k => entries.some(e => e.kind === "gym" && d0 - dayNum(e.date) === k);
   const gymToday = !!opts.gymToday || gymOn(0);
@@ -179,7 +234,10 @@ function plan(opts){
   const picked = [cat.opener].filter(Boolean);
   let load = 0;
   const take = b => { picked.push(b); load += b.load; for (const [t, n] of Object.entries(b.tags)) if (t in deficit) deficit[t] = Math.max(0, deficit[t] - n); };
-  const yoga = makeYoga(cfg.yoga, rng(date + ":yoga:" + variant), new Set(lastYoga || []), light);
+  const yr = rng(date + ":yoga:" + variant);
+  const [ylo, yhi] = (light ? cfg.yoga?.targetSec?.light : cfg.yoga?.targetSec?.normal) || [300, 390];
+  const yTarget = Math.round(ylo + yr() * (yhi - ylo));
+  const yoga = cfg.yoga?.phases?.length ? yogaPlaceholder(yTarget + (cfg.yoga.prepSec ?? 10)) : null;
   const lengthWith = extra => totalSec(assemble([...picked, yoga, ...extra].filter(Boolean), cfg));
   const fits = b => lengthWith([b]) <= S.maxSec;
 
@@ -211,7 +269,20 @@ function plan(opts){
     if (!c[0]) break;
     take(c[0]);
   }
-  if (yoga) picked.push(yoga);
+  if (yoga) {
+    const gymTags = entries.filter(e => e.kind === "gym" && d0 - dayNum(e.date) <= 1).map(e => e.tags);
+    const yType = yogaDayType(picked, gymTags);
+    const real = makeYoga(cfg.yoga, yr, yogaHist, yType, light, yTarget);
+    if (real) {
+      picked.push(real);
+      // tikra joga gali būti kelias sekundes trumpesnė už rezervą – jei treniruotė nukrito žemiau 25 min, pridedam trumpą mobilumo bloką
+      if (totalSec(assemble(picked, cfg)) < S.minSec) {
+        const add = cat.blocks.filter(b => (b.role === "mobility" || b.role === "main") && !picked.includes(b) && eligible(b, load)
+          && totalSec(assemble([...picked, b], cfg)) <= S.maxSec).sort((a, b) => (b.role === "mobility") - (a.role === "mobility") || a.sec - b.sec)[0];
+        if (add) take(add);
+      }
+    }
+  }
 
   const steps = assemble(picked, cfg);
   const work = picked.filter(b => b !== cat.opener && b.role !== "yoga" && b.role !== "mobility");
@@ -222,7 +293,7 @@ function plan(opts){
   const startDeficit = {};
   for (const [t, n] of Object.entries(targets || {})) startDeficit[t] = {done: Math.round((done[t] || 0)*10)/10, target: n};
 
-  return {date, variant, blocks: picked.map(b => b.id), yogaModules: yoga?.modules || [], steps, totalSec: totalSec(steps), focus, eq, light, gymToday, gymYesterday, budget,
+  return {date, variant, blocks: picked.map(b => b.id), yogaModules: picked.find(b => b.role === "yoga")?.modules || [], yogaFocus: picked.find(b => b.role === "yoga")?.focus || null, steps, totalSec: totalSec(steps), focus, eq, light, gymToday, gymYesterday, budget,
     load, balance: startDeficit, blockedTags};
 }
 
