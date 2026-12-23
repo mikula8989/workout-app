@@ -1,10 +1,10 @@
 const nested = self.location.pathname.endsWith("/v2/sw.js");
 const root = new URL(nested ? "../" : "./", self.location.href);
-const CACHE = "workout-app-v41-sides";
+const CACHE = "workout-app-v42-yoga";
 const urlFor = path => new URL(path, root).href;
 const shell = [
   "./","index.html","manifest.json","v2/","v2/index.html","v2/manifest.webmanifest",
-  "v2/app.js?v=3.1.0","v2/planner.js?v=3.0.0","v2/style.css?v=3.1.0","program.json","planner.json","program-overrides.json","gym-overrides.json",
+  "v2/app.js?v=3.2.0","v2/planner.js?v=3.2.0","v2/style.css?v=3.2.0","program.json","planner.json","program-overrides.json","gym-overrides.json",
   "technique.html","technique.js?v=38","technique.css?v=38","icon-192.png","icon-512.png",
   "classic.html","style.css?v=36","app.js?v=38","adaptive.js?v=26","v25-runtime.js?v=37",
   "voice-cues.js?v=33","gym-journal.js?v=37","home-ui.js?v=34","github-sync.js?v=31"

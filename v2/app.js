@@ -4,7 +4,7 @@
    - Gym: no timer, fast set logging with progression advice.
    - Data: own "wa2.*" keys. v1 data is only READ (one-time import), never modified. */
 (() => {
-const VERSION = "3.1.0";
+const VERSION = "3.2.0";
 const K = {
   lifts: "wa2.lifts", sessions: "wa2.sessions", gym: "wa2.gym", settings: "wa2.settings",
   active: "wa2.active", manual: "wa2.manualSets", program: "wa2.program", imported: "wa2.importedV1",
@@ -323,13 +323,14 @@ function ledger(includeExpected=true){
   const out = [], t = today();
   const S = sessions(), G = gyms(), M = load(K.manual, {});
   for (const [date, s] of Object.entries(S)) {
-    const tags = {}, blocks = new Set();
+    const tags = {}, blocks = new Set(); let yoga = null;
     for (const r of s.steps || []) {
+      if (r.yogaModules && r.status !== "skipped") yoga = r.yogaModules;
       const n = r.plannedSets ? Number(r.completedSets)||0 : (r.status === "full" ? 1 : r.status === "partial" ? .5 : 0);
       (r.tags||[]).forEach(x => tags[x] = (tags[x]||0) + n);
       if (r.status !== "skipped") { const b = r.blockId || CAT?.byTitle[exKey(r.title)]; if (b) blocks.add(b); }
     }
-    out.push({date, kind:"morning", tags, blocks:[...blocks], load:[...blocks].reduce((a, b) => a + (CAT?.byId[b]?.load || 0), 0)});
+    out.push({date, kind:"morning", tags, blocks:[...blocks], yoga, load:[...blocks].reduce((a, b) => a + (CAT?.byId[b]?.load || 0), 0)});
   }
   for (const [date, g] of Object.entries(G)) {
     if (!g?.type) continue;
@@ -431,7 +432,7 @@ function previewTomorrow(todayDay){
   if (sessions()[t]?.status !== "done" && todayDay) {
     const tags = {}; let ld = 0;
     for (const id of todayDay.plan.blocks) { const b = CAT.byId[id]; if (!b) continue; ld += b.load; for (const [k, n] of Object.entries(b.tags)) tags[k] = (tags[k]||0) + n; }
-    extra.push({date:t, kind:"morning", tags, blocks:todayDay.plan.blocks, load:ld});
+    extra.push({date:t, kind:"morning", tags, blocks:todayDay.plan.blocks, yoga:todayDay.plan.yogaModules, load:ld});
   }
   const saved = settings.variant; settings.variant = null;
   try { return buildMorning(addDays(t, 1), extra); } finally { settings.variant = saved; }
@@ -700,10 +701,36 @@ function closeSessionSheet(){
     ["Atmesti (neišsaugoti)", "danger", () => { stopLoop(); localStorage.removeItem(K.active); A = null; show("shell"); renderToday(); }]
   ]);
 }
+// The workout is written to history the moment it ends; the review screen only corrects it.
+function recordSession(a, t, rows, status){
+  const S = sessions();
+  S[a.date] = {dayKey:a.dayKey, status, savedAt:new Date().toISOString(), durationSec:Math.round(a.elapsed), plannedSec:t.total, steps:rows};
+  save(K.sessions, S);
+  for (const [k, lg] of Object.entries(a.logs || {})) {
+    const reps = (lg.reps || []).map(Number).filter(n => n > 0);
+    if (!reps.length && !lg.w) continue;
+    addLift(lg.title || EXINFO[k]?.title || k, {date:a.date, w:lg.w || "", reps, rir:"", pain:"", src:"morning"});
+  }
+  historyChanged();
+}
+// An unfinished workout from an earlier day is kept as "partial" instead of being thrown away.
+function salvageStaleActive(){
+  const a = load(K.active, null);
+  if (!a || a.date === today()) return;
+  try {
+    if (!sessions()[a.date] && a.day?.steps?.length) {
+      const t = buildTimeline(a.day.steps), rows = reviewRows(a, t);
+      if (rows.some(r => r.status !== "skipped")) recordSession(a, t, rows, "partial");
+    }
+  } catch (e) { console.warn("salvage", e); }
+  localStorage.removeItem(K.active);
+}
 function finishMorning(){
-  stopLoop(); A.running = false; save(K.active, A); beep("done");
+  stopLoop(); A.running = false; beep("done");
   const rows = reviewRows();
-  $("#reviewMeta").textContent = `${A.day.label} · ${fmt(A.elapsed)} iš ${fmt(T.total)}`;
+  recordSession(A, T, rows, "done");
+  localStorage.removeItem(K.active);
+  $("#reviewMeta").textContent = `${fmt(A.elapsed)} iš ${fmt(T.total)} · jau įrašyta į istoriją. Pataisyk, jei kažko nedarei.`;
   $("#reviewList").innerHTML = rows.map((r, k) => `<div class="review-row" data-k="${k}">
       <div class="review-title"><b>${esc(r.title)}</b><span class="tiny muted">${r.plannedSets ? r.plannedSets+" ser." : fmt(r.plannedSec)}</span></div>
       <div class="seg-ctl" role="radiogroup" aria-label="${esc(r.title)} būsena">
@@ -712,7 +739,8 @@ function finishMorning(){
   $("#review").dataset.rows = JSON.stringify(rows);
   show("review");
 }
-function reviewRows(){
+function reviewRows(A_=A, T_=T){
+  const A = A_, T = T_;
   const rows = [];
   A.day.steps.forEach((s, i) => {
     if (s.type === "rest") return;
@@ -726,7 +754,7 @@ function reviewRows(){
       let completed = pi == null ? doneWork.length : doneWork.filter(x => x.part === pi).length;
       if (planned) completed = Math.min(planned, Math.max(completed, logged));
       const status = planned ? (completed >= planned ? "full" : completed > 0 ? "partial" : "skipped") : (ratio >= .8 ? "full" : ratio >= .15 ? "partial" : "skipped");
-      rows.push({title:p.title, status, plannedSets:planned, completedSets:planned ? completed : 0, plannedSec:slot, tags:p.tags?.length ? p.tags : stepTags(s), tier:s.tier, blockId:s.blockId || null});
+      rows.push({title:p.title, status, plannedSets:planned, completedSets:planned ? completed : 0, plannedSec:slot, tags:p.tags?.length ? p.tags : stepTags(s), tier:s.tier, blockId:s.blockId || null, ...(s.yogaModules ? {yogaModules:s.yogaModules} : {})});
     }
   });
   return rows;
@@ -735,17 +763,9 @@ function saveReview(){
   const rows = JSON.parse($("#review").dataset.rows || "[]");
   $$("#reviewList .review-row").forEach(el => { const r = rows[+el.dataset.k]; r.status = $(".seg-ctl .on", el)?.dataset.v || r.status;
     if (r.plannedSets) r.completedSets = r.status === "full" ? r.plannedSets : r.status === "skipped" ? 0 : Math.max(1, Math.min(r.plannedSets-1, r.completedSets || Math.floor(r.plannedSets/2))); });
-  const S = sessions();
-  S[A.date] = {dayKey:A.dayKey, status:"done", savedAt:new Date().toISOString(), durationSec:Math.round(A.elapsed), plannedSec:T.total, steps:rows};
-  save(K.sessions, S);
-  for (const [k, lg] of Object.entries(A.logs || {})) {
-    const reps = (lg.reps || []).map(Number).filter(n => n > 0);
-    if (!reps.length && !lg.w) continue;
-    addLift(lg.title || EXINFO[k]?.title || k, {date:A.date, w:lg.w || "", reps, rir:"", pain:"", src:"morning"});
-  }
+  recordSession(A, T, rows, "done");
   if (settings.fatigue?.date === today()) { settings.fatigue = {value:"", date:""}; saveSettings(); }
   localStorage.removeItem(K.active); A = null;
-  historyChanged();
   show("shell"); switchTab("Today"); toast("Išsaugota ✓");
 }
 
@@ -927,7 +947,7 @@ function renderToday(){
   const S = sessions(), done = S[t]?.status === "done" ? S[t] : null;
   const active = load(K.active, null);
   const activeValid = active && active.date === t;
-  if (active && !activeValid) localStorage.removeItem(K.active);
+  if (active && !activeValid) salvageStaleActive();
   const day = buildMorning(t);
   const work = day.steps.filter(s => s.type !== "rest");
   const fatigue = settings.fatigue?.date === t ? settings.fatigue.value : "";
@@ -1389,9 +1409,8 @@ async function boot(){
   catch (e) { $("#bootMsg").textContent = "Nepavyko įkelti programos. Patikrink internetą ir bandyk dar kartą."; return; }
   try { const s = importV1(false); if (s) setTimeout(() => toast(`Perkelta istorija iš senos versijos (${s.lifts} įrašai)`), 600); } catch (e) { console.warn("v1 import", e); }
   $("#boot").remove();
+  salvageStaleActive();
   show("shell"); switchTab("Today");
-  const active = load(K.active, null);
-  if (active && active.date !== today()) localStorage.removeItem(K.active);
   if ("serviceWorker" in navigator) {
     const main = document.querySelector("base");
     const worker = new URL(main ? "../service-worker.js" : "./sw.js", document.baseURI);

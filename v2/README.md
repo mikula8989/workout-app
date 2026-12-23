@@ -19,6 +19,11 @@ Pagrindiniu adresu `/workout-app/` atidaroma ta pati V2 su tuo pačiu žurnalu. 
 - Vienpusiai pratimai (Copenhagen, šoninė lenta, SLL, tiltelis, band march, išorinė rotacija, Turkish Get-Up, airplanes): kairė → 12 s pakeisti pusę → dešinė, tada trumpas poilsis prieš kitą seriją. Copenhagen – 2 serijos kiekvienai kojai, ~25 s pusei, 25 s poilsio.
 - Jogos flow perrašyti: judesio pozos (lenta, nusileidimas, kobra) – ~1 kvėpavimas (8 s), laikomos pozos – 3 kvėpavimai (15–20 s), gulimos atsistatymo pozos – ~30 s. Kiekviena užuomina pasako, kaip pereiti iš ankstesnės pozos.
 
+**v3.2**
+- Treniruotė įrašoma į istoriją iškart, kai baigiasi (nebereikia spausti „Išsaugoti“ – peržiūros ekranas tik pataiso). Nebaigta ir apleista treniruotė kitą dieną įrašoma kaip „dalinai“.
+- Joks blokas nekartojamas dvi dienas iš eilės. Pratimai su savaitės norma (ab wheel, SLL, Copenhagen, handstand, chin tuck, wall slides, sweeps) įtraukiami, kai ateina jų eilė (iki 3 per dieną).
+- Joga sudaroma kasdien iš naujo iš 25 dalių (`planner.json → yoga.modules`): kiekviena dalis prasideda ir baigiasi žinomoje pozicijoje (keturpėsčia, šuo žemyn, stovint, gulint), todėl perėjimai logiški; vakarykštės dalys beveik nekartojamos; 3,5–5 min (lengvą dieną ilgiau).
+
 **Istorija GitHub** (Nustatymai → Istorija GitHub):
 - Su fine-grained raktu (tik šiai repozitorijai, Contents: Read and write) po kiekvienos treniruotės automatiškai įrašoma `data/HISTORY.md` (skaitoma lentelė: data, pratimai, serijos, kg × kartai, savaitės balansas) ir `data/history.json` (pilni duomenys).
 - „Atkurti iš GitHub“ – istorija naujame telefone. Raktas saugomas tik telefone ir neįtraukiamas į atsarginę kopiją.

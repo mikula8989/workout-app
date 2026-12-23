@@ -34,8 +34,8 @@ for (const t of ['A','B']) for (const [k, n] of Object.entries(gymTags(t))) targ
 const key = n => new Date(n*86400000).toISOString().slice(0,10);
 function morningEntry(date, p){
   const tg = {}; let ld = 0;
-  for (const id of p.blocks) { const b = cat.byId[id]; ld += b.load; for (const [t, n] of Object.entries(b.tags)) tg[t] = (tg[t]||0) + n; }
-  return {date, kind:'morning', tags:tg, blocks:p.blocks, load:ld};
+  for (const id of p.blocks) { const b = cat.byId[id]; if (!b) continue; ld += b.load; for (const [t, n] of Object.entries(b.tags)) tg[t] = (tg[t]||0) + n; }
+  return {date, kind:'morning', tags:tg, blocks:p.blocks, load:ld, yoga:p.yogaModules};
 }
 function simulate(days, gymDays, skipDays=new Set()){
   const entries = [], plans = []; let g = 'A';
@@ -76,15 +76,15 @@ test('gym balance: two gym visits a week reach the weekly targets', () => {
 test('gym yesterday keeps quads out, gym today keeps biceps out', () => {
   const date = '2027-01-05';
   const y = Planner.plan({cat, cfg, date, targets, entries:[{date:'2027-01-04', kind:'gym', tags:gymTags('A'), blocks:[], load:8}]});
-  assert.ok(!y.blocks.some(id => cat.byId[id].tags.quads >= 2), y.blocks.join(','));
+  assert.ok(!y.blocks.some(id => cat.byId[id]?.tags.quads >= 2), y.blocks.join(','));
   const t = Planner.plan({cat, cfg, date, targets, entries:[], gymToday:true});
-  assert.ok(!t.blocks.some(id => cat.byId[id].tags.biceps), t.blocks.join(','));
+  assert.ok(!t.blocks.some(id => cat.byId[id]?.tags.biceps), t.blocks.join(','));
 });
 
 test('arms are not trained two days in a row', () => {
   const {plans} = simulate(21, new Set());
   for (let i = 1; i < plans.length; i++) {
-    const arms = p => p.blocks.some(id => (cat.byId[id].tags.biceps || 0) >= 2);
+    const arms = p => p.blocks.some(id => (cat.byId[id]?.tags.biceps || 0) >= 2);
     assert.ok(!(arms(plans[i-1]) && arms(plans[i])), plans[i].date);
   }
 });
@@ -92,7 +92,7 @@ test('arms are not trained two days in a row', () => {
 test('no exercise block repeats on consecutive days (except breathing)', () => {
   const {plans} = simulate(28, new Set([1,5,8,12,15,19,22,26]));
   for (let i = 1; i < plans.length; i++) {
-    const rep = plans[i].blocks.filter(id => id !== 'pf' && plans[i-1].blocks.includes(id));
+    const rep = plans[i].blocks.filter(id => id !== 'pf' && id !== 'yoga' && plans[i-1].blocks.includes(id));
     assert.deepEqual(rep, [], plans[i].date);
   }
 });
@@ -104,4 +104,35 @@ test('the plan is stable for a day and "Kitas variantas" changes it', () => {
   assert.deepEqual(a.blocks, b.blocks);
   const variants = [1,2,3,4].map(v => Planner.plan({cat, cfg, date:'2027-02-01', entries, targets, variant:v}).blocks.join());
   assert.ok(variants.some(v => v !== a.blocks.join()));
+});
+
+const MODS = Object.fromEntries(cfg.yoga.modules.map(m => [m.id, m]));
+test('yoga is different every day, with valid transitions and 3–7 min long', () => {
+  const {plans} = simulate(28, new Set([1,5,8,12,15,19,22,26]));
+  const seen = new Set();
+  for (let i = 0; i < plans.length; i++) {
+    const ids = plans[i].yogaModules;
+    assert.ok(ids.length >= 2, plans[i].date);
+    for (let k = 1; k < ids.length; k++) assert.equal(MODS[ids[k-1]].to, MODS[ids[k]].from, plans[i].date + ' ' + ids.join('>'));
+    const y = plans[i].steps.find(s => s.id === 'yoga');
+    assert.ok(y.slotSec >= 180 && y.slotSec <= 420, plans[i].date + ' ' + y.slotSec);
+    if (i) {
+      const real = ids.filter(id => !MODS[id].link);
+      const prev = new Set(plans[i-1].yogaModules);
+      assert.ok(real.filter(id => prev.has(id)).length <= 1, plans[i].date + ' ' + ids.join(',') + ' vs ' + plans[i-1].yogaModules.join(','));
+    }
+    seen.add(ids.join('>'));
+  }
+  assert.ok(seen.size >= 20, 'distinct flows: ' + seen.size);
+});
+
+test('ab wheel and other weekly must-dos are reached every week', () => {
+  const {plans} = simulate(28, new Set([1,5,8,12,15,19,22,26]));
+  for (let w = 0; w < 4; w++) {
+    const week = plans.slice(w*7, w*7+7);
+    for (const id of ['ab-wheel','sll','copenhagen']) {
+      const n = week.filter(p => p.blocks.includes(id)).length;
+      assert.ok(n >= 2, `${id} week ${w+1}: ${n}`);
+    }
+  }
 });
