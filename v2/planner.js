@@ -25,8 +25,9 @@ function catalog(P, cfg){
   const find = (day, id) => (P?.days?.[day]?.steps || []).find(s => s.id === id);
   const make = def => {
     if (!def) return null;
-    const srcs = Array.isArray(def.src?.[0]) ? def.src : [def.src];
-    const steps = srcs.map(([d, id]) => find(d, id)).filter(Boolean).map(clone);
+    // Naujus pratimus galima aprašyti tiesiai planner.json (def.steps), kitus imame iš programos (def.src).
+    const srcs = !def.src ? [] : Array.isArray(def.src[0]) ? def.src : [def.src];
+    const steps = def.steps ? clone(def.steps) : srcs.map(([d, id]) => find(d, id)).filter(Boolean).map(clone);
     // Dinaminiame plane iš savaitės superseto galima naudoti tik vieną pratimą.
     if (def.part) {
       const source = steps[0];
@@ -146,7 +147,7 @@ function makeYoga(ycfg, rnd, hist, type, light, target){
     const seen = new Set(); let clash = false;
     for (const ph of parts) { const ks = new Set(ph.segs.map(g => g.pose).filter(k => !base.has(k)));
       for (const k of ks) { if (seen.has(k)) clash = true; seen.add(k); } }
-    if (clash || parts.filter(ph => ph.family === "lunge").length > 1) continue;
+    if (clash || parts.filter(ph => ph.lunge || ph.family === "lunge").length > 1) continue;
     const segs = joinSegs(parts, ycfg.glue || {}); if (!segs) continue;
     for (const g of segs) if (g.sec >= 15) g.sec = Math.round(g.sec * scale);
     const t = segs.reduce((a, g) => a + g.sec, 0) + (ycfg.prepSec ?? 10);
@@ -223,6 +224,9 @@ function plan(opts){
   const picked = [cat.opener].filter(Boolean);
   const available = (b, load) => {
     if (b.load > budget - load) return false;
+    if (b.maxPerWeek && (count7[b.id] || 0) >= b.maxPerWeek) return false;
+    if (b.notAfterGym && (gymToday || gymYesterday)) return false;   // pvz. RDL: salėje jau buvo 45° back extension
+    if (b.group && picked.some(p => p.group === b.group)) return false; // vienos grupės variantai – ne tą pačią dieną
     if (["triceps","biceps"].some(t => b.tags[t] && picked.some(p => p.tags[t]))) return false;
     if (lastBlock[b.id] != null && d0 - lastBlock[b.id] < b.gap) return false;
     for (const [t, n] of Object.entries(b.tags)) {
@@ -239,6 +243,7 @@ function plan(opts){
       g += (prio[t] ?? 1) * Math.min(n, deficit[t] || 0) / Math.max(tg, 4);
     }
     if (b.perWeek && (count7[b.id] || 0) < b.perWeek) g += (cfg.perWeekBonus ?? 1) * (b.perWeek - (count7[b.id] || 0)) / b.perWeek;
+    if (picked.some(p => (p.prefer || []).includes(b.id))) g *= 3;   // pvz. kickback dieną – hammer curl
     const v = cfg.variety || {};
     if (lastBlock[b.id] != null && d0 - lastBlock[b.id] <= (v.recentDays ?? 3)) g *= v.factor ?? 0.7;
     return g * jitter[b.id];

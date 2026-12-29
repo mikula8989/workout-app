@@ -31,6 +31,15 @@ Pagrindiniu adresu `/workout-app/` atidaroma ta pati V2 su tuo pačiu žurnalu. 
 - Vakarykštė pagrindinė serija nekartojama, o pozų, kurios sutampa su vakarykštėmis (be jungiamųjų: šuo žemyn, pasilenkimas, keturpėsčia, vaiko poza), – daugiausia 2.
 - Laikai: judesio poza 8 s (1 kvėpavimas), laikoma 20–26 s (3–4 kvėpavimai), gulima ~30 s. Laikmatyje „Toliau“ rodo kitą pozą.
 
+**v3.5 – nauji pratimai**
+- Kickstand DB RDL: kartą per savaitę, niekada ne rytą po sporto salės (`maxPerWeek`, `notAfterGym`).
+- DB Triceps Kickback: ketvirtas tricepsų variantas, ne dažniau kaip kartą per savaitę; tą dieną pirmiau siūlomas hammer curl (`prefer`).
+- Peties blokas (90° išorinė rotacija 10×3 s + kaladėlės perdavimas už nugaros): 1–2 kartus per savaitę, kitomis dienomis – Band External Rotation; ne tą pačią dieną (`group`).
+- Fire Hydrant su ištiesta koja: kartais vietoj Side Plank Leg Raise (ne dažniau kaip kartą per savaitę, ne tą pačią dieną).
+- Joga: nauja pagrindinė serija „Lizard Pose, Forearms Down“; šlaunų galo tempimas su diržu pakeistas pasilenkimu sėdint.
+- Išimta: Supine Hamstring Stretch ir „Standing yoga“ blokai.
+- Naujus pratimus galima aprašyti tiesiai `planner.json` bloke (`steps`).
+
 **Istorija GitHub** (Nustatymai → Istorija GitHub):
 - Su fine-grained raktu (tik šiai repozitorijai, Contents: Read and write) po kiekvienos treniruotės automatiškai įrašoma `data/HISTORY.md` (skaitoma lentelė: data, pratimai, serijos, kg × kartai, savaitės balansas) ir `data/history.json` (pilni duomenys).
 - „Atkurti iš GitHub“ – istorija naujame telefone. Raktas saugomas tik telefone ir neįtraukiamas į atsarginę kopiją.

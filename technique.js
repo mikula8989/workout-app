@@ -41,6 +41,9 @@ guide("deep_squat_reach", "Zona", "Krūtininė nugaros dalis", "Kulnai lieka ant
 guide("goddess_squat", "Dirba", "Keturgalviai ir sėdmenys", "Pėdos į išorę. Keliai seka pėdas.");
 guide("warrior_ii", "Dirba", "Kairysis keturgalvis", "Kairė pėda priekyje. Žiūrėk per kairį delną.");
 guide("warrior_right", "Dirba", "Dešinysis keturgalvis", "Dešinė pėda priekyje. Žiūrėk per dešinį delną.");
+guide("lizardL", "Tempiama", "Dešinio klubo priekis ir kairės kojos vidus", "Kairė pėda priekyje. Abu dilbiai ant grindų.");
+guide("lizardR", "Tempiama", "Kairio klubo priekis ir dešinės kojos vidus", "Dešinė pėda priekyje. Abu dilbiai ant grindų.");
+guide("seated_fold", "Tempiama", "Užpakalinė šlaunų dalis", "Kojos tiesios. Lenkis per klubus.");
 guide("upward_salute", "Zona", "Pečiai ir šonai", "Įkvėpdamas kelk rankas virš galvos. Šonkauliai žemyn.");
 guide("half_lift", "Tempiama", "Šlaunų galas ir nugara", "Delnai ant blauzdų. Ištiesk nugarą.");
 guide("high_lungeL", "Tempiama", "Dešinio klubo priekis", "Kairė pėda priekyje. Rankos aukštyn, dubuo pirmyn.");
@@ -284,6 +287,10 @@ single("puppy",floor([520,732,494,253],[749,867,46,22,32],[656,803,"Klubai lieka
 single("child",floor([1026,751,492,234],[1182,840,56,28],[1118,852,"Sėsk link kulnų."],[1452,944,"Ištiesk rankas ir atpalaiduok kaklą."]));
 single("lungeL",pose([4,28,398,381],[207,269],[198,361,"Galinį kelį atremk į grindis."],[294,249,"Priekinį kelį laikyk virš čiurnos."]));
 mirror("lungeR","lungeL");
+// TEMP: laikinos nuotraukos, kol bus sukurtos tikros (yoga_lizard, yoga_seated_fold).
+single("lizardL",pose([4,28,398,381],[207,269],[198,361,"Galinį kelį atremk į grindis."],[294,249,"Abu dilbius nuleisk ant grindų priekinės pėdos vidinėje pusėje."]));
+mirror("lizardR","lizardL");
+single("seated_fold",pose([859,424,360,390],[982,630,18,29,-17],[965,569,"Lenkis per klubus, nugara ilga."],[1000,655,"Keliai gali būti šiek tiek sulenkti."]));
 single("halfSplitL",pose([423,78,380,334],[654,317,31,16,24],[533,257,"Stumk dubenį atgal."],[750,357,"Priekinis kulnas ant grindų, pirštai aukštyn."]));
 mirror("halfSplitR","halfSplitL");
 single("twistR",pose([839,0,410,413],[1076,206],[1158,376,"Delnu remkis šalia priekinės pėdos."],[1094,66,"Atverk krūtinę ir tiesk tos pačios pusės ranką į viršų."]));

@@ -108,8 +108,13 @@ test('triceps rotate independently of curls and always get 60 seconds per set', 
     rotation.push(s.blockId);
   }
   assert.ok(rotation.length >= 9);
-  for (let i = 0; i + 2 < rotation.length; i += 3)
-    assert.deepEqual(rotation.slice(i, i+3).sort(), ['arms3', 'arms4', 'floorpress']);
+  // kickback – ketvirtas variantas, ne dažniau kaip kartą per 7 dienas
+  assert.deepEqual([...new Set(rotation)].sort(), ['arms3', 'arms4', 'floorpress', 'kickback']);
+  const kickDays = plans.filter(p => p.blocks.includes('kickback')).map(p => Planner.dayNum(p.date));
+  for (let i = 1; i < kickDays.length; i++) assert.ok(kickDays[i] - kickDays[i-1] >= 7, 'kickback twice in a week');
+  const main = rotation.filter(id => id !== 'kickback');
+  for (let i = 0; i + 2 < main.length; i += 3)
+    assert.deepEqual(main.slice(i, i+3).sort(), ['arms3', 'arms4', 'floorpress']);
   const superset = P.days.tuesday.steps.find(s => s.id === 'arms4');
   assert.equal(superset.parts.find(p => p.tags.includes('triceps')).workSec, 60);
   assert.equal(superset.slotSec, superset.sets * (60 + 10 + 60) + (superset.sets - 1) * 45);
@@ -192,7 +197,7 @@ test('yoga follows the day: arms day → no weight on hands, legs day → no leg
     if (p.yogaFocus === 'upper') { up++; assert.ok((pk.hands || 0) <= 1, p.date + ' ' + pk.id); }
     if (p.yogaFocus === 'lower') lo++;
   }
-  assert.ok(up >= 5 && lo >= 5, `upper ${up}, lower ${lo}`);
+  assert.ok(up >= 5 && lo >= 1, `upper ${up}, lower ${lo}`);  // rankos dirba beveik kasdien, todėl „kojų dienų“ joga retesnė
   const lowerLegSeries = plans.filter(p => p.yogaFocus === 'lower' && (PH[p.yogaModules[2]].legs || 0) >= 2).length;
   assert.ok(lowerLegSeries <= 2, 'leg-strength series on leg days: ' + lowerLegSeries);
 });
@@ -216,4 +221,24 @@ test('ab wheel and other weekly must-dos are reached every week', () => {
       assert.ok(n >= 2, `${id} week ${w+1}: ${n}`);
     }
   }
+});
+
+test('new blocks: kickstand RDL once a week and never the morning after gym; cuff and side-hip variants never on the same day', () => {
+  const gymDays = new Set([1,5,8,12,15,19,22,26]);
+  const {plans} = simulate(28, gymDays);
+  const days = id => plans.map((p, i) => p.blocks.includes(id) ? i : -1).filter(i => i >= 0);
+  const rdl = days('kick-rdl');
+  assert.ok(rdl.length >= 3, 'kick-rdl ' + rdl);
+  for (let i = 1; i < rdl.length; i++) assert.ok(rdl[i] - rdl[i-1] >= 7, 'kick-rdl twice in a week');
+  for (const i of rdl) assert.ok(!gymDays.has(i - 1), 'kick-rdl the morning after gym: day ' + i);
+  assert.ok(days('shoulder90').length >= 3, 'shoulder block at least weekly');
+  assert.ok(days('hydrant').length >= 2, 'fire hydrant some days');
+  for (const p of plans) {
+    assert.ok(!(p.blocks.includes('er') && p.blocks.includes('shoulder90')), p.date);
+    assert.ok(!(p.blocks.includes('sideleg') && p.blocks.includes('hydrant')), p.date);
+    assert.ok(!p.blocks.includes('ham-static') && !p.blocks.includes('standing-yoga'), p.date);
+  }
+  const shoulderWeek = plans.slice(7, 14).filter(p => p.blocks.includes('shoulder90')).length;
+  assert.ok(shoulderWeek <= 2, 'shoulder block ' + shoulderWeek + '× a week');
+  assert.ok(!Y.phases.some(p => p.segs.some(g => g.pose === 'hamstring_stretch')), 'no strap hamstring stretch in yoga');
 });

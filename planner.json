@@ -296,7 +296,8 @@
       "role": "main",
       "order": 42,
       "load": 1,
-      "gap": 2
+      "gap": 2,
+      "group": "abduction"
     },
     {
       "id": "side-static",
@@ -395,7 +396,8 @@
       "gap": 2,
       "eq": [
         "Guma"
-      ]
+      ],
+      "group": "cuff"
     },
     {
       "id": "serratus",
@@ -460,17 +462,6 @@
       "gap": 2
     },
     {
-      "id": "ham-static",
-      "src": [
-        "monday",
-        "ham-static"
-      ],
-      "role": "mobility",
-      "order": 62,
-      "load": 0,
-      "gap": 2
-    },
-    {
       "id": "open",
       "src": [
         "thursday",
@@ -504,30 +495,164 @@
       "gap": 2
     },
     {
-      "id": "standing-yoga",
-      "title": "Stovimos jogos pozos",
-      "src": [
-        [
-          "thursday",
-          "warriorL"
-        ],
-        [
-          "thursday",
-          "warriorR"
-        ],
-        [
-          "thursday",
-          "chair"
-        ],
-        [
-          "thursday",
-          "goddess"
-        ]
+      "id": "kick-rdl",
+      "role": "main",
+      "order": 30,
+      "load": 2,
+      "gap": 3,
+      "perWeek": 1,
+      "maxPerWeek": 1,
+      "notAfterGym": true,
+      "eq": [
+        "Hanteliai"
       ],
-      "role": "mobility",
-      "order": 70,
+      "steps": [
+        {
+          "id": "kick-rdl",
+          "title": "Kickstand DB RDL",
+          "type": "work",
+          "tier": "T1",
+          "mode": "reps",
+          "sets": 3,
+          "reps": "8–10 kiekvienai kojai",
+          "workSec": 80,
+          "restSec": 45,
+          "sides": true,
+          "switchSec": 12,
+          "slotSec": 366,
+          "comment": "Hanteliai rankose. Beveik visas svoris ant priekinės kojos, galinės kojos pirštai tik padeda išlaikyti pusiausvyrą. Stumk klubus atgal, nugara tiesi, hanteliai slenka arti blauzdos, 3 s leisk iki stipraus tempimo šlaunies gale, tada stokis spausdamas kulną.",
+          "details": "3 × 8–10 kiekvienai kojai · Svoris ant priekinės kojos, klubai atgal, 3 s leisk, nugara tiesi.",
+          "tags": [
+            "hamstrings",
+            "glutes"
+          ],
+          "imageKey": "single_leg_rdl"
+        }
+      ]
+    },
+    {
+      "id": "kickback",
+      "rotation": "triceps",
+      "maxPerWeek": 1,
+      "prefer": [
+        "hammer"
+      ],
+      "role": "anchor",
+      "order": 20,
+      "load": 2,
+      "gap": 2,
+      "eq": [
+        "Hanteliai"
+      ],
+      "steps": [
+        {
+          "id": "kickback",
+          "title": "DB Triceps Kickback",
+          "type": "work",
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 3,
+          "reps": "10–12 kiekvienai rankai",
+          "workSec": 60,
+          "restSec": 60,
+          "slotSec": 300,
+          "comment": "Pasilenk per klubus, laisva ranka remkis į suolą ar kelį. Žastas prie liemens ir lygiagretus grindims. Tiesk alkūnę atgal iki galo, viršuje 1 s įtempk, 3 s leisk, žastas nejuda.",
+          "details": "3 × 10–12 kiekvienai rankai · Žastas prie liemens, tiesk alkūnę atgal, viršuje 1 s.",
+          "tags": [
+            "triceps"
+          ],
+          "imageKey": "triceps_kickback"
+        }
+      ]
+    },
+    {
+      "id": "shoulder90",
+      "group": "cuff",
+      "maxPerWeek": 2,
+      "role": "main",
+      "order": 54,
       "load": 1,
-      "gap": 2
+      "gap": 2,
+      "eq": [
+        "Guma",
+        "Jogos blokas"
+      ],
+      "title": "Peties blokas: 90° išorinė rotacija + perdavimas už nugaros",
+      "steps": [
+        {
+          "id": "er90",
+          "title": "90° Band External Rotation",
+          "type": "work",
+          "tier": "T1",
+          "mode": "reps",
+          "sets": 1,
+          "reps": "10 × 3 s laikymas kiekvienai pusei",
+          "workSec": 110,
+          "restSec": 0,
+          "sides": true,
+          "switchSec": 12,
+          "slotSec": 122,
+          "comment": "Guma pritvirtinta priešais krūtinės aukštyje. Žastas atitrauktas į šoną 90°, alkūnė sulenkta 90°. Suk dilbį aukštyn, kol jis vertikalus, viršuje laikyk 3 s, lėtai grįžk. Pradėk dešine. Kairė daro tiek pat kartojimų kiek dešinė. Sunku – gerai, skauda ar „gaudo“ peties priekyje – mažink amplitudę.",
+          "details": "10 × 3 s laikymas kiekvienai pusei · Žastas 90° į šoną, alkūnė 90°, suk dilbį aukštyn.",
+          "tags": [
+            "shoulders",
+            "posture"
+          ]
+        },
+        {
+          "id": "blockpass",
+          "title": "Behind-the-Back Block Pass",
+          "type": "work",
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 1,
+          "reps": "5 kartai kiekviena kryptimi",
+          "workSec": 70,
+          "restSec": 0,
+          "slotSec": 70,
+          "comment": "Kaladėlę laikyk viena ranka virš galvos, kita ranka iš apačios siek ją už nugaros ir perimk. 5 perdavimai, kai dešinė viršuje, tada 5, kai dešinė apačioje. Kai dešinė apačioje, delnas slenka nugara aukštyn tik tiek, kiek leidžia petys – nespausk per jėgą.",
+          "details": "5 kartai kiekviena kryptimi · Viena ranka iš viršaus, kita iš apačios, perduok kaladėlę už nugaros.",
+          "tags": [
+            "shoulders",
+            "mobility"
+          ]
+        }
+      ],
+      "perWeek": 1
+    },
+    {
+      "id": "hydrant",
+      "group": "abduction",
+      "maxPerWeek": 1,
+      "role": "main",
+      "order": 42,
+      "load": 1,
+      "gap": 2,
+      "eq": [
+        "Mini guma (nebūtina)"
+      ],
+      "steps": [
+        {
+          "id": "hydrant",
+          "title": "Fire Hydrant with Leg Extension",
+          "type": "work",
+          "tier": "T1",
+          "mode": "reps",
+          "sets": 2,
+          "reps": "5 kiekvienai pusei",
+          "workSec": 60,
+          "restSec": 40,
+          "sides": true,
+          "switchSec": 12,
+          "slotSec": 184,
+          "comment": "Keturpėsčia, delnai po pečiais. Kelk sulenktą koją į šoną iki klubo aukščio, tada ištiesk ją į šoną iki galo, laikyk 2 s, sulenk ir nuleisk. Dubuo nesisuka, svoris nepersikelia į kitą pusę. Per sunku – tiesk tik iki pusės.",
+          "details": "2 × 5 kiekvienai pusei · Keturpėsčia: koja į šoną, ištiesk, laikyk 2 s.",
+          "tags": [
+            "hips",
+            "glutes"
+          ]
+        }
+      ]
     }
   ],
   "yoga": {
@@ -908,7 +1033,8 @@
             "pose": "upward_salute",
             "cue": "Įkvėpk – lėtai kilk, rankos aukštyn."
           }
-        ]
+        ],
+        "lunge": true
       },
       {
         "id": "b-vinyasa",
@@ -1242,6 +1368,58 @@
             "pose": "downward",
             "cue": "Žengk atgal į šunį."
           }
+        ],
+        "lunge": true
+      },
+      {
+        "id": "p-lizard",
+        "kind": "peak",
+        "title": "Lizard Pose",
+        "lt": "driežo poza (dilbiai ant grindų)",
+        "family": "lizard",
+        "lunge": true,
+        "from": "dog",
+        "to": "dog",
+        "hands": 0,
+        "legs": 1,
+        "focus": "hips",
+        "segs": [
+          {
+            "name": "Low Lunge — Left",
+            "sec": 16,
+            "pose": "lungeL",
+            "cue": "Iš šuns žengk kairę pėdą tarp delnų, dešinį kelį nuleisk ant kilimėlio."
+          },
+          {
+            "name": "Lizard Pose, Forearms Down — Left",
+            "sec": 35,
+            "pose": "lizardL",
+            "cue": "Kairę pėdą pastatyk plačiau į kairę, abu delnus vidinėje pusėje. Lėtai nuleisk abu dilbius ant grindų. Galinis kelis ant kilimėlio, klubus leisk žemyn ir pirmyn. 5 kvėpavimai."
+          },
+          {
+            "name": "Downward-Facing Dog",
+            "sec": 14,
+            "pose": "downward",
+            "cue": "Delnai žemyn, kairę koją žengk atgal į šunį."
+          },
+          {
+            "name": "Low Lunge — Right",
+            "sec": 16,
+            "pose": "lungeR",
+            "cue": "Žengk dešinę pėdą tarp delnų, kairį kelį nuleisk."
+          },
+          {
+            "name": "Lizard Pose, Forearms Down — Right",
+            "sec": 35,
+            "pose": "lizardR",
+            "cue": "Dešinę pėdą pastatyk plačiau į dešinę, nuleisk abu dilbius ant grindų. Klubai žemyn ir pirmyn. 5 kvėpavimai."
+          },
+          {
+            "name": "Downward-Facing Dog",
+            "sec": 14,
+            "pose": "downward",
+            "cue": "Žengk atgal į šunį."
+          }
         ]
       },
       {
@@ -1393,29 +1571,29 @@
       {
         "id": "c-hams",
         "kind": "close",
-        "title": "Hamstring Release",
-        "lt": "šlaunų galo atpalaidavimas",
+        "title": "Seated Forward Fold",
+        "lt": "pasilenkimas sėdint",
         "from": "supine",
         "to": "supine",
         "focus": "lower",
         "segs": [
           {
-            "name": "Supine Hamstring Stretch — Right",
+            "name": "Supine Butterfly",
             "sec": 30,
-            "pose": "hamstring_stretch",
-            "cue": "Dešinę koją kelk aukštyn, pėdą apjuosk diržu ar rankšluosčiu. Kita koja ant žemės."
+            "pose": "butterfly",
+            "cue": "Gulėk, padus suglausk, keliai laisvai krenta į šonus."
           },
           {
-            "name": "Supine Hamstring Stretch — Left",
-            "sec": 30,
-            "pose": "hamstring_stretch",
-            "cue": "Pakeisk koją: kairė aukštyn, dešinė ant žemės."
+            "name": "Seated Forward Fold",
+            "sec": 40,
+            "pose": "seated_fold",
+            "cue": "Atsisėsk, kojos tiesios kartu, keliai gali būti šiek tiek sulenkti. Lenkis per klubus, ne per nugarą, rankas leisk palei kojas. Ramiai kvėpuok."
           },
           {
             "name": "Knees to Chest",
             "sec": 20,
             "pose": "kneechest",
-            "cue": "Apkabink kelius ir lėtai iškvėpk."
+            "cue": "Lėtai nusirisk ant nugaros ir apkabink kelius."
           }
         ]
       },
