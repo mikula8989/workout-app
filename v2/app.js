@@ -4,7 +4,7 @@
    - Gym: no timer, fast set logging with progression advice.
    - Data: own "wa2.*" keys. v1 data is only READ (one-time import), never modified. */
 (() => {
-const VERSION = "3.5.0";
+const VERSION = "3.6.0";
 const K = {
   lifts: "wa2.lifts", sessions: "wa2.sessions", gym: "wa2.gym", settings: "wa2.settings",
   active: "wa2.active", manual: "wa2.manualSets", program: "wa2.program", imported: "wa2.importedV1",

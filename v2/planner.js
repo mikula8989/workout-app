@@ -226,7 +226,10 @@ function plan(opts){
     if (b.load > budget - load) return false;
     if (b.maxPerWeek && (count7[b.id] || 0) >= b.maxPerWeek) return false;
     if (b.notAfterGym && (gymToday || gymYesterday)) return false;   // pvz. RDL: salėje jau buvo 45° back extension
-    if (b.group && picked.some(p => p.group === b.group)) return false; // vienos grupės variantai – ne tą pačią dieną
+    if (b.group && picked.some(p => p.group === b.group)) return false;
+    // „apart“: ne tą pačią dieną ir ne rytą po nurodyto bloko (handstand – ne po pike push-ups).
+    if ((b.apart || []).some(id => picked.some(p => p.id === id) || (lastBlock[id] != null && d0 - lastBlock[id] < 2))) return false;
+    if (picked.some(p => (p.apart || []).includes(b.id))) return false; // vienos grupės variantai – ne tą pačią dieną
     if (["triceps","biceps"].some(t => b.tags[t] && picked.some(p => p.tags[t]))) return false;
     if (lastBlock[b.id] != null && d0 - lastBlock[b.id] < b.gap) return false;
     for (const [t, n] of Object.entries(b.tags)) {

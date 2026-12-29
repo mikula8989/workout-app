@@ -31,6 +31,10 @@ Pagrindiniu adresu `/workout-app/` atidaroma ta pati V2 su tuo pačiu žurnalu. 
 - Vakarykštė pagrindinė serija nekartojama, o pozų, kurios sutampa su vakarykštėmis (be jungiamųjų: šuo žemyn, pasilenkimas, keturpėsčia, vaiko poza), – daugiausia 2.
 - Laikai: judesio poza 8 s (1 kvėpavimas), laikoma 20–26 s (3–4 kvėpavimai), gulima ~30 s. Laikmatyje „Toliau“ rodo kitą pozą.
 
+**v3.6 – pike push-ups**
+- Half-Kneeling One-Arm DB Press išimtas, vietoj jo Pike Push-Ups (3 × 6–10): bent kartą per savaitę, dažniau – kai trūksta pečių krūvio.
+- Ne tą pačią dieną kaip Wall Handstand, o handstand – ne rytą po pike push-ups (`apart`).
+
 **v3.5 – nauji pratimai**
 - Kickstand DB RDL: kartą per savaitę, niekada ne rytą po sporto salės (`maxPerWeek`, `notAfterGym`).
 - DB Triceps Kickback: ketvirtas tricepsų variantas, ne dažniau kaip kartą per savaitę; tą dieną pirmiau siūlomas hammer curl (`prefer`).

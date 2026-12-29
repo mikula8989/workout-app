@@ -135,18 +135,35 @@
       ]
     },
     {
-      "id": "shoulderpress",
-      "src": [
-        "saturday",
-        "shoulderpress"
-      ],
-      "role": "anchor",
-      "order": 24,
+      "id": "pike",
+      "role": "main",
+      "order": 13,
       "load": 2,
       "gap": 2,
       "eq": [
-        "Hanteliai"
-      ]
+        "Suolas (progresijai)"
+      ],
+      "steps": [
+        {
+          "id": "pike",
+          "title": "Pike Push-Ups",
+          "type": "work",
+          "tier": "T1",
+          "mode": "reps",
+          "sets": 3,
+          "reps": "6–10",
+          "workSec": 40,
+          "restSec": 60,
+          "slotSec": 240,
+          "comment": "Delnai šiek tiek plačiau nei pečiai, klubai aukštai, kūnas kaip apverstas V. Lenk alkūnes (~45° nuo kūno) ir per 2–3 s leisk galvą žemyn priešais delnus, kad galva ir delnai sudarytų trikampį. Stumk atgal į viršų. Kai 3×10 lengva – kojas kelk ant suolo.",
+          "details": "3 × 6–10 · Klubai aukštai, galva leidžiasi priešais delnus, 2–3 s žemyn.",
+          "tags": [
+            "shoulders"
+          ],
+          "imageKey": "pike_pushups"
+        }
+      ],
+      "perWeek": 1
     },
     {
       "id": "split-home",
@@ -190,6 +207,9 @@
       "perWeek": 2,
       "eq": [
         "Siena"
+      ],
+      "apart": [
+        "pike"
       ]
     },
     {
