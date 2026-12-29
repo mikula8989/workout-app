@@ -81,11 +81,54 @@ test('gym yesterday keeps quads out, gym today keeps biceps out', () => {
   assert.ok(!t.blocks.some(id => cat.byId[id]?.tags.biceps), t.blocks.join(','));
 });
 
+test('handstand has a full minute of recovery, without changing ordinary transitions', () => {
+  const steps = Planner.assemble([cat.opener, cat.byId.handstand, cat.byId.arms3], cfg);
+  assert.deepEqual(steps.filter(s => s.type === 'rest').map(s => s.slotSec), [30, 60]);
+  for (const day of ['tuesday','saturday']) {
+    const list = P.days[day].steps;
+    const i = list.findIndex(s => s.id === 'handstand');
+    assert.equal(list[i+1].type, 'rest');
+    assert.equal(list[i+1].slotSec, 60);
+  }
+});
+
+test('triceps rotate independently of curls and always get 60 seconds per set', () => {
+  const {plans} = simulate(28, new Set([1,5,8,12,15,19,22,26]));
+  const rotation = [];
+  for (const p of plans) {
+    const tris = p.steps.filter(s => tags(s).includes('triceps'));
+    assert.ok(tris.length <= 1, p.date);
+    assert.ok(p.steps.filter(s => tags(s).includes('biceps')).length <= 1, p.date);
+    if (!tris.length) continue;
+    const [s] = tris;
+    assert.equal(s.mode, 'reps');
+    assert.equal(s.workSec, 60);
+    assert.equal(s.slotSec, s.sets * 60 + (s.sets - 1) * s.restSec);
+    assert.notEqual(s.blockId, rotation.at(-1), p.date);
+    rotation.push(s.blockId);
+  }
+  assert.ok(rotation.length >= 9);
+  for (let i = 0; i + 2 < rotation.length; i += 3)
+    assert.deepEqual(rotation.slice(i, i+3).sort(), ['arms3', 'arms4', 'floorpress']);
+  const superset = P.days.tuesday.steps.find(s => s.id === 'arms4');
+  assert.equal(superset.parts.find(p => p.tags.includes('triceps')).workSec, 60);
+  assert.equal(superset.slotSec, superset.sets * (60 + 10 + 60) + (superset.sets - 1) * 45);
+});
+
+test('a logged arm superset rotates to a different triceps exercise even when curls are blocked', () => {
+  const entries = [{date:'2027-01-03', kind:'morning', tags:{triceps:4,biceps:4}, blocks:['arms4'], load:3}];
+  const plan = Planner.plan({cat, cfg, date:'2027-01-05', entries, targets:{triceps:10, biceps:10}, gymToday:true});
+  assert.ok(plan.blocks.some(id => ['arms3','floorpress'].includes(id)));
+  assert.ok(!plan.steps.some(s => tags(s).includes('biceps')));
+});
+
 test('arms are not trained two days in a row', () => {
   const {plans} = simulate(21, new Set());
   for (let i = 1; i < plans.length; i++) {
-    const arms = p => p.blocks.some(id => (cat.byId[id]?.tags.biceps || 0) >= 2);
-    assert.ok(!(arms(plans[i-1]) && arms(plans[i])), plans[i].date);
+    for (const tag of ['biceps','triceps']) {
+      const arms = p => p.blocks.some(id => (cat.byId[id]?.tags[tag] || 0) >= 2);
+      assert.ok(!(arms(plans[i-1]) && arms(plans[i])), plans[i].date + ' ' + tag);
+    }
   }
 });
 

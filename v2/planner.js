@@ -27,6 +27,16 @@ function catalog(P, cfg){
     if (!def) return null;
     const srcs = Array.isArray(def.src?.[0]) ? def.src : [def.src];
     const steps = srcs.map(([d, id]) => find(d, id)).filter(Boolean).map(clone);
+    // Dinaminiame plane iš savaitės superseto galima naudoti tik vieną pratimą.
+    if (def.part) {
+      const source = steps[0];
+      const part = source?.parts?.find(p => p.id === def.part);
+      if (!part) return null;
+      const restSec = def.restSec ?? source.restSec;
+      const slotSec = part.sets * part.workSec + (part.sets - 1) * restSec;
+      steps[0] = {...part, type:"work", tier:source.tier, mode:"reps", restSec, slotSec,
+        details:part.sets + " × " + part.reps + " · " + part.comment};
+    }
     if (!steps.length) return null;
     steps.forEach(s => s.blockId = def.id);
     const tier = steps.map(s => s.tier || "T2").sort((a,b) => (TIER_RANK[a]??1) - (TIER_RANK[b]??1))[0];
@@ -59,10 +69,12 @@ function assemble(blocks, cfg){
   const steps = [];
   list.forEach((b, i) => {
     const prev = list[i-1];
-    // Tarp jėgos blokų – 30 s perėjimas; tarp mobilumo blokų jo nereikia.
-    if (prev && !(prev.order >= 58 && b.order >= 58))
-      steps.push({title:"Rest / Transition", type:"rest", slotSec:cfg.session?.restSec ?? 30, tier:"T3", mode:"timed", workSec:30, restSec:0,
+    // Po kai kurių blokų reikia ilgesnio poilsio, tarp mobilumo blokų jo nereikia.
+    if (prev && !(prev.order >= 58 && b.order >= 58)) {
+      const sec = prev.restAfterSec ?? cfg.session?.restSec ?? 30;
+      steps.push({title:"Rest / Transition", type:"rest", slotSec:sec, tier:"T3", mode:"timed", workSec:sec, restSec:0,
         comment:"Kvėpuok ramiai ir paruošk kitą pratimą."});
+    }
     b.steps.forEach(s => steps.push(clone(s)));
   });
   return steps;
@@ -208,8 +220,10 @@ function plan(opts){
 
   const blockedTags = {};
   const gapTags = cfg.tagGapDays || {};
-  const eligible = (b, load) => {
+  const picked = [cat.opener].filter(Boolean);
+  const available = (b, load) => {
     if (b.load > budget - load) return false;
+    if (["triceps","biceps"].some(t => b.tags[t] && picked.some(p => p.tags[t]))) return false;
     if (lastBlock[b.id] != null && d0 - lastBlock[b.id] < b.gap) return false;
     for (const [t, n] of Object.entries(b.tags)) {
       if (gapTags[t] && n >= 2 && lastTag[t] != null && d0 - lastTag[t] < gapTags[t]) { blockedTags[t] = {days: d0 - lastTag[t], gym: entries.some(e => e.kind === "gym" && dayNum(e.date) === lastTag[t] && (e.tags?.[t] || 0) >= 2)}; return false; }
@@ -231,7 +245,6 @@ function plan(opts){
   };
   const since = b => lastBlock[b.id] == null ? 99 : d0 - lastBlock[b.id];
 
-  const picked = [cat.opener].filter(Boolean);
   let load = 0;
   const take = b => { picked.push(b); load += b.load; for (const [t, n] of Object.entries(b.tags)) if (t in deficit) deficit[t] = Math.max(0, deficit[t] - n); };
   const yr = rng(date + ":yoga:" + variant);
@@ -240,6 +253,13 @@ function plan(opts){
   const yoga = cfg.yoga?.phases?.length ? yogaPlaceholder(yTarget + (cfg.yoga.prepSec ?? 10)) : null;
   const lengthWith = extra => totalSec(assemble([...picked, yoga, ...extra].filter(Boolean), cfg));
   const fits = b => lengthWith([b]) <= S.maxSec;
+  // Iš tinkamų tos grupės pratimų renkamės seniausiai atliktą.
+  const eligible = (b, load) => {
+    if (!available(b, load)) return false;
+    if (!b.rotation) return true;
+    return !cat.blocks.some(other => other.rotation === b.rotation && since(other) > since(b)
+      && available(other, load) && fits(other));
+  };
 
   // 1) Pagrindinis jėgos blokas (rankos, pečiai, kojos namuose) – pagal didžiausią naudą.
   if (!light) {

@@ -61,13 +61,16 @@
   "blocks": [
     {
       "id": "arms4",
+      "rotation": "triceps",
+      "part": "tri-overhead",
+      "restSec": 60,
       "src": [
         "tuesday",
         "arms4"
       ],
       "role": "anchor",
       "order": 20,
-      "load": 3,
+      "load": 2,
       "gap": 2,
       "eq": [
         "Hanteliai"
@@ -75,13 +78,14 @@
     },
     {
       "id": "arms3",
+      "rotation": "triceps",
       "src": [
         "saturday",
         "arms3"
       ],
       "role": "anchor",
       "order": 20,
-      "load": 3,
+      "load": 2,
       "gap": 2,
       "eq": [
         "Hanteliai"
@@ -89,12 +93,27 @@
     },
     {
       "id": "floorpress",
+      "rotation": "triceps",
       "src": [
         "thursday",
         "floorpress"
       ],
       "role": "anchor",
       "order": 22,
+      "load": 2,
+      "gap": 2,
+      "eq": [
+        "Hanteliai"
+      ]
+    },
+    {
+      "id": "strict",
+      "src": [
+        "saturday",
+        "strict"
+      ],
+      "role": "anchor",
+      "order": 23,
       "load": 2,
       "gap": 2,
       "eq": [
@@ -159,6 +178,7 @@
     },
     {
       "id": "handstand",
+      "restAfterSec": 60,
       "src": [
         "tuesday",
         "handstand"

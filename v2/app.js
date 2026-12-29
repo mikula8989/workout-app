@@ -4,7 +4,7 @@
    - Gym: no timer, fast set logging with progression advice.
    - Data: own "wa2.*" keys. v1 data is only READ (one-time import), never modified. */
 (() => {
-const VERSION = "3.3.0";
+const VERSION = "3.4.0";
 const K = {
   lifts: "wa2.lifts", sessions: "wa2.sessions", gym: "wa2.gym", settings: "wa2.settings",
   active: "wa2.active", manual: "wa2.manualSets", program: "wa2.program", imported: "wa2.importedV1",
@@ -360,7 +360,10 @@ const total = steps => steps.reduce((a,s)=>a+Number(s.slotSec||0), 0);
 function reduceSets(step){
   if (step.type === "rest" || !(step.sets >= 2)) return step;
   const n = step.sets - 1;
-  return {...step, sets:n, slotSec:Math.max(60, Math.round(step.slotSec*n/step.sets)),
+  // Sumažinus serijų skaičių, neperdalijam tricepsų darbo ir poilsio sekundžių.
+  const slotSec = step.tags?.includes("triceps") ? n * step.workSec + (n - 1) * step.restSec
+    : Math.max(60, Math.round(step.slotSec*n/step.sets));
+  return {...step, sets:n, slotSec,
     parts: step.parts?.map(p => ({...p, sets: Math.max(1, (p.sets||step.sets) - 1)}))};
 }
 function stepTags(s){ return s.tags?.length ? s.tags : [...new Set((s.parts||[]).flatMap(p=>p.tags||[]))]; }
@@ -374,7 +377,11 @@ function trimToCap(steps, cap){
   while (total(list) > cap) {
     const c = cand()[0]; if (!c) break;
     removed.push(c.s.title);
-    const drop = new Set([c.i]); if (list[c.i-1]?.type === "rest") drop.add(c.i-1); else if (list[c.i+1]?.type === "rest") drop.add(c.i+1);
+    const drop = new Set([c.i]);
+    // Jei išimamas pratimas po stovėsenos, jos poilsis lieka iki kito pratimo.
+    const keepRest = list[c.i-2]?.blockId === "handstand" && list[c.i-1]?.type === "rest";
+    if (list[c.i-1]?.type === "rest" && !keepRest) drop.add(c.i-1);
+    else if (list[c.i+1]?.type === "rest") drop.add(c.i+1);
     list = normalize(list.filter((_,i) => !drop.has(i)));
   }
   let guard = 0;
@@ -944,10 +951,16 @@ function balanceBars(actual, planned){
     return `<div class="bar-row"><span class="bar-name">${TAG_LT[tag]||tag}</span><span class="bar"><i class="${f>=.8?"ok":f>=.4?"mid":"low"}" style="width:${(f*100).toFixed(0)}%"></i></span><span class="bar-val">${a} / ${p}</span></div>`; }).join("")}</div>`;
 }
 function planListHtml(steps){
-  const work = steps.filter(s => s.type !== "rest");
-  return `<ol class="plan-list">${work.map(s => `<li><div><b>${esc(s.title)}</b>${s.tier==="T1"?' <span class="tier T1">Svarbiausia</span>':""}</div>
-    <span class="tiny muted">${fmt(s.slotSec)}${s.sets ? " · "+s.sets+" × "+esc(s.reps||"") : ""}</span>
-    ${s.parts?.length ? `<span class="tiny muted">Supersetas: ${esc(s.parts.map(p=>p.title).join(" + "))}</span>` : ""}<div>${Technique.links(s)}</div></li>`).join("")}</ol>`;
+  const rows = steps.map((s, i) => {
+    if (s.type === "rest") return "";
+    const next = steps[i+1];
+    const timing = s.tags?.includes("triceps") ? " · "+s.workSec+" s serijai"
+      : s.blockId === "handstand" && next?.type === "rest" ? " · po pratimo "+next.slotSec+" s poilsio" : "";
+    return `<li><div><b>${esc(s.title)}</b>${s.tier==="T1"?' <span class="tier T1">Svarbiausia</span>':""}</div>
+      <span class="tiny muted">${fmt(s.slotSec)}${s.sets ? " · "+s.sets+" × "+esc(s.reps||"") : ""}${timing}</span>
+      ${s.parts?.length ? `<span class="tiny muted">Supersetas: ${esc(s.parts.map(p=>p.title).join(" + "))}</span>` : ""}<div>${Technique.links(s)}</div></li>`;
+  });
+  return `<ol class="plan-list">${rows.join("")}</ol>`;
 }
 function renderToday(){
   if (!P || !CAT) return;

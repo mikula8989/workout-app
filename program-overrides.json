@@ -453,7 +453,7 @@
         "Jogos blokai"
       ],
       "later": "",
-      "totalSec": 1650,
+      "totalSec": 1805,
       "steps": [
         {
           "id": "pf",
@@ -562,10 +562,10 @@
         {
           "title": "Rest / Transition",
           "type": "rest",
-          "slotSec": 30,
+          "slotSec": 60,
           "tier": "T3",
           "mode": "timed",
-          "workSec": 30,
+          "workSec": 60,
           "restSec": 0,
           "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
         },
@@ -573,19 +573,19 @@
           "id": "arms4",
           "title": "DB Overhead Triceps Extension + Strict DB Curl",
           "type": "work",
-          "slotSec": 570,
+          "slotSec": 655,
           "tier": "T2",
           "mode": "superset",
           "sets": 4,
           "reps": "4 ratai",
-          "workSec": 100,
+          "workSec": 120,
           "restSec": 45,
           "transitionSec": 10,
           "parts": [
             {
               "id": "tri-overhead",
               "title": "DB Overhead Triceps Extension",
-              "workSec": 40,
+              "workSec": 60,
               "sets": 4,
               "reps": "8–15",
               "comment": "Abiem rankomis laikyk vieną hantelį už galvos, žastai prie ausų, 3 s leisk ir tiesk alkūnes. Jei skauda petį ar alkūnę – mažink svorį.",
@@ -1054,7 +1054,7 @@
         "Jogos blokai"
       ],
       "later": "Rekomenduojama sporto salė vakare, galima perkelti.",
-      "totalSec": 1545,
+      "totalSec": 1619,
       "steps": [
         {
           "id": "pf",
@@ -1123,12 +1123,12 @@
           "id": "floorpress",
           "title": "Close-Grip DB Floor Press",
           "type": "work",
-          "slotSec": 285,
+          "slotSec": 300,
           "tier": "T2",
           "mode": "reps",
           "sets": 3,
           "reps": "8–15",
-          "workSec": 45,
+          "workSec": 60,
           "restSec": 60,
           "comment": "Gulėk ant grindų, hanteliai virš krūtinės arti vienas kito, alkūnės 30–45° prie šonų. Leisk iki grindų, stumk iškvėpdamas.",
           "details": "3 × 8–15 · Gulėk ant grindų, hanteliai virš krūtinės arti vienas kito, alkūnės 30–45° prie šonų. Leisk iki grindų, stumk iškvėpdamas.",
@@ -1830,7 +1830,7 @@
         "Jogos blokai"
       ],
       "later": "",
-      "totalSec": 2025,
+      "totalSec": 2265,
       "steps": [
         {
           "id": "pf",
@@ -1916,6 +1916,16 @@
           "legacyTitle": "Handstand prie sienos"
         },
         {
+          "title": "Rest / Transition",
+          "type": "rest",
+          "slotSec": 60,
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 60,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
+        },
+        {
           "id": "shoulderpress",
           "title": "Half-Kneeling One-Arm DB Press",
           "type": "work",
@@ -1946,50 +1956,51 @@
         },
         {
           "id": "arms3",
-          "title": "Strict DB Curl + DB Lying Triceps Extension",
+          "title": "DB Lying Triceps Extension",
           "type": "work",
-          "slotSec": 450,
+          "slotSec": 300,
           "tier": "T2",
-          "mode": "superset",
+          "mode": "reps",
           "sets": 3,
-          "reps": "3 ratai",
-          "workSec": 100,
-          "restSec": 45,
-          "transitionSec": 10,
-          "parts": [
-            {
-              "id": "strict",
-              "title": "Strict DB Curl",
-              "workSec": 60,
-              "sets": 3,
-              "reps": "8–12 rankai",
-              "comment": "Stovėk lengvai pasviręs (~20°), alkūnė prie liemens ir šiek tiek už jo, keldamas pasuk delną į viršų, 3 s leisk, nesiūbuok.",
-              "tags": [
-                "biceps"
-              ],
-              "imageKey": "supinating_curl",
-              "legacyTitle": "Strict DB Curl su supinacija"
-            },
-            {
-              "id": "tri-lying",
-              "title": "DB Lying Triceps Extension",
-              "workSec": 40,
-              "sets": 3,
-              "reps": "8–15",
-              "comment": "Gulėk, hanteliai virš pečių, lenk tik alkūnes, leisk 3 s link kaktos, tada tiesk; jei skauda alkūnes, mažink svorį.",
-              "tags": [
-                "triceps"
-              ],
-              "imageKey": null,
-              "legacyTitle": "Tricepsų tiesimas gulint",
-              "demoUrl": "https://www.janereactionfitness.com/blog/ways-to-progress-or-regress-exercises",
-              "demoImage": "https://images.squarespace-cdn.com/content/v1/5d88549b8d4d424a6f99ea63/1662328040061-ILX144MIXXK8IPVT1WQX/skullcrushers.jpg"
-            }
+          "reps": "8–15",
+          "workSec": 60,
+          "restSec": 60,
+          "comment": "Gulėk, hanteliai virš pečių, lenk tik alkūnes, leisk 3 s link kaktos, tada tiesk; jei skauda alkūnes, mažink svorį.",
+          "details": "3 × 8–15 · Gulėk, hanteliai virš pečių, lenk tik alkūnes, leisk 3 s link kaktos, tada tiesk; jei skauda alkūnes, mažink svorį.",
+          "tags": [
+            "triceps"
           ],
-          "comment": "3 ratai: A pratimas → 10 s perėjimas → B pratimas → 45 s poilsis.",
-          "details": "3 ratai · A → 10 s → B → 45 s poilsis.",
-          "legacyTitle": "Supersetas: bicepsai + tricepsai",
-          "imageKey": "supinating_curl"
+          "imageKey": "lying_triceps",
+          "legacyTitle": "Tricepsų tiesimas gulint"
+        },
+        {
+          "title": "Rest / Transition",
+          "type": "rest",
+          "slotSec": 30,
+          "tier": "T3",
+          "mode": "timed",
+          "workSec": 30,
+          "restSec": 0,
+          "comment": "Kvėpuok ramiai ir paruošk kitą pratimą."
+        },
+        {
+          "id": "strict",
+          "title": "Strict DB Curl",
+          "type": "work",
+          "slotSec": 300,
+          "tier": "T2",
+          "mode": "reps",
+          "sets": 3,
+          "reps": "8–12 rankai",
+          "workSec": 60,
+          "restSec": 60,
+          "comment": "Stovėk lengvai pasviręs (~20°), alkūnė prie liemens ir šiek tiek už jo, keldamas pasuk delną į viršų, 3 s leisk, nesiūbuok.",
+          "details": "3 × 8–12 rankai · Stovėk lengvai pasviręs (~20°), alkūnė prie liemens ir šiek tiek už jo, keldamas pasuk delną į viršų, 3 s leisk, nesiūbuok.",
+          "tags": [
+            "biceps"
+          ],
+          "imageKey": "supinating_curl",
+          "legacyTitle": "Strict DB Curl su supinacija"
         },
         {
           "id": "hammer",
