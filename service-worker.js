@@ -1,15 +1,21 @@
 const nested = self.location.pathname.endsWith("/v2/sw.js");
 const root = new URL(nested ? "../" : "./", self.location.href);
-const CACHE = "workout-app-v47-newblocks";
+const CACHE = "workout-app-v48-newphotos";
 const urlFor = path => new URL(path, root).href;
 const shell = [
   "./","index.html","manifest.json","v2/","v2/index.html","v2/manifest.webmanifest",
   "v2/app.js?v=3.5.0","v2/planner.js?v=3.5.0","v2/style.css?v=3.3.0","program.json","planner.json","program-overrides.json","gym-overrides.json",
-  "technique.html","technique.js?v=42","technique.css?v=38","icon-192.png","icon-512.png",
+  "technique.html","technique.js?v=43","technique.css?v=38","icon-192.png","icon-512.png",
   "classic.html","style.css?v=36","app.js?v=38","adaptive.js?v=26","v25-runtime.js?v=37",
   "voice-cues.js?v=33","gym-journal.js?v=37","home-ui.js?v=34","github-sync.js?v=31"
 ].map(urlFor);
 const photos = [
+  "assets/exercises/kickstand_rdl.webp",
+  "assets/exercises/external_rotation_90.webp",
+  "assets/exercises/block_pass.webp",
+  "assets/exercises/fire_hydrant_extension.webp",
+  "assets/exercises/yoga_lizard.webp",
+  "assets/exercises/yoga_seated_fold.webp",
   "assets/exercises/ab_wheel.webp",
   "assets/exercises/adductor_raise.webp",
   "assets/exercises/ankle_rocks.webp",

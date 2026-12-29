@@ -526,7 +526,7 @@
             "hamstrings",
             "glutes"
           ],
-          "imageKey": "single_leg_rdl"
+          "imageKey": "kickstand_rdl"
         }
       ]
     },
@@ -597,7 +597,8 @@
           "tags": [
             "shoulders",
             "posture"
-          ]
+          ],
+          "imageKey": "external_rotation_90"
         },
         {
           "id": "blockpass",
@@ -615,7 +616,8 @@
           "tags": [
             "shoulders",
             "mobility"
-          ]
+          ],
+          "imageKey": "block_pass"
         }
       ],
       "perWeek": 1
@@ -650,7 +652,8 @@
           "tags": [
             "hips",
             "glutes"
-          ]
+          ],
+          "imageKey": "fire_hydrant_extension"
         }
       ]
     }

@@ -287,10 +287,26 @@ single("puppy",floor([520,732,494,253],[749,867,46,22,32],[656,803,"Klubai lieka
 single("child",floor([1026,751,492,234],[1182,840,56,28],[1118,852,"Sėsk link kulnų."],[1452,944,"Ištiesk rankas ir atpalaiduok kaklą."]));
 single("lungeL",pose([4,28,398,381],[207,269],[198,361,"Galinį kelį atremk į grindis."],[294,249,"Priekinį kelį laikyk virš čiurnos."]));
 mirror("lungeR","lungeL");
-// TEMP: laikinos nuotraukos, kol bus sukurtos tikros (yoga_lizard, yoga_seated_fold).
-single("lizardL",pose([4,28,398,381],[207,269],[198,361,"Galinį kelį atremk į grindis."],[294,249,"Abu dilbius nuleisk ant grindų priekinės pėdos vidinėje pusėje."]));
+single("lizardL",photo("yoga_lizard",[0,0,280,158],[110,100,14,9,-25],[80,111,"Galinį kelį atremk į grindis."],[171,130,"Abu dilbius nuleisk ant grindų priekinės pėdos vidinėje pusėje."]));
 mirror("lizardR","lizardL");
-single("seated_fold",pose([859,424,360,390],[982,630,18,29,-17],[965,569,"Lenkis per klubus, nugara ilga."],[1000,655,"Keliai gali būti šiek tiek sulenkti."]));
+single("seated_fold",photo("yoga_seated_fold",[0,0,280,158],[127,130,23,7],[105,80,"Lenkis per klubus, nugara ilga."],[159,126,"Keliai gali būti šiek tiek sulenkti."]));
+
+guide("kickstand_rdl","Dirba","Sėdmenys ir užpakalinė šlaunies dalis","Svoris ant priekinės kojos. Galinė padeda išlaikyti pusiausvyrą.");
+pair("kickstand_rdl",[126,148],
+  [[66,83,10,14],[80,143,"Priekinė pėda visa remiasi į grindis."],[36,133,"Galinį kulną pakelk."]],
+  [[189,83,11,14],[193,71,"Stumk klubus atgal, nugara tiesi."],[210,110,"Hantelius leisk arti blauzdos."]]);
+guide("external_rotation_90","Dirba","Peties išoriniai rotatoriai","Žastą išlaikyk pečių aukštyje.");
+pair("external_rotation_90",[129,149],
+  [[63,35,7,7],[55,35,"Dilbis nukreiptas pirmyn."],[65,36,"Žastą laikyk horizontaliai."]],
+  [[198,35,7,7],[184,35,"Alkūnė lieka pečių aukštyje."],[186,14,"Pasuk dilbį aukštyn ir palaikyk 3 s."]]);
+guide("block_pass","Judrumas","Pečiai ir mentės","Perduok kaladėlę už nugaros, tada sukeisk rankas.");
+pair("block_pass",[126,148],
+  [[59,37,9,10],[74,26,"Nuleisk kaladėlę už galvos."],[69,57,"Kita ranka siek iš apačios."]],
+  [[194,42,10,10],[206,38,"Viršutine ranka leisk kaladėlę žemyn."],[205,55,"Perimk ją netempdamas peties per jėgą."]]);
+guide("fire_hydrant_extension","Dirba","Šoniniai sėdmenų raumenys","Keldamas koją į šoną išlaikyk dubenį lygų.");
+pair("fire_hydrant_extension",[119,137],
+  [[56,73,9,9],[31,77,"Sulenktą kelį kelk į šoną."],[72,119,"Delnus laikyk po pečiais."]],
+  [[206,71,10,9],[170,68,"Ištiesk koją į šoną klubo aukštyje."],[213,70,"Nepasuk dubens."]]);
 single("halfSplitL",pose([423,78,380,334],[654,317,31,16,24],[533,257,"Stumk dubenį atgal."],[750,357,"Priekinis kulnas ant grindų, pirštai aukštyn."]));
 mirror("halfSplitR","halfSplitL");
 single("twistR",pose([839,0,410,413],[1076,206],[1158,376,"Delnu remkis šalia priekinės pėdos."],[1094,66,"Atverk krūtinę ir tiesk tos pačios pusės ranką į viršų."]));
