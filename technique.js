@@ -297,7 +297,7 @@ pair("kickstand_rdl",[126,148],
   [[189,83,11,14],[193,71,"Stumk klubus atgal, nugara tiesi."],[210,110,"Hantelius leisk arti blauzdos."]]);
 guide("external_rotation_90","Dirba","Peties išoriniai rotatoriai","Žastą išlaikyk pečių aukštyje.");
 pair("external_rotation_90",[129,149],
-  [[63,35,7,7],[55,35,"Dilbis nukreiptas pirmyn."],[65,36,"Žastą laikyk horizontaliai."]],
+  [[63,35,7,7],[52,29,"Dilbis nukreiptas pirmyn."],[70,42,"Žastą laikyk horizontaliai."]],
   [[198,35,7,7],[184,35,"Alkūnė lieka pečių aukštyje."],[186,14,"Pasuk dilbį aukštyn ir palaikyk 3 s."]]);
 guide("block_pass","Judrumas","Pečiai ir mentės","Perduok kaladėlę už nugaros, tada sukeisk rankas.");
 pair("block_pass",[126,148],
@@ -306,7 +306,7 @@ pair("block_pass",[126,148],
 guide("fire_hydrant_extension","Dirba","Šoniniai sėdmenų raumenys","Keldamas koją į šoną išlaikyk dubenį lygų.");
 pair("fire_hydrant_extension",[119,137],
   [[56,73,9,9],[31,77,"Sulenktą kelį kelk į šoną."],[72,119,"Delnus laikyk po pečiais."]],
-  [[206,71,10,9],[170,68,"Ištiesk koją į šoną klubo aukštyje."],[213,70,"Nepasuk dubens."]]);
+  [[206,71,10,9],[155,64,"Ištiesk koją į šoną klubo aukštyje."],[208,80,"Nepasuk dubens."]]);
 single("halfSplitL",pose([423,78,380,334],[654,317,31,16,24],[533,257,"Stumk dubenį atgal."],[750,357,"Priekinis kulnas ant grindų, pirštai aukštyn."]));
 mirror("halfSplitR","halfSplitL");
 single("twistR",pose([839,0,410,413],[1076,206],[1158,376,"Delnu remkis šalia priekinės pėdos."],[1094,66,"Atverk krūtinę ir tiesk tos pačios pusės ranką į viršų."]));
