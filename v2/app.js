@@ -4,7 +4,7 @@
    - Gym: no timer, fast set logging with progression advice.
    - Data: own "wa2.*" keys. v1 data is only READ (one-time import), never modified. */
 (() => {
-const VERSION = "3.6.0";
+const VERSION = "3.7.0";
 const K = {
   lifts: "wa2.lifts", sessions: "wa2.sessions", gym: "wa2.gym", settings: "wa2.settings",
   active: "wa2.active", manual: "wa2.manualSets", program: "wa2.program", imported: "wa2.importedV1",
@@ -874,6 +874,7 @@ function gymCard(rec, it, state, idx, n){
 function gymMutate(fn, rerender=true){
   const rec = gymRec(); if (!rec) return;
   fn(rec); rec.updatedAt = new Date().toISOString(); saveGymRec(rec);
+  if (rec.status === "done") historyChanged(); // vėliau pataisytos pastabos ir svoriai
   if (rerender) { const y = window.scrollY; renderGym(); window.scrollTo(0, y); }
 }
 function gymItemById(rec, id){ return gymItems(rec.type, rec).find(x => x.id === id); }
@@ -1128,8 +1129,10 @@ function renderSettings(){
 }
 
 /* ---------------- GitHub history (data/history.json + data/HISTORY.md) ---------------- */
-const GH_DEFAULT = {repo:"mikula8989/workout-app", branch:"main", dir:"data", token:"", lastSync:"", lastHash:"", dirty:false, status:"", statusKind:""};
+const GH_PUBLIC = "mikula8989/workout-app"; // programėlės kodas – vieša, asmeninei istorijai netinka
+const GH_DEFAULT = {repo:"mikula8989/workout-history", branch:"main", dir:"data", token:"", lastSync:"", lastHash:"", dirty:false, status:"", statusKind:""};
 let gh = Object.assign({}, GH_DEFAULT, load(K.github, {}));
+if (!gh.token && gh.repo === GH_PUBLIC) gh.repo = GH_DEFAULT.repo;
 let ghBusy = false, ghAgain = false, ghTimer = null;
 const saveGh = () => save(K.github, gh);
 function ghSetStatus(text, kind){
@@ -1235,7 +1238,14 @@ async function ghPush(force){
     const hash = hashText(JSON.stringify({...snap, updatedAt:""}) + md.replace(/Paskutinis atnaujinimas:[^\n]*/, ""));
     if (hash === gh.lastHash && !force) { gh.dirty = false; ghSetStatus("✓ GitHub istorija naujausia · " + new Date().toLocaleTimeString("lt-LT", {hour:"2-digit", minute:"2-digit"}), "ok"); return; }
     for (let attempt = 0; ; attempt++) {
-      const ref = await ghApi(`/git/ref/heads/${encodeURIComponent(gh.branch)}`);
+      let ref;
+      try { ref = await ghApi(`/git/ref/heads/${encodeURIComponent(gh.branch)}`); }
+      catch (e) {
+        if (e.status !== 409 || attempt) throw e;
+        // Visiškai tuščia repozitorija: pirmą failą galima sukurti tik per Contents API.
+        await ghApi(`/contents/README.md`, {method:"PUT", body:{message:"Treniruočių istorija", content:btoa("# Workout history\n")}});
+        ref = await ghApi(`/git/ref/heads/${encodeURIComponent(gh.branch)}`);
+      }
       const head = ref.object.sha;
       const commit = await ghApi(`/git/commits/${head}`);
       const tree = await ghApi(`/git/trees`, {method:"POST", body:{base_tree:commit.tree.sha, tree:[
@@ -1250,6 +1260,7 @@ async function ghPush(force){
   } catch (e) {
     gh.dirty = true;
     ghSetStatus("Nepavyko išsaugoti GitHub: " + e.message + (e.status === 401 ? " (patikrink raktą)" : e.status === 403 || e.status === 404 ? " (raktui reikia Contents: Read and write šiai repozitorijai)" : ""), "error");
+    if (navigator.onLine) toast("Istorija neįrašyta į GitHub – žiūrėk Nustatymus");
   } finally {
     ghBusy = false; saveGh();
     if (ghAgain) { ghAgain = false; ghPush(); }
@@ -1266,11 +1277,12 @@ async function ghConnect(){
   try {
     const info = await ghApi("");
     if (!info.permissions?.push) throw Object.assign(new Error("raktas neturi rašymo teisės"), {status:403});
+    gh.isPublic = info.private === false;
     saveGh(); renderSettings();
     await ghPush(true);
   } catch (e) {
     Object.assign(gh, {token:prev.token, repo:prev.repo, branch:prev.branch}); saveGh();
-    ghSetStatus("Nepavyko prisijungti: " + e.message, "error"); renderSettings();
+    ghSetStatus("Nepavyko prisijungti: " + e.message + (e.status === 404 ? " (tokios repozitorijos nėra arba raktas jos nemato)" : e.status === 401 ? " (patikrink raktą)" : ""), "error"); renderSettings();
   }
 }
 async function ghRestore(){
@@ -1288,7 +1300,7 @@ function ghSettingsHtml(){
   const url = `https://github.com/${gh.repo}/blob/${gh.branch}/${gh.dir}/HISTORY.md`;
   return `<section class="card gh"><h2>Istorija GitHub</h2>
     <p class="tiny muted">Po kiekvienos treniruotės istorija automatiškai įrašoma į <b>${esc(gh.repo)}</b>: <code>${esc(gh.dir)}/HISTORY.md</code> (patogu skaityti – data, pratimai, serijos, kg × kartai) ir <code>${esc(gh.dir)}/history.json</code> (pilni duomenys, iš jų galima atkurti kitame telefone).
-    ${gh.repo === GH_DEFAULT.repo ? "<b>Ši repozitorija vieša</b> – įrašus galės matyti kiti. Jei nori privatumo, nurodyk savo privačią repozitoriją." : ""}</p>
+    ${gh.repo === GH_PUBLIC || gh.isPublic ? "<b>Ši repozitorija vieša</b> – įrašus ir pastabas galės matyti kiti. Nurodyk privačią repozitoriją." : ""}</p>
     ${gh.token ? `<p class="tiny">Prijungta: <b>${esc(gh.repo)}</b> · šaka <b>${esc(gh.branch)}</b>${gh.lastSync ? " · paskutinis įrašas " + new Date(gh.lastSync).toLocaleString("lt-LT", {month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"}) : ""}</p>
       <div class="row wrap"><button class="btn small primary" type="button" data-act="ghSync">Įrašyti dabar</button>
       <a class="btn small" href="${esc(url)}" target="_blank" rel="noopener">Atidaryti HISTORY.md ↗</a>
@@ -1297,9 +1309,13 @@ function ghSettingsHtml(){
     : `<label class="field">Repozitorija<input id="ghRepo" value="${esc(gh.repo)}" autocomplete="off" spellcheck="false"></label>
       <label class="field">Šaka<input id="ghBranch" value="${esc(gh.branch)}" autocomplete="off" spellcheck="false"></label>
       <label class="field">GitHub fine-grained token<input id="ghToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
-      <p class="tiny muted">Raktą susikurk GitHub → Settings → Developer settings → Fine-grained tokens: tik šiai repozitorijai, teisė <b>Contents: Read and write</b>. Raktas saugomas tik šiame telefone ir neįtraukiamas į atsarginę kopiją.</p>
-      <div class="row wrap"><button class="btn small primary" type="button" data-act="ghConnect">Prijungti</button>
-      <button class="btn small" type="button" data-act="ghRestore">Atkurti iš GitHub (be rakto, vieša repo)</button></div>`}
+      <ol class="tiny muted">
+        <li><a href="https://github.com/new?name=workout-history&visibility=private" target="_blank" rel="noopener">Sukurk privačią repozitoriją ↗</a> pavadinimu <b>workout-history</b> (Private).</li>
+        <li><a href="https://github.com/settings/personal-access-tokens/new?name=workout-history&expires_in=366&contents=write" target="_blank" rel="noopener">Sukurk raktą ↗</a>: „Only select repositories“ → <b>workout-history</b>, teisė <b>Contents: Read and write</b>.</li>
+        <li>Įklijuok raktą čia ir spausk „Prijungti“.</li>
+      </ol>
+      <p class="tiny muted">Raktas saugomas tik šiame telefone ir neįtraukiamas į atsarginę kopiją.</p>
+      <div class="row wrap"><button class="btn small primary" type="button" data-act="ghConnect">Prijungti</button></div>`}
     <p id="ghStatus" class="tiny gh-status" data-state="${esc(gh.statusKind)}">${esc(gh.status || (gh.token && gh.dirty ? "Yra neišsiųstų pakeitimų." : ""))}</p>
   </section>`;
 }

@@ -45,8 +45,9 @@ Pagrindiniu adresu `/workout-app/` atidaroma ta pati V2 su tuo pačiu žurnalu. 
 - Naujus pratimus galima aprašyti tiesiai `planner.json` bloke (`steps`).
 
 **Istorija GitHub** (Nustatymai → Istorija GitHub):
-- Su fine-grained raktu (tik šiai repozitorijai, Contents: Read and write) po kiekvienos treniruotės automatiškai įrašoma `data/HISTORY.md` (skaitoma lentelė: data, pratimai, serijos, kg × kartai, savaitės balansas) ir `data/history.json` (pilni duomenys).
+- Su fine-grained raktu (tik privačiai `workout-history` repozitorijai, Contents: Read and write) po kiekvienos treniruotės automatiškai įrašoma `data/HISTORY.md` (skaitoma lentelė: data, pratimai, serijos, kg × kartai, savaitės balansas) ir `data/history.json` (pilni duomenys).
 - „Atkurti iš GitHub“ – istorija naujame telefone. Raktas saugomas tik telefone ir neįtraukiamas į atsarginę kopiją.
+- Numatytoji repozitorija – privati `workout-history` (veikia ir visiškai tuščia). Po treniruotės pataisytos pastabos taip pat įsirašo; jei įrašyti nepavyksta, programėlė parodo pranešimą.
 
 ## Ankstesni pakeitimai (v2)
 
