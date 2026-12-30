@@ -275,7 +275,7 @@ function plan(opts){
     if (anchors[0]) take(anchors[0].b);
   }
   // 1b) Pratimai su savaitės norma (ab wheel, SLL, Copenhagen…), kai ateina jų eilė: daugiausia 3 per dieną.
-  const due = cat.blocks.filter(b => b.perWeek && (count7[b.id] || 0) < b.perWeek && since(b) >= Math.floor(7 / b.perWeek))
+  const due = cat.blocks.filter(b => (b.perWeek && (count7[b.id] || 0) < b.perWeek && since(b) >= Math.floor(7 / b.perWeek)) || (b.everyDays && since(b) >= b.everyDays))
     .sort((a, b) => (TIER_RANK[a.tier] ?? 1) - (TIER_RANK[b.tier] ?? 1) || since(b)*jitter[b.id] - since(a)*jitter[a.id]);
   let dueTaken = 0;
   for (const b of due) {

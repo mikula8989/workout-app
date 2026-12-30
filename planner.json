@@ -403,7 +403,8 @@
       "eq": [
         "Guma"
       ],
-      "group": "cuff"
+      "group": "cuff",
+      "everyDays": 14
     },
     {
       "id": "serratus",
@@ -661,7 +662,8 @@
           ],
           "imageKey": "fire_hydrant_extension"
         }
-      ]
+      ],
+      "everyDays": 14
     }
   ],
   "yoga": {

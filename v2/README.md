@@ -35,6 +35,7 @@ Pagrindiniu adresu `/workout-app/` atidaroma ta pati V2 su tuo pačiu žurnalu. 
 - Kiekvienos serijos kg iš praeito karto rodomas jau įrašytas (pvz. 25/30/35).
 - Nepaspaudus „Baigti“, kitą dieną atliktos serijos įskaitomos pačios, todėl svoriai ir A/B eilė nepasimeta.
 - Pagrindinis irklavimas – Bent-Over One-Arm Row (Unsupported); su atrama – alternatyvos.
+- Fire Hydrant ir Band External Rotation būna maždaug bent kas dvi savaites (`everyDays`).
 - Hack Squat vietoj Split Squat (jis liko alternatyva); namų Split Squat iš rytinių planų išimtas.
 
 **v3.6 – pike push-ups**
