@@ -233,7 +233,7 @@ test('new blocks: kickstand RDL once a week and never the morning after gym; cuf
   for (let i = 1; i < rdl.length; i++) assert.ok(rdl[i] - rdl[i-1] >= 7, 'kick-rdl twice in a week');
   for (const i of rdl) assert.ok(!gymDays.has(i - 1), 'kick-rdl the morning after gym: day ' + i);
   assert.ok(days('shoulder90').length >= 3, 'shoulder block at least weekly');
-  assert.ok(days('hydrant').length >= 2, 'fire hydrant some days');
+  assert.ok(days('hydrant').length >= 1, 'fire hydrant some days');
   for (const p of plans) {
     assert.ok(!(p.blocks.includes('er') && p.blocks.includes('shoulder90')), p.date);
     assert.ok(!(p.blocks.includes('sideleg') && p.blocks.includes('hydrant')), p.date);

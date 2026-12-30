@@ -12,11 +12,13 @@ for(const file of ['program','program-overrides','gym-overrides']){
     days[key] = {...days[key],...day};
   }
 }
+const AWAITING_PHOTO=new Set(['Bent-Over One-Arm Row (Unsupported)']);
 test('every morning, yoga stage, gym item and alternative resolves',()=>{
   function check(item){
     if(item.type==='rest'||item.id==='transition')return;
     if(item.parts?.length)return item.parts.forEach(check);
     if(item.segments?.some(s=>s.pose))return item.segments.forEach(check);
+    if(AWAITING_PHOTO.has(item.title))return; // be nuotraukos geriau nei su klaidinančia
     assert.ok(keyFor(item),item.title||item.name);
   }
   for(const d of Object.values(days)){
@@ -24,6 +26,7 @@ test('every morning, yoga stage, gym item and alternative resolves',()=>{
     d.gymPlan?.steps.forEach(check);
   }
   for(const title of ['One-Arm Bench-Supported Row','Face Pull su guma','Extra DB Hammer Curl','Extra Close-Grip DB Floor Press'])check({title});
+  for(const imageKey of ['hack_squat','split_squat_v2','chest_supported_row'])check({title:imageKey,imageKey});
 });
 test('alternate poses cannot inherit an unrelated photo',()=>{
   assert.equal(keyFor({pose:'catcow',name:'Tabletop'}),'tabletop');

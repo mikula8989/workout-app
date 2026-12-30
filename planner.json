@@ -166,20 +166,6 @@
       "perWeek": 1
     },
     {
-      "id": "split-home",
-      "src": [
-        "saturday",
-        "split-home"
-      ],
-      "role": "anchor",
-      "order": 26,
-      "load": 2,
-      "gap": 3,
-      "eq": [
-        "Hanteliai"
-      ]
-    },
-    {
       "id": "getup",
       "src": [
         "monday",

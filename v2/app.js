@@ -4,7 +4,7 @@
    - Gym: no timer, fast set logging with progression advice.
    - Data: own "wa2.*" keys. v1 data is only READ (one-time import), never modified. */
 (() => {
-const VERSION = "3.7.0";
+const VERSION = "3.8.0";
 const K = {
   lifts: "wa2.lifts", sessions: "wa2.sessions", gym: "wa2.gym", settings: "wa2.settings",
   active: "wa2.active", manual: "wa2.manualSets", program: "wa2.program", imported: "wa2.importedV1",
@@ -23,12 +23,16 @@ const TAG_RANK = {quads:0,biceps:0,triceps:0,hips:0,hip_flexion:0,lateral_core:0
 const TIER_LT = {T1:"Svarbiausia",T2:"Pagrindinė",T3:"Papildoma"};
 const FATIGUE = [["", "Gerai"],["legs","Pavargusios kojos"],["sleep","Prastas miegas"],["joint","Skauda sąnarį"]];
 // v1 gym-journal ids, kept so imported history lines up with the same exercises.
-const GYM_CANON = {"split-gym":"split","leg-a":"leg","leg-b":"leg","row":"row","trx":"trx","back":"back","pull-a":"pullA","pull-b":"pullB","ham-curl":"ham"};
+const GYM_CANON = {"hack-gym":"hack","row-free":"rowfree","split-gym":"split","leg-a":"leg","leg-b":"leg","row":"row","trx":"trx","back":"back","pull-a":"pullA","pull-b":"pullB","ham-curl":"ham"};
 const V1_GYM_NAMES = {split:"Supported Short-Stance Split Squat",row1:"One-Arm Bench-Supported Row",row:"Chest-Supported Row",leg:"Leg Extension",
   trx:"TRX Face Pull",back:"45° Back Extension",pullA:"Assisted Pull-Ups — Strength",pullB:"Assisted Pull-Ups — Volume",ham:"Seated Hamstring Curl",bandface:"Face Pull su guma"};
 const GYM_VARIANTS = {
-  row:[{id:"row1",title:"One-Arm Bench-Supported Row",sets:3,reps:"8–12 kiekvienai rankai",tags:["back"],imageKey:"one_arm_db_row",
-    comment:"Viena ranka remiasi į suoliuką, liemuo stabilus ir beveik horizontalus; kelk gyrą link klubo, nesuk nugaros."}],
+  hack:[{id:"split",title:"Supported Short-Stance Split Squat",legacyTitle:"Split Squat trumpu žingsniu su atrama",sets:3,reps:"8–12 kiekvienai kojai",tags:["quads"],imageKey:"split_squat_v2",
+    comment:"Tik jei neskauda. Laikykis stovo ar TRX, trumpas žingsnis, galinis kulnas pakeltas, liemuo vertikalus. 3 s leisk, 1 s laikyk apačioje. Suskaudus virš kelio – nutrauk ir rinkis Hack Squat."}],
+  rowfree:[{id:"row1",title:"One-Arm Bench-Supported Row",sets:3,reps:"8–12 kiekvienai rankai",tags:["back"],imageKey:"one_arm_db_row",
+    comment:"Viena ranka remiasi į suoliuką, liemuo stabilus ir beveik horizontalus; kelk gyrą link klubo, nesuk nugaros."},
+    {id:"row",title:"Chest-Supported Row",sets:3,reps:"8–12",tags:["back","posture"],imageKey:"chest_supported_row",
+    comment:"Krūtinė prie atramos, alkūnės ~45° nuo liemens, 1 s išlaikyk, 3 s leisk. 2–3 RIR."}],
   trx:[{id:"bandface",title:"Face Pull su guma",sets:3,reps:"10–15",tags:["posture","shoulders"],imageKey:"facepull_external_rotation",
     comment:"Gumą trauk link veido, išoriškai pasuk dilbius, pečiai nekyla prie ausų."}]
 };
@@ -193,12 +197,15 @@ function minNum(arr){ const x = arr.filter(v => v !== "" && v != null).map(Numbe
 /* ---------------- progression advice ---------------- */
 function stepFor(w){ return w < 8 ? 1 : w < 20 ? 2 : 2.5; }
 function roundW(x){ return Math.round(x*2)/2; }
+// Svoris kiekvienai serijai (ws) ir trumpas užrašas: „35 kg“ arba „25/30/35 kg“.
+const setWeights = e => e?.ws?.length ? e.ws : num(e?.w) === null ? [] : (e.reps?.length ? e.reps : [0]).map(() => e.w);
+function fmtWs(ws){ const n = ws.map(num); return !n.some(x => x !== null) ? "–" : new Set(n).size === 1 ? fmtW(ws[0]) : n.map(x => x === null ? "–" : Math.round(x*10)/10).join("/") + " kg"; }
 const sumReps = e => (e?.reps || []).reduce((a,b)=>a+(Number(b)||0), 0);
 function advise(title, sch){
   const assisted = isAssisted(title);
   const hist = (lifts()[canonKey(title)] || []).filter(e => e.date < today());
   const last = hist[hist.length-1], prev = hist[hist.length-2];
-  const res = {weight: last?.w ?? "", reps: last?.reps || [], text:"", tone:"", last};
+  const res = {weight: last?.w ?? "", weights: setWeights(last), reps: last?.reps || [], text:"", tone:"", last};
   if (!sch) return res;
   if (!last) { res.text = assisted ? "Pirmas įrašas: įrašyk asistavimo svorį ir pakartojimus." : `Pirmas įrašas: rinkis svorį, su kuriuo ${sch.max} pakartojimų liktų 1–2 atsargoje.`; return res; }
   const w = num(last.w);
@@ -206,24 +213,29 @@ function advise(title, sch){
   const full = e => e && (e.reps||[]).length >= n && e.reps.slice(0,n).every(r=>r>0);
   const top = e => full(e) && e.reps.slice(0,n).every(r=>r>=sch.max);
   const low = e => e && (e.reps||[]).some(r=>r>0 && r<sch.min);
-  const sameW = (a,b) => a && b && String(a.w) === String(b.w);
-  const up = assisted ? "mažink asistavimą" : "didink svorį";
-  const down = assisted ? "padidink asistavimą" : "sumažink svorį";
-  if (Number(last.pain) >= 4) {
-    if (w !== null) res.weight = roundW(assisted ? w*1.1 : w*0.9);
-    res.text = `Praeitą kartą skausmas ${last.pain}/10 – ${down} ~10 % arba trumpink amplitudę.`; res.tone = "warn"; return res;
+  const sameW = (a,b) => a && b && setWeights(a).join() === setWeights(b).join();
+  const shift = f => { if (w === null) return; res.weights = res.weights.map(x => num(x) === null ? x : roundW(f(num(x)))); res.weight = roundW(f(w)); };
+  const up = assisted ? (w === null ? "imk silpnesnę gumą" : "mažink asistavimą") : "didink svorį";
+  const down = assisted ? (w === null ? "imk stipresnę gumą" : "padidink asistavimą") : w === null ? "palengvink atlikimą" : "sumažink svorį";
+  const kg = () => w === null ? "" : `: ${fmtWs(res.weights)}`;
+  if (last.hurt || Number(last.pain) >= 4) {
+    // Didinant svorį kas seriją grįžtame prie ankstesnio (dar neskaudėjusio) svorio, kitaip – 10 % mažiau.
+    const levels = [...new Set(res.weights.map(num).filter(x => x !== null))].sort((a, b) => a - b);
+    if (!assisted && levels.length > 1) { const cap = levels[levels.length-2]; shift(x => Math.min(x, cap)); }
+    else shift(x => assisted ? x*1.1 : x*0.9);
+    res.text = `Praeitą kartą ${last.hurt ? "skaudėjo" : `skausmas ${last.pain}/10`} – ${down}${kg()} ir trumpink amplitudę.`; res.tone = "warn"; return res;
   }
   if (!(last.reps||[]).some(r=>r>0)) { res.text = `Žinomas svoris ${fmtW(last.w)}. Įrašyk pakartojimus – tada galėsiu patarti tiksliau.`; return res; }
   if (top(last) && top(prev) && sameW(last, prev)) {
-    if (w !== null) res.weight = roundW(assisted ? Math.max(0, w - stepFor(w)) : w + stepFor(w));
+    shift(x => assisted ? Math.max(0, x - stepFor(x)) : x + stepFor(x));
     res.reps = [];
-    res.text = `Viršutinė riba (${sch.max}) pasiekta 2 kartus – ${up}: ${fmtW(res.weight)} (arba mažiausias turimas žingsnis). Pakartojimai vėl nuo ${sch.min}.`;
+    res.text = `Viršutinė riba (${sch.max}) pasiekta 2 kartus – ${up}${w === null ? "" : `${kg()} (arba mažiausias turimas žingsnis)`}. Pakartojimai vėl nuo ${sch.min}.`;
     res.tone = "up"; return res;
   }
-  if (top(last)) { res.text = `Viršutinė riba pasiekta. Pakartok su ${fmtW(last.w)} – jei vėl pavyks, kitą kartą ${up}.`; res.tone = "good"; return res; }
+  if (top(last)) { res.text = `Viršutinė riba pasiekta. Pakartok${w === null ? "" : ` su ${fmtWs(res.weights)}`} – jei vėl pavyks, kitą kartą ${up}.`; res.tone = "good"; return res; }
   if (low(last) && low(prev) && sameW(last, prev)) {
-    if (w !== null) res.weight = roundW(assisted ? w + stepFor(w) : Math.max(0, w - stepFor(w)));
-    res.text = `Du kartus nepasiekta ${sch.min} – ${down}: ${fmtW(res.weight)}. Švari technika svarbiau už svorį.`; res.tone = "warn"; return res;
+    shift(x => assisted ? x + stepFor(x) : Math.max(0, x - stepFor(x)));
+    res.text = `Du kartus nepasiekta ${sch.min} – ${down}${kg()}. Švari technika svarbiau už svorį.`; res.tone = "warn"; return res;
   }
   if (Number(last.rir) === 0 && low(last)) { res.text = "Praeitą kartą ėjai iki ribos (RIR 0). Tas pats svoris, sustok likus 1–2 pakartojimams."; return res; }
   const total = sumReps(last);
@@ -233,7 +245,7 @@ function advise(title, sch){
 function lastLine(e){
   if (!e) return "";
   const reps = (e.reps||[]).length ? e.reps.join("/") : "pakartojimai neįrašyti";
-  return `Praeitą kartą (${shortDate(e.date)}): ${e.w !== "" && e.w != null ? fmtW(e.w)+" × " : ""}${reps}`;
+  return `Praeitą kartą (${shortDate(e.date)}): ${e.w !== "" && e.w != null ? fmtWs(setWeights(e))+" × " : ""}${reps}`;
 }
 function deloadSignal(){
   const L = lifts(), t = today(); let declining = 0, pains = 0;
@@ -289,7 +301,9 @@ function gymItems(type, rec){
   if (!rec) return items;
   const variants = rec.variants || {};
   const mapped = items.map(it => {
-    const v = (GYM_VARIANTS[it.id]||[]).find(x => x.id === variants[it.id]);
+    const alts = GYM_VARIANTS[it.id] || [], used = id => { const e = rec.items?.[id]; return !!e && (e.done || (e.sets||[]).some(s => s.done)); };
+    // Senuose įrašuose pagrindinis pratimas galėjo būti kitas – rodome tą, kuris iš tikrųjų atliktas.
+    const v = alts.find(x => x.id === variants[it.id]) || (!variants[it.id] && variants[it.id] !== "" && !used(it.id) ? alts.find(x => used(x.id)) : null);
     return v ? {...it, ...v, original:it.id, superset:[]} : it;
   });
   const order = (rec.order||[]).filter(id => mapped.some(m => (m.original||m.id) === id || m.id === id));
@@ -846,7 +860,7 @@ function gymCard(rec, it, state, idx, n){
         <div class="set-head"><span>#</span><span>${unit}</span><span>kartai${isUnilateral(it.reps)?" / pusei":""}</span><span>RIR</span><span></span></div>
         ${e.sets.map((s, i) => `<div class="set-row${s.done?" done":""}" data-id="${esc(it.id)}" data-i="${i}">
           <span class="set-n">${i+1}</span>
-          <input inputmode="decimal" data-f="kg" value="${esc(s.kg)}" placeholder="${esc(i>0 && e.sets[i-1].kg ? e.sets[i-1].kg : adv?.weight ?? "")}" aria-label="Serija ${i+1}: ${unit}">
+          <input inputmode="decimal" data-f="kg" value="${esc(s.kg || (s.done ? "" : suggestedKg(adv, i)))}" placeholder="–" aria-label="Serija ${i+1}: ${unit}">
           <input inputmode="numeric" data-f="reps" value="${esc(s.reps)}" placeholder="${esc(adv?.reps?.[i] ?? sch?.max ?? "")}" aria-label="Serija ${i+1}: pakartojimai">
           <input inputmode="numeric" data-f="rir" value="${esc(s.rir)}" placeholder="–" aria-label="Serija ${i+1}: RIR">
           <button type="button" class="check" data-act="gSet" aria-label="${s.done?"Atšaukti serijos atlikimą":"Pažymėti seriją atliktą"}">${s.done?"✓":""}</button>
@@ -871,6 +885,8 @@ function gymCard(rec, it, state, idx, n){
       <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </button>${body}</article>`;
 }
+// Praeito karto svoris tai pačiai serijai (papildomoms serijoms – paskutinis).
+const suggestedKg = (adv, i) => { const w = adv?.weights || []; return String((i < w.length ? w[i] : w[w.length-1]) ?? ""); };
 function gymMutate(fn, rerender=true){
   const rec = gymRec(); if (!rec) return;
   fn(rec); rec.updatedAt = new Date().toISOString(); saveGymRec(rec);
@@ -890,10 +906,12 @@ function gymToggleSet(row){
     const s = en.sets[i];
     if (s.done) { s.done = false; return; }
     const [kg, reps] = $$("input", row);
-    s.kg = s.kg || kg.value || kg.placeholder || ""; s.reps = s.reps || reps.value || reps.placeholder || "";
+    s.kg = s.kg || kg.value.trim(); s.reps = s.reps || reps.value || reps.placeholder || "";
     if (!s.reps) { toast("Įrašyk pakartojimų skaičių"); return; }
     s.done = true; en.skipped = false;
-    if (en.sets[i+1] && !en.sets[i+1].kg) en.sets[i+1].kg = s.kg;
+    // Kitos serijos kg jau rodomas iš praeito karto; keičiame tik tada, kai šiandien paimtas kitoks svoris.
+    const nx = en.sets[i+1], sc = scheme(it.sets, it.reps), adv = sc ? advise(it.title, sc) : null, sug = num(suggestedKg(adv, i)), nxt = num(suggestedKg(adv, i+1)), now = num(s.kg);
+    if (nx && !nx.kg && now !== null && (nxt === null || (now !== sug && (now < sug || now > nxt)))) nx.kg = s.kg;
     if (en.sets.every(x => x.done)) {
       const items = gymItems(rec.type, rec); const next = items.find(x => x.id !== id && !["done","skipped"].includes(itemState(rec, x)));
       gymOpenId = next?.id ?? id;
@@ -910,16 +928,49 @@ function finishGymSheet(){
     ["Baigti ir išsaugoti", "primary", () => finishGym()], ["Dar ne", "", () => {}]
   ]);
 }
+function logGymLifts(rec, date){
+  for (const it of gymItems(rec.type, rec)) {
+    const e = rec.items?.[it.id]; if (!e || it.checklist) continue;
+    const done = (e.sets||[]).filter(s => s.done);
+    if (!done.length) continue;
+    const kgs = done.map(s => num(s.kg)).filter(n => n !== null);
+    addLift(it.title, {date, w:kgs.length ? String(Math.max(...kgs)) : "", ...(kgs.length ? {ws:done.map(s => s.kg || "")} : {}), reps:done.map(s => Number(s.reps)||0),
+      rir:minNum(done.map(s => s.rir)), pain:e.pain ?? "", ...(e.hurt ? {hurt:true} : {}), src:"gym"});
+  }
+}
+// Pratimai, kurie buvo atlikti, bet įrašyti po kitu pavadinimu (iš treniruotės pastabų).
+const GYM_RECORD_FIXES = [
+  {date:"2026-12-30", from:"split", to:"hack", hurt:true},
+  {date:"2026-12-30", from:"row1", to:"rowfree"}
+];
+// Paleidžiant: sutvarko praeitų treniruočių įrašus, kad svoriai būtų prisiminti. Kartoti saugu.
+function repairGymHistory(){
+  const G = gyms(), L = lifts(); let changed = false;
+  for (const f of GYM_RECORD_FIXES) {
+    const rec = G[f.date], e = rec?.items?.[f.from];
+    if (!e || rec.items[f.to] || !(e.sets||[]).some(s => s.done)) continue;
+    const old = canonKey((Object.values(GYM_VARIANTS).flat().find(v => v.id === f.from) || {}).title);
+    if (L[old]) L[old] = L[old].filter(x => x.date !== f.date);
+    rec.items[f.to] = {...e, ...(f.hurt ? {hurt:true} : {})}; delete rec.items[f.from];
+    for (const [k, alts] of Object.entries(GYM_VARIANTS)) if (alts.some(v => v.id === f.from) && rec.variants) delete rec.variants[k];
+    rec.relog = true; changed = true;
+  }
+  for (const [date, rec] of Object.entries(G)) {
+    if (date >= today() && !rec?.relog) continue;
+    const any = Object.values(rec?.items || {}).some(e => (e.sets||[]).some(s => s.done));
+    // Nepaspausta „Baigti“: atliktos serijos vis tiek įskaitomos.
+    if (rec?.status === "in_progress" && any) { rec.status = "done"; rec.autoFinished = true; rec.relog = true; }
+    if (rec?.status === "done" && any && !rec.wsLogged) rec.relog = true;
+    if (rec?.relog) { delete rec.relog; rec.wsLogged = true; changed = true; }
+    else continue;
+    save(K.lifts, L); logGymLifts(rec, date); Object.assign(L, lifts());
+  }
+  if (changed) { save(K.gym, G); save(K.lifts, L); historyChanged(); }
+}
 function finishGym(){
   gymMutate(rec => {
     rec.status = "done"; rec.finishedAt = new Date().toISOString();
-    for (const it of gymItems(rec.type, rec)) {
-      const e = rec.items[it.id]; if (!e || it.checklist) continue;
-      const done = (e.sets||[]).filter(s => s.done);
-      if (!done.length) continue;
-      const kgs = done.map(s => s.kg).filter(Boolean);
-      addLift(it.title, {date:today(), w:kgs[0] || "", reps:done.map(s => Number(s.reps)||0), rir:minNum(done.map(s => s.rir)), pain:e.pain ?? "", src:"gym"});
-    }
+    logGymLifts(rec, today());
   }, false);
   historyChanged();
   show("shell"); switchTab("Today"); toast("Sporto salė išsaugota ✓");
@@ -1093,7 +1144,7 @@ function exRow(k, list){
   const spark = pts.length > 1 ? `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map((v,i) => (i/(pts.length-1)*100).toFixed(1)+","+(26 - (v-min)/((max-min)||1)*24).toFixed(1)).join(" ")}"/></svg>` : "";
   return `<details class="ex"><summary><span class="ex-name"><b>${esc(title)}</b><small>${esc(lastLine(last).replace(/^Praeitą kartą \((\d\d-\d\d)\)/,"$1"))}</small></span>${spark}</summary>
     <table class="ex-table"><thead><tr><th>Data</th><th>Svoris</th><th>Pakartojimai</th></tr></thead><tbody>
-    ${list.slice(-8).reverse().map(e => `<tr><td>${shortDate(e.date)}</td><td>${e.w!==""&&e.w!=null?fmtW(e.w):"–"}</td><td>${(e.reps||[]).join(" / ")||"–"}${Number(e.pain)>=4?` <span class="warn-text">skausmas ${e.pain}</span>`:""}</td></tr>`).join("")}
+    ${list.slice(-8).reverse().map(e => `<tr><td>${shortDate(e.date)}</td><td>${e.w!==""&&e.w!=null?fmtWs(setWeights(e)):"–"}</td><td>${(e.reps||[]).join(" / ")||"–"}${Number(e.pain)>=4?` <span class="warn-text">skausmas ${e.pain}</span>`:""}</td></tr>`).join("")}
     </tbody></table></details>`;
 }
 
@@ -1196,7 +1247,7 @@ function historyMarkdown(){
       md += `\n**Rytinė treniruotė**${s.durationSec ? ` · ${mins(s.durationSec)} min${s.plannedSec ? " iš " + mins(s.plannedSec) : ""}` : ""}${s.status === "partial" ? " · dalinai" : ""}\n\n| Pratimas | Atlikta | Rezultatas |\n|---|---|---|\n`;
       for (const r of s.steps || []) {
         const lf = liftOn(r.title, d);
-        const res = lf ? `${lf.w !== "" && lf.w != null ? fmtW(lf.w) + " × " : ""}${(lf.reps || []).join("/") || ""}` : "";
+        const res = lf ? `${lf.w !== "" && lf.w != null ? fmtWs(setWeights(lf)) + " × " : ""}${(lf.reps || []).join("/") || ""}` : "";
         const st = r.status === "full" ? "✓" : r.status === "partial" ? "dalinai" : "praleista";
         md += `| ${cell(r.title)} | ${st}${r.plannedSets ? ` ${r.completedSets || 0}/${r.plannedSets} ser.` : ""} | ${cell(res)} |\n`;
       }
@@ -1447,6 +1498,7 @@ async function boot(){
   try { const s = importV1(false); if (s) setTimeout(() => toast(`Perkelta istorija iš senos versijos (${s.lifts} įrašai)`), 600); } catch (e) { console.warn("v1 import", e); }
   $("#boot").remove();
   salvageStaleActive();
+  try { repairGymHistory(); } catch (e) { console.warn("gym repair", e); }
   show("shell"); switchTab("Today");
   if ("serviceWorker" in navigator) {
     const main = document.querySelector("base");
@@ -1461,7 +1513,7 @@ async function boot(){
 window.addEventListener("online", () => { if (gh.token && gh.dirty) ghPush(); });
 // midnight rollover: refresh Today when the date changes
 let lastDay = today();
-setInterval(() => { if (today() !== lastDay) { lastDay = today(); if (!$("#shell").classList.contains("hidden")) switchTab(currentTab); } }, 60000);
+setInterval(() => { if (today() !== lastDay) { lastDay = today(); try { repairGymHistory(); } catch {} if (!$("#shell").classList.contains("hidden")) switchTab(currentTab); } }, 60000);
 window.WA2 = {get state(){ return A; }, buildMorning, previewTomorrow, buildTimeline, advise, scheme, gymItems, importV1, ledger, targets, historyMarkdown, historySnapshot, version:VERSION};
 boot();
 })();

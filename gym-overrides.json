@@ -1,8 +1,8 @@
 {
-  "version": "v33-2026-12-07",
+  "version": "v34-2026-12-30",
   "days": {
     "monday": {
-      "later": "Optional Gym A when scheduled: split squat · leg extension · pull-up skill · row · back extension · bike",
+      "later": "Optional Gym A when scheduled: hack squat · leg extension · pull-up skill · row · back extension · bike",
       "gymPlan": {
         "title": "Sporto salė A – keturgalviai ir prisitraukimai",
         "steps": [
@@ -46,34 +46,33 @@
             "legacyTitle": "Asistuoti prisitraukimai – jėga"
           },
           {
-            "id": "split-gym",
-            "title": "Supported Short-Stance Split Squat",
+            "id": "hack-gym",
+            "title": "Hack Squat (Pain-Free Depth)",
             "type": "work",
-            "slotSec": 660,
+            "slotSec": 540,
             "tier": "T1",
             "mode": "reps",
             "sets": 3,
-            "reps": "8–12 kiekvienai kojai",
-            "workSec": 100,
+            "reps": "8–12",
+            "workSec": 50,
             "restSec": 120,
-            "comment": "Laikykis stovo ar TRX, trumpas žingsnis, galinis kulnas pakeltas, liemuo vertikalus, priekinis kelis pirmyn. 3 s leisk, 1 s laikyk apačioje. Kelio skausmas – mažink amplitudę.",
-            "details": "3 × 8–12 kiekvienai kojai · Laikykis stovo ar TRX, trumpas žingsnis, galinis kulnas pakeltas, liemuo vertikalus, priekinis kelis pirmyn. 3 s leisk, 1 s laikyk apačioje. Kelio skausmas – mažink amplitudę.",
+            "comment": "Nugara prie atramos, pėdos pečių plotyje. 3 s leiskis tik iki ten, kur neskauda, ir ramiai stumk visa pėda. Svorį kelk tik tada, kai visos 3 serijos be skausmo. Jei virš kelio suskauda – baik seriją ir grįžk prie ankstesnio svorio.",
             "tags": [
               "quads"
             ],
-            "imageKey": "split_squat_v2",
-            "legacyTitle": "Split Squat trumpu žingsniu su atrama"
+            "imageKey": "hack_squat",
+            "details": "3 × 8–12 · Nugara prie atramos, pėdos pečių plotyje. 3 s leiskis tik iki ten, kur neskauda, ir ramiai stumk visa pėda. Svorį kelk tik tada, kai visos 3 serijos be skausmo. Jei virš kelio suskauda – baik seriją ir grįžk prie ankstesnio svorio."
           },
           {
             "id": "legrow",
-            "title": "Leg Extension + Chest-Supported Row",
+            "title": "Leg Extension + Bent-Over One-Arm Row",
             "type": "work",
-            "slotSec": 480,
+            "slotSec": 570,
             "tier": "T2",
             "mode": "superset",
             "sets": 3,
             "reps": "3 ratai",
-            "workSec": 88,
+            "workSec": 118,
             "restSec": 60,
             "transitionSec": 10,
             "parts": [
@@ -90,17 +89,16 @@
                 "legacyTitle": "Leg Extension"
               },
               {
-                "id": "row",
-                "title": "Chest-Supported Row",
-                "workSec": 40,
-                "reps": "8–12",
-                "comment": "Krūtinė prie atramos, alkūnės ~45° nuo liemens, 1 s išlaikyk, 3 s leisk. 2–3 RIR.",
+                "id": "row-free",
+                "title": "Bent-Over One-Arm Row (Unsupported)",
+                "workSec": 70,
+                "reps": "8–12 kiekvienai rankai",
+                "comment": "Stovėk pasilenkęs per klubus, nugara tiesi, keliai šiek tiek sulenkti, laisva ranka niekur nesiremia. Trauk girą link klubo, 1 s palaikyk, 3 s leisk. Įtempk presą ir nesuk liemens.",
                 "tags": [
                   "back",
                   "posture"
                 ],
-                "imageKey": "chest_supported_row",
-                "legacyTitle": "Chest-Supported Row"
+                "imageKey": null
               }
             ],
             "comment": "3 ratai: A pratimas → 10 s perėjimas → B pratimas → 60 s poilsis.",
@@ -186,12 +184,12 @@
             "legacyTitle": "Įrangos paruošimas ir perėjimai"
           }
         ],
-        "totalSec": 3480,
+        "totalSec": 3450,
         "goal": "Prisitraukimų jėga, keturgalviai ir kardio"
       }
     },
     "thursday": {
-      "later": "Optional Gym B when scheduled: pull-ups · leg press · split squat · leg extension · ham curl · TRX face pull · stairs",
+      "later": "Optional Gym B when scheduled: pull-ups · leg press · hack squat · leg extension · ham curl · TRX face pull · stairs",
       "gymPlan": {
         "title": "Sporto salė B – keturgalviai ir mentės",
         "steps": [
@@ -235,23 +233,22 @@
             "legacyTitle": "Asistuoti prisitraukimai – apimtis"
           },
           {
-            "id": "split-gym",
-            "title": "Supported Short-Stance Split Squat",
+            "id": "hack-gym",
+            "title": "Hack Squat (Pain-Free Depth)",
             "type": "work",
-            "slotSec": 660,
+            "slotSec": 540,
             "tier": "T1",
             "mode": "reps",
             "sets": 3,
-            "reps": "8–12 kiekvienai kojai",
-            "workSec": 100,
+            "reps": "8–12",
+            "workSec": 50,
             "restSec": 120,
-            "comment": "Laikykis stovo ar TRX, trumpas žingsnis, galinis kulnas pakeltas, liemuo vertikalus, priekinis kelis pirmyn. 3 s leisk, 1 s laikyk apačioje. Kelio skausmas – mažink amplitudę.",
-            "details": "3 × 8–12 kiekvienai kojai · Laikykis stovo ar TRX, trumpas žingsnis, galinis kulnas pakeltas, liemuo vertikalus, priekinis kelis pirmyn. 3 s leisk, 1 s laikyk apačioje. Kelio skausmas – mažink amplitudę.",
+            "comment": "Nugara prie atramos, pėdos pečių plotyje. 3 s leiskis tik iki ten, kur neskauda, ir ramiai stumk visa pėda. Svorį kelk tik tada, kai visos 3 serijos be skausmo. Jei virš kelio suskauda – baik seriją ir grįžk prie ankstesnio svorio.",
             "tags": [
               "quads"
             ],
-            "imageKey": "split_squat_v2",
-            "legacyTitle": "Split Squat trumpu žingsniu su atrama"
+            "imageKey": "hack_squat",
+            "details": "3 × 8–12 · Nugara prie atramos, pėdos pečių plotyje. 3 s leiskis tik iki ten, kur neskauda, ir ramiai stumk visa pėda. Svorį kelk tik tada, kai visos 3 serijos be skausmo. Jei virš kelio suskauda – baik seriją ir grįžk prie ankstesnio svorio."
           },
           {
             "id": "leg-b",
@@ -383,7 +380,7 @@
             "legacyTitle": "Įrangos paruošimas ir perėjimai"
           }
         ],
-        "totalSec": 3525,
+        "totalSec": 3405,
         "goal": "Prisitraukimų apimtis, keturgalviai, TRX ir kardio"
       }
     }
