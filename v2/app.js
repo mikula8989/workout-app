@@ -4,7 +4,7 @@
    - Gym: no timer, fast set logging with progression advice.
    - Data: own "wa2.*" keys. v1 data is only READ (one-time import), never modified. */
 (() => {
-const VERSION = "3.8.1";
+const VERSION = "3.8.2";
 const K = {
   lifts: "wa2.lifts", sessions: "wa2.sessions", gym: "wa2.gym", settings: "wa2.settings",
   active: "wa2.active", manual: "wa2.manualSets", program: "wa2.program", imported: "wa2.importedV1",
@@ -1288,7 +1288,7 @@ async function ghPush(force){
     const md = historyMarkdown();
     const hash = hashText(JSON.stringify({...snap, updatedAt:""}) + md.replace(/Paskutinis atnaujinimas:[^\n]*/, ""));
     if (hash === gh.lastHash && !force) { gh.dirty = false; ghSetStatus("✓ GitHub istorija naujausia · " + new Date().toLocaleTimeString("lt-LT", {hour:"2-digit", minute:"2-digit"}), "ok"); return; }
-    for (let attempt = 0; ; attempt++) {
+    for (let attempt = 0, stale = ""; ; attempt++) {
       let ref;
       try { ref = await ghApi(`/git/ref/heads/${encodeURIComponent(gh.branch)}`); }
       catch (e) {
@@ -1297,14 +1297,15 @@ async function ghPush(force){
         await ghApi(`/contents/README.md`, {method:"PUT", body:{message:"Treniruočių istorija", content:btoa("# Workout history\n")}});
         ref = await ghApi(`/git/ref/heads/${encodeURIComponent(gh.branch)}`);
       }
-      const head = ref.object.sha;
+      // Iškart po įrašymo GitHub kelias sekundes gali grąžinti seną versiją – tada tęsiame nuo savo paskutinio įrašo.
+      const head = ref.object.sha === stale && gh.lastCommit && attempt === 1 ? gh.lastCommit : ref.object.sha;
       const commit = await ghApi(`/git/commits/${head}`);
       const tree = await ghApi(`/git/trees`, {method:"POST", body:{base_tree:commit.tree.sha, tree:[
         {path:`${gh.dir}/history.json`, mode:"100644", type:"blob", content:json},
         {path:`${gh.dir}/HISTORY.md`, mode:"100644", type:"blob", content:md}]}});
       const nc = await ghApi(`/git/commits`, {method:"POST", body:{message:`Treniruočių istorija ${today()}`, tree:tree.sha, parents:[head]}});
-      try { await ghApi(`/git/refs/heads/${encodeURIComponent(gh.branch)}`, {method:"PATCH", body:{sha:nc.sha}}); break; }
-      catch (e) { if (e.status === 422 && attempt < 2) continue; throw e; }
+      try { await ghApi(`/git/refs/heads/${encodeURIComponent(gh.branch)}`, {method:"PATCH", body:{sha:nc.sha}}); gh.lastCommit = nc.sha; break; }
+      catch (e) { if (e.status !== 422 || attempt >= 4) throw e; stale = head; await new Promise(r => setTimeout(r, 1000 * 2**attempt)); }
     }
     gh.lastHash = hash; gh.lastSync = new Date().toISOString(); gh.dirty = false;
     ghSetStatus("✓ Išsaugota GitHub · " + new Date().toLocaleTimeString("lt-LT", {hour:"2-digit", minute:"2-digit"}), "ok");
@@ -1322,6 +1323,7 @@ async function ghConnect(){
   if (!token && !gh.token) { ghSetStatus("Įvesk GitHub prieigos raktą.", "error"); return; }
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { ghSetStatus("Repozitorija turi būti formatu savininkas/pavadinimas.", "error"); return; }
   const prev = {...gh};
+  if (prev.repo !== repo || prev.branch !== branch) gh.lastCommit = "";
   gh.repo = repo; gh.branch = branch; if (token) gh.token = token;
   if (prev.repo !== repo || prev.branch !== branch) gh.lastHash = "";
   ghSetStatus("Tikrinama GitHub prieiga…", "loading");
