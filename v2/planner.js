@@ -313,6 +313,12 @@ function plan(opts){
   }
 
   const steps = assemble(picked, cfg);
+  // Prieš kiekvieną jogos pozą – laikas pereiti (tada pasakoma, kokia poza bus). Pridedama pabaigoje, kad neišstumtų pratimų.
+  for (const s of steps) if (s.id === "yoga" && s.segments?.length) {
+    const move = cfg.yoga?.moveSec ?? 5;
+    s.segments.forEach((g, k) => { if (k) { g.moveSec = move; s.slotSec += move; } });
+    s.workSec = s.slotSec;
+  }
   const work = picked.filter(b => b !== cat.opener && b.role !== "yoga" && b.role !== "mobility");
   const focusScore = {};
   for (const b of work) for (const [t, n] of Object.entries(b.tags)) if (!["mobility","pelvic_floor"].includes(t)) focusScore[t] = (focusScore[t] || 0) + n * (prio[t] ?? 1);

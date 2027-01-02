@@ -229,6 +229,19 @@ select,.field input,textarea{min-height:44px;border-radius:12px;border:1px solid
 .toggle input:checked+i::after{left:23px;background:var(--accent-ink)}
 .toggle input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
 
+/* comments */
+.c-btn{min-height:40px;padding:0 14px 0 10px;display:inline-flex;align-items:center;gap:6px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+.c-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.s-kicker .c-btn{margin-left:auto}
+#cText{font-size:16px}
+.c-text{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.c-list{display:flex;flex-wrap:wrap;gap:8px;max-height:122px;overflow-y:auto;margin-bottom:4px}
+.c-chip{min-height:40px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:600 14px/1.25 system-ui,sans-serif;text-align:left;cursor:pointer}
+.c-chip small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.c-chip.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.sheet-wrap.top{align-items:flex-start}
+.sheet-wrap.top .sheet{border-radius:0 0 22px 22px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+.sheet-wrap.top .sheet-actions{grid-template-columns:2fr 1fr}
 /* sheet, zoom, toast */
 .sheet-wrap{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:50}
 .sheet{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:20px 16px calc(16px + var(--safe-b));display:grid;gap:12px}

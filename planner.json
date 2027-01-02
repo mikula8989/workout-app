@@ -680,6 +680,7 @@
       ]
     },
     "prepSec": 10,
+    "moveSec": 5,
     "basePoses": [
       "downward",
       "tabletop",

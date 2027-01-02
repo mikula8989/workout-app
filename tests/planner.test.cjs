@@ -57,10 +57,13 @@ test('every planner block resolves to program steps', () => {
   for (const id of ids) assert.ok(cat.byId[id], 'missing block ' + id);
 });
 
-test('every planned morning is 25–30 minutes and starts with breathing', () => {
+test('every planned morning is 25–30 minutes (plus yoga transitions) and starts with breathing', () => {
   const {plans} = simulate(28, new Set([1,5,8,12,15,19,22,26]), new Set([3, 10, 11]));
   for (const p of plans) {
-    assert.ok(p.totalSec >= cfg.session.minSec && p.totalSec <= cfg.session.maxSec, p.date + ' ' + p.totalSec);
+    // perėjimai tarp jogos pozų pridedami papildomai (iki ~2 min, po 5 s pozai)
+    const moves = p.steps.flatMap(s => s.segments || []).reduce((a, g) => a + (g.moveSec || 0), 0);
+    assert.ok(moves <= 130, p.date + ' moves ' + moves);
+    assert.ok(p.totalSec - moves >= cfg.session.minSec && p.totalSec - moves <= cfg.session.maxSec, p.date + ' ' + p.totalSec);
     assert.equal(p.blocks[0], 'pf');
     assert.equal(p.steps[0].id, 'pf');
   }
@@ -163,8 +166,9 @@ test('yoga is a real class: warm-up → sun salutation → main series → floor
     const kinds = p.yogaModules.map(id => PH[id].kind);
     assert.deepEqual(kinds, ['open','build','peak','close'], p.date);
     const y = p.steps.find(s => s.id === 'yoga');
-    assert.ok(y.slotSec >= 300 && y.slotSec <= 480, p.date + ' ' + y.slotSec);
-    const segs = y.segments;
+    const segs = y.segments, moves = segs.reduce((a, g) => a + (g.moveSec || 0), 0);
+    assert.ok(segs.every((g, i) => i === 0 || g.moveSec >= 5), p.date + ' time to get ready before every pose');
+    assert.ok(y.slotSec - moves >= 300 && y.slotSec - moves <= 480, p.date + ' ' + y.slotSec);
     assert.ok(segs.every(g => g.sec >= 8), 'every pose ≥ 8 s');
     assert.ok(!segs.some(g => /mountain/i.test(g.name)), 'no idle Mountain pose');
     for (let i = 1; i < segs.length; i++) assert.notEqual(segs[i].name, segs[i-1].name, p.date + ' repeated ' + segs[i].name);

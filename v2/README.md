@@ -31,6 +31,11 @@ Pagrindiniu adresu `/workout-app/` atidaroma ta pati V2 su tuo pačiu žurnalu. 
 - Vakarykštė pagrindinė serija nekartojama, o pozų, kurios sutampa su vakarykštėmis (be jungiamųjų: šuo žemyn, pasilenkimas, keturpėsčia, vaiko poza), – daugiausia 2.
 - Laikai: judesio poza 8 s (1 kvėpavimas), laikoma 20–26 s (3–4 kvėpavimai), gulima ~30 s. Laikmatyje „Toliau“ rodo kitą pozą.
 
+**v3.9 – pasiruošimas ir komentarai**
+- Prieš kiekvieną pratimą ir kiekvieną jogos pozą yra pasiruošimo laikas (tarp pratimų – poilsis, tarp pozų – 5 s, `yoga.moveSec`). Kito pratimo pavadinimas, nuotrauka ir balsas – pasiruošimo pradžioje, ne pratimo pradžioje. Mygtukas „atgal“ irgi pradeda nuo pasiruošimo.
+- Perėjimai tarp pozų pridedami prie suplanuotos treniruotės (iki ~2 min), pratimų neišstumia.
+- „Komentuoti“ – per treniruotę (laikmatis palaukia) ir peržiūroje po jos: kiekvienam pratimui ir kiekvienai pozai. Komentarai sinchronizuojami į privačią istorijos repozitoriją (`history.json → comments`, `HISTORY.md`).
+
 **v3.8 – sporto salės svoriai**
 - Kiekvienos serijos kg iš praeito karto rodomas jau įrašytas (pvz. 25/30/35).
 - Nepaspaudus „Baigti“, kitą dieną atliktos serijos įskaitomos pačios, todėl svoriai ir A/B eilė nepasimeta.
